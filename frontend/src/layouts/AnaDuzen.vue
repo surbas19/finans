@@ -99,7 +99,7 @@ const gorunenAy = ref(new Date(bugun.getFullYear(), bugun.getMonth(), 1))
 const ayBasligi = computed(() =>
   new Intl.DateTimeFormat('tr-TR', { month: 'long', year: 'numeric' }).format(gorunenAy.value),
 )
-const haftaGunleri = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pa']
+const haftaGunleri = ['P', 'S', 'Ç', 'P', 'C', 'C', 'P']
 const takvimGunleri = computed(() => {
   const ilkGun = new Date(gorunenAy.value.getFullYear(), gorunenAy.value.getMonth(), 1)
   const pazartesiOfseti = (ilkGun.getDay() + 6) % 7
@@ -124,11 +124,6 @@ function ayniGun(a: Date, b: Date): boolean {
 
 function ayiKaydir(adim: number): void {
   gorunenAy.value = new Date(gorunenAy.value.getFullYear(), gorunenAy.value.getMonth() + adim, 1)
-}
-
-function buguneDon(): void {
-  seciliTarih.value = new Date(bugun.getFullYear(), bugun.getMonth(), bugun.getDate())
-  gorunenAy.value = new Date(bugun.getFullYear(), bugun.getMonth(), 1)
 }
 
 async function cikis(): Promise<void> {
@@ -309,23 +304,23 @@ function menudenGit(ad: string): void {
 
     <UygulamaPenceresi v-model:visible="menuAcik" baslik="Menü" :genislik="22">
       <div class="flex flex-col gap-1 pb-2" data-test="menu-penceresi">
-        <section class="mb-3 rounded-2xl border border-surface-200 p-3" aria-label="Takvim" data-test="menu-takvim">
+        <section class="mb-3 rounded-2xl border border-surface-200 p-2.5" aria-label="Takvim" data-test="menu-takvim">
           <header class="mb-2 flex items-center justify-between">
-            <button type="button" class="flex size-9 items-center justify-center rounded-full text-surface-600 hover:bg-surface-100" aria-label="Önceki ay" @click="ayiKaydir(-1)">
+            <button type="button" class="flex size-9 items-center justify-center rounded-xl bg-surface-100 text-surface-700 hover:bg-surface-200" aria-label="Önceki ay" @click="ayiKaydir(-1)">
               <i class="pi pi-angle-left" />
             </button>
-            <h2 class="text-sm font-bold capitalize text-surface-900">{{ ayBasligi }}</h2>
-            <button type="button" class="flex size-9 items-center justify-center rounded-full text-surface-600 hover:bg-surface-100" aria-label="Sonraki ay" @click="ayiKaydir(1)">
+            <h2 class="text-base font-bold capitalize text-surface-900">{{ ayBasligi }}</h2>
+            <button type="button" class="flex size-9 items-center justify-center rounded-xl bg-surface-100 text-surface-700 hover:bg-surface-200" aria-label="Sonraki ay" @click="ayiKaydir(1)">
               <i class="pi pi-angle-right" />
             </button>
           </header>
           <div class="grid grid-cols-7 text-center">
-            <span v-for="gun in haftaGunleri" :key="gun" class="pb-1.5 text-xs font-semibold text-surface-500">{{ gun }}</span>
+            <span v-for="(gun, i) in haftaGunleri" :key="i" class="pb-1.5 text-xs font-semibold text-surface-500">{{ gun }}</span>
             <button
               v-for="(gun, i) in takvimGunleri"
               :key="i"
               type="button"
-              class="mx-auto mb-0.5 flex size-9 items-center justify-center rounded-full text-sm transition-colors"
+              class="mx-auto mb-0.5 flex size-8 items-center justify-center rounded-lg text-sm transition-colors"
               :class="[
                 gun.buAy ? 'text-surface-800' : 'text-surface-400',
                 gun.secili ? 'bg-primary-600 font-bold text-white' : 'hover:bg-primary-50',
@@ -338,10 +333,6 @@ function menudenGit(ad: string): void {
               {{ gun.gun }}
             </button>
           </div>
-          <footer class="mt-2 flex items-center justify-between border-t border-surface-200 pt-2 text-xs">
-            <span class="text-surface-500">{{ new Intl.DateTimeFormat('tr-TR', { dateStyle: 'long' }).format(seciliTarih) }}</span>
-            <button type="button" class="font-semibold text-primary-600" @click="buguneDon">Bugün</button>
-          </footer>
         </section>
         <button
           type="button"
