@@ -1,14 +1,33 @@
 <script setup lang="ts">
+import { nextTick, onMounted, ref, watch } from 'vue'
+
 /**
  * Bölüm içi alt sekmeler (Portföy: Özet · Hesaplar · İşlemler; Bütçe: Özet · Gelir / Gider …). Alt çizgili ince satır,
  * üst çubuğun hemen altında yapışkan; telefonda yana kayar. Sağdaki `#sag` yuvası simge düğmesi içindir (Bütçe ayarları).
  * Yükseklik `--alt-sekme-yukseklik` (2.75rem): altındaki yapışkan öğeler (ay çarkı) buna göre konumlanır.
  */
-defineProps<{
+const props = defineProps<{
   sekmeler: readonly { ad: string; etiket: string }[]
   seciliMi: (ad: string) => boolean
   etiket: string
 }>()
+
+const nav = ref<HTMLElement | null>(null)
+
+async function seciliSekmeyiGoster(): Promise<void> {
+  await nextTick()
+  nav.value?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({
+    block: 'nearest',
+    inline: 'nearest',
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+  })
+}
+
+watch(
+  () => props.sekmeler.find((s) => props.seciliMi(s.ad))?.ad,
+  seciliSekmeyiGoster,
+)
+onMounted(seciliSekmeyiGoster)
 </script>
 
 <template>
@@ -17,6 +36,7 @@ defineProps<{
   >
     <!-- Sağ kenar hafifçe söner: sığmayan sekmenin yana kaydığı anlaşılır, yazı kesik görünmez -->
     <nav
+      ref="nav"
       class="flex min-w-0 flex-1 gap-5 overflow-x-auto pr-4 [mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       :aria-label="etiket"
     >

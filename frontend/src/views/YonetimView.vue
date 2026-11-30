@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
@@ -43,6 +43,18 @@ const SEKMELER = ['kaynaklar', 'kullanicilar', 'zekat']
 const sekme = ref(
   SEKMELER.includes(String(route.query.sekme)) ? String(route.query.sekme) : 'kaynaklar',
 )
+const sekmeListesi = ref<HTMLElement | null>(null)
+
+async function seciliSekmeyiGoster(): Promise<void> {
+  await nextTick()
+  sekmeListesi.value?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.scrollIntoView({
+    block: 'nearest',
+    inline: 'nearest',
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+  })
+}
+
+watch(sekme, seciliSekmeyiGoster)
 const kullanicilar = ref<YonetimKullanicisi[]>([])
 const kaynaklar = ref<KaynakDurumu[]>([])
 const guncelleniyor = ref(false)
@@ -59,6 +71,7 @@ const sifreFormu = useFormGonder()
 const haneler = ref<YonetimHanesi[]>([])
 /** İlk yükleme bitene kadar iskelet (boş liste "yok" gibi görünmesin) */
 const yuklendi = ref(false)
+watch(yuklendi, (yuklendiMi) => yuklendiMi && seciliSekmeyiGoster())
 
 async function yukle(): Promise<void> {
   const [k, d, h] = await Promise.all([
@@ -153,11 +166,16 @@ async function sifreKaydet(): Promise<void> {
     </div>
     <section v-else class="kart p-2 sm:p-4">
       <Tabs v-model:value="sekme">
-        <TabList>
-          <Tab value="kaynaklar">Fiyat kaynakları</Tab>
-          <Tab value="kullanicilar">Kullanıcılar</Tab>
-          <Tab value="zekat" data-test="sekme-zekat">Zekât</Tab>
-        </TabList>
+        <div
+          ref="sekmeListesi"
+          class="max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          <TabList class="min-w-max">
+            <Tab value="kaynaklar">Fiyat kaynakları</Tab>
+            <Tab value="kullanicilar">Kullanıcılar</Tab>
+            <Tab value="zekat" data-test="sekme-zekat">Zekât</Tab>
+          </TabList>
+        </div>
         <TabPanels>
           <TabPanel value="kaynaklar">
             <div class="mb-3 flex flex-wrap items-center justify-between gap-2">

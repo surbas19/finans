@@ -2,6 +2,13 @@
 
 > Kural: CLAUDE.md → "Kaldığın yeri kaydet". Oturum başında `git pull`'dan sonra burayı oku; dolu bir iş varsa oradan devam et.
 
+## Mobil sekme görünürlüğü ([plan](planlar/sekme-gorunurlugu.md))
+
+- Durum: uygulama tamamlandı; commit ve yayın bekliyor.
+- Yapılanlar: ortak Bütçe sekmeleri ve Yönetim sekmeleri seçili sekmeye kayacak şekilde güncellendi; Yönetim sekme şeridi yatay kaydırılabilir oldu; hareket azaltma tercihi dikkate alınıyor.
+- Sıradaki adım: değişiklikleri gözden geçir, commit et ve `bash backend/deploy/yayinla.sh` ile canlıya gönder; ardından `ILERLEME.md`'ye tamamlananlar satırı ekleyip bu kaydı sil.
+- Gerekli komutlar: `git diff --check`; `git add frontend/src/components/AltSekmeler.vue frontend/src/views/YonetimView.vue docs/planlar/sekme-gorunurlugu.md docs/DEVAM.md`; `git commit`; `git push`; `bash backend/deploy/yayinla.sh`.
+
 
 ## Yayın bekleyenler
 Yayın bekleyen yok. Canlıda 0686a22 (Portföy özeti penceresi + sade Defter yayınlandı 2026-11-22).
