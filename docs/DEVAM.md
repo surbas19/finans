@@ -4,10 +4,10 @@
 
 ## Mobil sekme görünürlüğü ([plan](planlar/sekme-gorunurlugu.md))
 
-- Durum: uygulama tamamlandı; commit ve yayın bekliyor.
+- Durum: uygulama `4af384a` commit'iyle hazır; kullanıcı uzak depo güvenini teyit etti, push ve canlı yayın sürüyor.
 - Yapılanlar: ortak Bütçe sekmeleri ve Yönetim sekmeleri seçili sekmeye kayacak şekilde güncellendi; Yönetim sekme şeridi yatay kaydırılabilir oldu; hareket azaltma tercihi dikkate alınıyor.
-- Sıradaki adım: değişiklikleri gözden geçir, commit et ve `bash backend/deploy/yayinla.sh` ile canlıya gönder; ardından `ILERLEME.md`'ye tamamlananlar satırı ekleyip bu kaydı sil.
-- Gerekli komutlar: `git diff --check`; `git add frontend/src/components/AltSekmeler.vue frontend/src/views/YonetimView.vue docs/planlar/sekme-gorunurlugu.md docs/DEVAM.md`; `git commit`; `git push`; `bash backend/deploy/yayinla.sh`.
+- Sıradaki adım: `git push origin main` ve `bash backend/deploy/yayinla.sh` adımlarını tamamla; yayından sonra `ILERLEME.md`'ye satır ekleyip bu kaydı sil.
+- Gerekli komutlar: `git push origin main`; `bash backend/deploy/yayinla.sh`.
 
 
 ## Yayın bekleyenler

@@ -13,4 +13,4 @@ Telefonda Bütçe ve Yönetim sekmelerinde seçili sekme görünür alanda kals�
 
 ## Durum
 
-Uygulama tamamlandı; yayın öncesi diff ve depo durumu inceleniyor.
+Uygulama tamamlandı ve `4af384a` commit'i oluşturuldu. Kullanıcı `origin` deposunun güvenilir olduğunu teyit etti; push ve canlı yayın sürüyor.
