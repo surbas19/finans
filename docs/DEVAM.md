@@ -2,16 +2,15 @@
 
 > Kural: CLAUDE.md → "Kaldığın yeri kaydet". Oturum başında `git pull`'dan sonra burayı oku; dolu bir iş varsa oradan devam et.
 
-## Mobil sekme görünürlüğü ([plan](planlar/sekme-gorunurlugu.md))
+## Ay çarkı vurgu kapsülü ([plan](planlar/ay-carki-vurgu.md))
 
-- Durum: uygulama `4af384a` commit'iyle hazır; kullanıcı uzak depo güvenini teyit etti, push ve canlı yayın sürüyor.
-- Yapılanlar: ortak Bütçe sekmeleri ve Yönetim sekmeleri seçili sekmeye kayacak şekilde güncellendi; Yönetim sekme şeridi yatay kaydırılabilir oldu; hareket azaltma tercihi dikkate alınıyor.
-- Sıradaki adım: `git push origin main` ve `bash backend/deploy/yayinla.sh` adımlarını tamamla; yayından sonra `ILERLEME.md`'ye satır ekleyip bu kaydı sil.
-- Gerekli komutlar: `git push origin main`; `bash backend/deploy/yayinla.sh`.
-
+- Durum: kod değişikliği yapıldı; commit, push ve yayın bekliyor.
+- Yapılanlar: yapışkan şeridin opak zeminini kaldırdım; seçili aya yumuşak tema renkli kapsül ekledim.
+- Sıradaki adım: üretim derlemesini yayın betiğiyle çalıştır, commit + push ve canlı yayını tamamla; sonra bu kaydı kaldırıp ILERLEME'ye tamamlanma satırı ekle.
+- Gerekli komutlar: `git diff --check`; `git add frontend/src/assets/main.css frontend/src/components/aile/AySecici.vue docs/planlar/ay-carki-vurgu.md docs/planlar/sekme-gorunurlugu.md docs/DEVAM.md docs/ILERLEME.md`; `git commit`; `git push`; `bash backend/deploy/yayinla.sh`.
 
 ## Yayın bekleyenler
-Yayın bekleyen yok. Canlıda 0686a22 (Portföy özeti penceresi + sade Defter yayınlandı 2026-11-22).
+Yayın bekleyen yok. Canlıda `cd76d4e` (mobil sekme görünürlüğü).
 
 ## Ekstre profilleri ([planlar/ekstre-profilleri.md](planlar/ekstre-profilleri.md))
 İstek: Garanti BBVA ve Yapı Kredi ekstreleri 0 satır okuyor (tarih ay adıyla, CP1254 karakterler, banka etiketleri). Plan: normalizasyon → banka tanıma → banka profilleri → mutabakat → teşhis; ayrıca fatura dönemi = kesim ayı, asgari = borç × kart oranı (varsayılan %40).

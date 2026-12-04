@@ -198,7 +198,9 @@ function tus(e: KeyboardEvent): void {
         :data-test="!bos && d === secili ? 'ay-secici' : undefined"
         @click="sec(d)"
       >
-        {{ donemEtiketi(d) }}
+        <span :class="i === ortadaki && !bos ? 'ay-secili-kapsul' : undefined">
+          {{ donemEtiketi(d) }}
+        </span>
       </div>
     </div>
     <span
@@ -249,6 +251,15 @@ function tus(e: KeyboardEvent): void {
 }
 .ay-carki-satir {
   scroll-snap-align: center;
+}
+.ay-secili-kapsul {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 0.75rem;
+  line-height: 1;
+  border-radius: 9999px;
+  background: var(--p-primary-50);
 }
 .ay-carki-liste:focus-visible .ay-carki-satir[aria-selected='true'] {
   text-decoration: underline;

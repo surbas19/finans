@@ -116,19 +116,12 @@ body::before {
   color: var(--p-surface-900);
 }
 
-/*
- * Ay çarkı Bütçe sekmelerinin hemen altında yapışkan durur: aşağı kaydırırken hangi ayın rakamına bakıldığı görünür.
- * Zemin kenarlara kadar uzar (gölge + clip-path; yerleşim ve iç konumlar değişmez).
- */
+/* Ay çarkı Bütçe sekmelerinin hemen altında yapışkan durur; seçili ay kapsülü zeminsiz şeritte öne çıkar. */
 @utility ay-carki-yapiskan {
   /* !important: AySecici kökündeki `relative` ezmesin (relative + top çarkı aşağı iterdi) */
   position: sticky !important;
   top: calc(var(--ust-yukseklik) + var(--alt-sekme-yukseklik));
   z-index: 9;
-  background: color-mix(in srgb, var(--p-surface-50) 92%, transparent);
-  box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--p-surface-50) 92%, transparent);
-  clip-path: inset(0 -100vmax);
-  backdrop-filter: blur(8px);
 }
 
 /* Ay çarkının solundaki küçük ek düğme ("Tümü", "En yeni"); `aria-pressed` ise dolu */
