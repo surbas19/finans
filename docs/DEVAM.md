@@ -2,15 +2,8 @@
 
 > Kural: CLAUDE.md → "Kaldığın yeri kaydet". Oturum başında `git pull`'dan sonra burayı oku; dolu bir iş varsa oradan devam et.
 
-## Ay çarkı vurgu kapsülü ([plan](planlar/ay-carki-vurgu.md))
-
-- Durum: kod değişikliği yapıldı; commit, push ve yayın bekliyor.
-- Yapılanlar: yapışkan şeridin opak zeminini kaldırdım; seçili aya yumuşak tema renkli kapsül ekledim.
-- Sıradaki adım: üretim derlemesini yayın betiğiyle çalıştır, commit + push ve canlı yayını tamamla; sonra bu kaydı kaldırıp ILERLEME'ye tamamlanma satırı ekle.
-- Gerekli komutlar: `git diff --check`; `git add frontend/src/assets/main.css frontend/src/components/aile/AySecici.vue docs/planlar/ay-carki-vurgu.md docs/planlar/sekme-gorunurlugu.md docs/DEVAM.md docs/ILERLEME.md`; `git commit`; `git push`; `bash backend/deploy/yayinla.sh`.
-
 ## Yayın bekleyenler
-Yayın bekleyen yok. Canlıda `cd76d4e` (mobil sekme görünürlüğü).
+Yayın bekleyen yok. Canlıda `2006f38` (ay çarkı vurgu kapsülü).
 
 ## Ekstre profilleri ([planlar/ekstre-profilleri.md](planlar/ekstre-profilleri.md))
 İstek: Garanti BBVA ve Yapı Kredi ekstreleri 0 satır okuyor (tarih ay adıyla, CP1254 karakterler, banka etiketleri). Plan: normalizasyon → banka tanıma → banka profilleri → mutabakat → teşhis; ayrıca fatura dönemi = kesim ayı, asgari = borç × kart oranı (varsayılan %40).

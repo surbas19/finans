@@ -13,4 +13,4 @@ Ay çarkında şeridin opak arka planını kaldır. Önceki ve sonraki aylar şe
 
 ## Durum
 
-Kod değişikliği yapıldı; yayın öncesi derleme ve inceleme sırada.
+Tamamlandı ve `2006f38` sürümüyle 2026-12-04'te canlıya yayımlandı. `npm run type-check` ve `npm run build-only` başarılı.

@@ -17,6 +17,7 @@
 - [ ] TCMB döviz yedeği
 
 ## Son tamamlananlar
+- (2026-12-04) Ay çarkında opak yapışkan zemin kaldırıldı; seçili ay tema uyumlu hafif vurgu kapsülüyle gösteriliyor. Canlıda `2006f38`.
 - (2026-11-30) Mobilde Bütçe ve Yönetim sekmeleri etkin sekmeyi görünür alana kaydırır; Yönetim sekme şeridi telefonda yatay kayar. Canlıda `cd76d4e`.
 - (2026-11-30) Telefonda alt çubuktaki Menü penceresine C seçeneğindeki sade aylık takvim uygulandı; kompakt ızgara, tek harfli hafta başlıkları, ay gezinmesi ve seçili gün vurgusu. Masaüstü hızlı işlem menüsü değişmedi.
 - (2026-11-22) Hızlı işlemler menüsüne "Portföy özeti" (hesap bantlı pencere, adet + güncel değer, kopyala / kapat simgeleri); Defter telefonda sadeleştirildi (iki bölüm: Kalemler, Kayıtlar; temettü / borç / sonradan alt sayfada; harcama türü sekmeleri kalktı). Migration yok. Testler: arka uç 337, ön yüz 226.
