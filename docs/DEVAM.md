@@ -2,14 +2,6 @@
 
 > Kural: CLAUDE.md → "Kaldığın yeri kaydet". Oturum başında `git pull`'dan sonra burayı oku; dolu bir iş varsa oradan devam et.
 
-## Defter Bento görünümü ([plan](planlar/defter-bento.md))
-
-- Durum: Uygulama sürüyor; `git pull --ff-only` yükseltilmiş izinle başarılı.
-- Yapılanlar: API'de `defter.ozet.gelir`, `gider`, `tasarruf`, `kalan` alanları mevcut; tasarım yalnız ön yüzde uygulanacak.
-- Sıradaki adım: `DefterView.vue`'de Bento görünümünü kur, tip denetimi / lint, commit + push, canlıya yayınla ve kurulum günlüğünü doğrula.
-- Gerekli komutlar: `cd frontend && npm run type-check && npm run lint`; `bash backend/deploy/yayinla.sh`.
-- Sınır: Defter verisi salt okunur; API ve hesap kurallarını değiştirme.
-
 ## Defter'de Nakit ve BES ([plan](planlar/defter-nakit-bes.md))
 
 - Durum: `4683010` commit'i `origin/main`'de; canlı yayın FTP sunucusunun yanıt zaman aşımı nedeniyle başlayamadı (iki deneme).
@@ -19,7 +11,7 @@
 - Sınır: mühürlenmiş geçmiş ayları değiştirme.
 
 ## Yayın bekleyenler
-Yayın bekleyen yok. Canlıda `ba8fef3` (masaüstü tam genişlik düzeni).
+Yayın bekleyen yok. Canlıda `0412d1c` (Defter Bento görünümü).
 
 ## Ekstre profilleri ([planlar/ekstre-profilleri.md](planlar/ekstre-profilleri.md))
 İstek: Garanti BBVA ve Yapı Kredi ekstreleri 0 satır okuyor (tarih ay adıyla, CP1254 karakterler, banka etiketleri). Plan: normalizasyon → banka tanıma → banka profilleri → mutabakat → teşhis; ayrıca fatura dönemi = kesim ayı, asgari = borç × kart oranı (varsayılan %40).
