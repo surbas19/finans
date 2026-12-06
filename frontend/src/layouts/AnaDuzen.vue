@@ -143,7 +143,7 @@ function menudenGit(ad: string): void {
     <header
       class="sticky top-0 z-20 border-b border-surface-200/70 bg-surface-0/85 pt-[env(safe-area-inset-top)] backdrop-blur supports-[backdrop-filter]:bg-surface-0/70"
     >
-      <div class="mx-auto flex h-14 max-w-5xl items-center gap-2 px-4">
+      <div class="flex h-14 w-full items-center gap-2 px-4">
         <!-- Telefon: geri + sayfa adı ya da bölüm adı -->
         <div class="flex min-w-0 flex-1 items-center gap-1 md:hidden">
           <button
@@ -218,7 +218,7 @@ function menudenGit(ad: string): void {
       kayar. Clip kaydırma kutusu oluşturmaz (yapışkan katmanlar bozulmaz). Alt boşluk çentik payını da sayar.
     -->
     <main
-      class="mx-auto w-full max-w-5xl flex-1 overflow-x-clip px-4 pt-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pb-10"
+      class="w-full flex-1 overflow-x-clip px-4 pt-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pb-10"
     >
       <AltSekmeler
         v-if="portfoySekmeleri"

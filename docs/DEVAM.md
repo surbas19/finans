@@ -2,6 +2,13 @@
 
 > Kural: CLAUDE.md → "Kaldığın yeri kaydet". Oturum başında `git pull`'dan sonra burayı oku; dolu bir iş varsa oradan devam et.
 
+## Masaüstü tam genişlik düzeni ([plan](planlar/masaustu-tam-genislik.md))
+
+- Durum: kod değişikliği yapıldı; commit, push ve yayın bekliyor.
+- Yapılanlar: üst çubuk ve ana içerikteki `max-w-5xl` / ortalama sınırları kaldırıldı; kenar boşlukları ve mobil alt menü korundu.
+- Sıradaki adım: üretim derlemesini tamamla, commit + push ve canlı yayını yap; sonra bu kaydı kaldırıp ILERLEME'ye tamamlanma satırı ekle.
+- Gerekli komutlar: `git diff --check`; `git add frontend/src/layouts/AnaDuzen.vue docs/planlar/masaustu-tam-genislik.md docs/DEVAM.md`; `git commit`; `git push`; `bash backend/deploy/yayinla.sh`.
+
 ## Yayın bekleyenler
 Yayın bekleyen yok. Canlıda `2006f38` (ay çarkı vurgu kapsülü).
 
