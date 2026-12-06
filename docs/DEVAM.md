@@ -2,6 +2,14 @@
 
 > Kural: CLAUDE.md → "Kaldığın yeri kaydet". Oturum başında `git pull`'dan sonra burayı oku; dolu bir iş varsa oradan devam et.
 
+## Defter Bento görünümü ([plan](planlar/defter-bento.md))
+
+- Durum: Uygulama sürüyor; `git pull --ff-only` yükseltilmiş izinle başarılı.
+- Yapılanlar: API'de `defter.ozet.gelir`, `gider`, `tasarruf`, `kalan` alanları mevcut; tasarım yalnız ön yüzde uygulanacak.
+- Sıradaki adım: `DefterView.vue`'de Bento görünümünü kur, tip denetimi / lint, commit + push, canlıya yayınla ve kurulum günlüğünü doğrula.
+- Gerekli komutlar: `cd frontend && npm run type-check && npm run lint`; `bash backend/deploy/yayinla.sh`.
+- Sınır: Defter verisi salt okunur; API ve hesap kurallarını değiştirme.
+
 ## Defter'de Nakit ve BES ([plan](planlar/defter-nakit-bes.md))
 
 - Durum: `4683010` commit'i `origin/main`'de; canlı yayın FTP sunucusunun yanıt zaman aşımı nedeniyle başlayamadı (iki deneme).

@@ -190,16 +190,19 @@ function netHareketAdi(k: DefterKalemi): string {
         >
       </p>
 
-      <!-- Üç sayı -->
+      <!-- Aylık bütçe özeti -->
       <section class="d3" data-test="defter-serit">
         <div>
-          <small>GELİR</small><b class="art">{{ tamTl(defter.ozet.gelir) }}</b>
+          <small>AYLIK GELİR</small><b class="art">{{ tamTl(defter.ozet.gelir) }}</b>
         </div>
         <div>
-          <small>GİDER</small><b class="azal">{{ tamTl(defter.ozet.gider) }}</b>
+          <small>AYLIK GİDER</small><b class="azal">{{ tamTl(defter.ozet.gider) }}</b>
         </div>
         <div>
-          <small>KALAN</small
+          <small>AYLIK TASARRUF</small><b class="tasarruf">{{ tamTl(defter.ozet.tasarruf) }}</b>
+        </div>
+        <div>
+          <small>AYLIK KALAN</small
           ><b :class="sinif(defter.ozet.kalan)">{{ tamTl(defter.ozet.kalan) }}</b>
         </div>
       </section>
@@ -275,50 +278,52 @@ function netHareketAdi(k: DefterKalemi): string {
             baslik="Bu ay kalem yok"
             aciklama="Hesaplarda bu ay adet ya da işlem olan varlık görünmüyor."
           />
-          <article v-for="k in kalemler" :key="k.varlik_id" class="kal" data-test="defter-kalem">
-            <div class="b">
-              <h4>{{ k.kod }}</h4>
-              <span
-                v-if="k.deger_ilk !== null && k.deger_son !== null && k.deger_ilk"
-                class="v"
-                :class="sinif(k.deger_son - k.deger_ilk)"
-                >{{ ok(k.deger_son - k.deger_ilk) }}
-                {{ yz((k.deger_son - k.deger_ilk) / k.deger_ilk) }}</span
-              >
-            </div>
-            <p>
-              {{ miktar(k.ilk) }} → {{ miktar(k.son) }} {{ k.birim
-              }}<template v-if="k.son !== k.ilk">
-                (<span :class="sinif(k.son - k.ilk)"
-                  >{{ isaret(k.son - k.ilk) }}{{ miktar(Math.abs(k.son - k.ilk)) }}</span
-                >)</template
-              ><template v-else> · değişmedi</template>
-              <template v-for="i in k.islemler" :key="i.tarih + i.adet">
-                · {{ gun(i.tarih) }} {{ hareketMetni(k, i) }}
-              </template>
-            </p>
-            <p v-if="k.tur !== 'nakit' && k.tur !== 'bes' && k.fiyat_ilk !== null && k.fiyat_son !== null">
-              Birim {{ tl(k.fiyat_ilk) }} → {{ tl(k.fiyat_son) }}
-              <span :class="sinif(k.fiyat_son - k.fiyat_ilk)">{{
-                ok(k.fiyat_son - k.fiyat_ilk)
-              }}</span>
-            </p>
-            <p v-if="k.deger_ilk !== null && k.deger_son !== null">
-              {{ tl(k.deger_ilk) }} → <b>{{ tl(k.deger_son) }}</b>
-            </p>
-            <p v-else class="notr">fiyat yok</p>
-            <p v-if="k.deger_ilk !== null && k.deger_son !== null" class="kirilim">
-              <span :class="sinif(k.net_islem)"
-                >{{ netHareketAdi(k) }} {{ isaret(k.net_islem)
-                }}{{ mutlakTl(k.net_islem) }}</span
-              >
-              <span :class="sinif(k.fiyat_etkisi ?? 0)"
-                >Fiyat hareketi {{ isaret(k.fiyat_etkisi ?? 0)
-                }}{{ mutlakTl(k.fiyat_etkisi ?? 0) }}</span
-              >
-              <span v-if="k.temettu" class="art">Temettü +{{ mutlakTl(k.temettu) }} (nakde)</span>
-            </p>
-          </article>
+          <section v-if="kalemler.length" class="kalemler-bento" aria-label="Yatırım kalemleri">
+            <article v-for="k in kalemler" :key="k.varlik_id" class="kal" data-test="defter-kalem">
+              <div class="b">
+                <h4>{{ k.kod }}</h4>
+                <span
+                  v-if="k.deger_ilk !== null && k.deger_son !== null && k.deger_ilk"
+                  class="v"
+                  :class="sinif(k.deger_son - k.deger_ilk)"
+                  >{{ ok(k.deger_son - k.deger_ilk) }}
+                  {{ yz((k.deger_son - k.deger_ilk) / k.deger_ilk) }}</span
+                >
+              </div>
+              <p>
+                {{ miktar(k.ilk) }} → {{ miktar(k.son) }} {{ k.birim
+                }}<template v-if="k.son !== k.ilk">
+                  (<span :class="sinif(k.son - k.ilk)"
+                    >{{ isaret(k.son - k.ilk) }}{{ miktar(Math.abs(k.son - k.ilk)) }}</span
+                  >)</template
+                ><template v-else> · değişmedi</template>
+                <template v-for="i in k.islemler" :key="i.tarih + i.adet">
+                  · {{ gun(i.tarih) }} {{ hareketMetni(k, i) }}
+                </template>
+              </p>
+              <p v-if="k.tur !== 'nakit' && k.tur !== 'bes' && k.fiyat_ilk !== null && k.fiyat_son !== null">
+                Birim {{ tl(k.fiyat_ilk) }} → {{ tl(k.fiyat_son) }}
+                <span :class="sinif(k.fiyat_son - k.fiyat_ilk)">{{
+                  ok(k.fiyat_son - k.fiyat_ilk)
+                }}</span>
+              </p>
+              <p v-if="k.deger_ilk !== null && k.deger_son !== null">
+                {{ tl(k.deger_ilk) }} → <b>{{ tl(k.deger_son) }}</b>
+              </p>
+              <p v-else class="notr">fiyat yok</p>
+              <p v-if="k.deger_ilk !== null && k.deger_son !== null" class="kirilim">
+                <span :class="sinif(k.net_islem)"
+                  >{{ netHareketAdi(k) }} {{ isaret(k.net_islem)
+                  }}{{ mutlakTl(k.net_islem) }}</span
+                >
+                <span :class="sinif(k.fiyat_etkisi ?? 0)"
+                  >Fiyat hareketi {{ isaret(k.fiyat_etkisi ?? 0)
+                  }}{{ mutlakTl(k.fiyat_etkisi ?? 0) }}</span
+                >
+                <span v-if="k.temettu" class="art">Temettü +{{ mutlakTl(k.temettu) }} (nakde)</span>
+              </p>
+            </article>
+          </section>
         </template>
 
         <!-- Kayıtlar -->
@@ -734,6 +739,232 @@ function netHareketAdi(k: DefterKalemi): string {
       opacity: 0;
       transform: translateY(5px);
     }
+  }
+}
+</style>
+
+<style scoped>
+.d3 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.d3 > div {
+  background: var(--p-surface-0, #fff);
+  color: var(--p-surface-900, #1f2937);
+  border: 1px solid var(--p-surface-200, #e5e7eb);
+  border-radius: 16px;
+  box-shadow: none;
+  padding: 13px 15px;
+}
+
+.d3 small {
+  color: var(--p-surface-500, #64748b);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.d3 b {
+  font-family: system-ui, sans-serif;
+  font-size: 20px;
+  line-height: 1.35;
+}
+
+.tasarruf {
+  color: var(--p-primary-600, #15803d);
+}
+
+.altcip {
+  gap: 10px;
+}
+
+.altcip button {
+  border: 1px solid var(--p-surface-200, #e5e7eb);
+  background: var(--p-surface-0, #fff);
+  color: var(--p-surface-700, #334155);
+  border-radius: 14px;
+  padding: 9px 12px;
+  text-align: left;
+}
+
+.altcip button small {
+  color: var(--p-surface-500, #64748b);
+  margin-top: 2px;
+}
+
+.seg {
+  background: var(--p-surface-100, #f1f5f9);
+  border-radius: 14px;
+}
+
+.seg button {
+  color: var(--p-surface-600, #475569);
+  font-size: 14px;
+}
+
+.seg button[aria-selected='true'] {
+  background: var(--p-surface-0, #fff);
+  color: var(--p-surface-900, #1f2937);
+  box-shadow: 0 1px 4px rgb(15 23 42 / 10%);
+}
+
+.kagit {
+  background: var(--p-surface-0, #fff);
+  color: var(--p-surface-900, #1f2937);
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+.sayfa {
+  border: 1px solid var(--p-surface-200, #e5e7eb);
+  border-radius: 18px;
+  padding: 15px;
+  box-shadow: none;
+  gap: 12px;
+}
+
+.alt-sayfa {
+  border-radius: 14px;
+  padding: 8px 4px;
+  gap: 6px;
+}
+
+.ay-ozeti {
+  background: var(--p-primary-50, #f0fdf4);
+  border-radius: 16px;
+  border-left: 4px solid var(--p-primary-500, #22c55e);
+  padding: 14px 16px;
+  color: var(--p-surface-700, #334155);
+  font-size: 14px;
+  grid-column: 1 / -1;
+}
+
+.ay-ozeti b,
+.alt-not b {
+  font-family: system-ui, sans-serif;
+  font-size: inherit;
+}
+
+.kalemler-bento {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.kal {
+  min-width: 0;
+  border: 1px solid var(--p-surface-200, #e5e7eb);
+  border-radius: 16px;
+  padding: 12px 14px;
+  background: var(--p-surface-50, #f8fafc);
+}
+
+.kal h4 {
+  font-family: system-ui, sans-serif;
+  font-size: 16px;
+  color: var(--p-surface-900, #1f2937);
+}
+
+.kal .v,
+.kal p b {
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+.kal p {
+  color: var(--p-surface-600, #475569);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.kirilim {
+  gap: 4px 10px;
+}
+
+.kay {
+  gap: 10px;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--p-surface-200, #e5e7eb);
+}
+
+.kay .g {
+  background: var(--p-surface-100, #f1f5f9);
+  color: var(--p-surface-600, #475569);
+  border-radius: 8px;
+  padding: 4px 7px;
+}
+
+.kay .a {
+  color: var(--p-surface-900, #1f2937);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.kay small {
+  color: var(--p-surface-500, #64748b);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.kay .t {
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+.kalan {
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+.cipler button {
+  border: 1px solid var(--p-surface-200, #e5e7eb);
+  background: var(--p-surface-0, #fff);
+  color: var(--p-surface-700, #334155);
+  padding: 6px 12px;
+}
+
+.cipler button[aria-selected='true'] {
+  background: var(--p-primary-600, #16a34a);
+  color: var(--p-primary-contrast, #fff);
+  border-color: var(--p-primary-600, #16a34a);
+}
+
+.alt-not {
+  color: var(--p-surface-600, #475569);
+  font-family: system-ui, sans-serif;
+  font-size: 13px;
+}
+
+@media (max-width: 700px) {
+  .d3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .d3 > div {
+    padding: 11px 12px;
+  }
+
+  .d3 b {
+    font-size: 17px;
+  }
+
+  .altcip {
+    gap: 7px;
+  }
+
+  .altcip button {
+    padding: 8px;
+    font-size: 12px;
+  }
+
+  .sayfa {
+    padding: 11px;
+  }
+
+  .kalemler-bento {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>
