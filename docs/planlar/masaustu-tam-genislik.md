@@ -13,4 +13,4 @@ Finans uygulamasının masaüstünde ortalanmış 5xl maksimum genişlik sınır
 
 ## Durum
 
-Kod değişikliği yapıldı; commit ve yayın adımları sırada.
+Tamamlandı ve `ba8fef3` sürümüyle 2026-12-06'da canlıya yayımlandı. Type-check ve üretim derlemesi başarılı.
