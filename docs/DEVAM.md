@@ -4,9 +4,10 @@
 
 ## Defter'de Nakit ve BES ([plan](planlar/defter-nakit-bes.md))
 
-- Durum: uygulama tamamlandı; commit + push + yayın bekliyor.
+- Durum: `4683010` commit'i `origin/main`'de; canlı yayın FTP sunucusunun yanıt zaman aşımı nedeniyle başlayamadı (iki deneme).
 - Yapılanlar: Nakit ve BES 1 TL birim fiyatla aylık kalemlere eklendi; Nakit giriş/çıkış, BES değer kaydı olarak gösteriliyor. PHP lint, type-check ve üretim derlemesi başarılı.
-- Sıradaki adım: commit + push + resmi yayın; ardından bu kaydı kaldırıp ILERLEME'ye tamamlanma satırı ekle.
+- Sıradaki adım: FTP bağlantısı yanıt verdiğinde `bash backend/deploy/yayinla.sh` çalıştır; başarılı olunca bu kaydı kaldırıp ILERLEME'ye tamamlanma satırı ekle.
+- Gerekli komutlar: `bash backend/deploy/yayinla.sh`.
 - Sınır: mühürlenmiş geçmiş ayları değiştirme.
 
 ## Yayın bekleyenler

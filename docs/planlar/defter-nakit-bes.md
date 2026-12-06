@@ -13,4 +13,4 @@ Defter → Kalemler bölümünde Nakit ve BES'i de ay başı / ay sonu değerler
 
 ## Durum
 
-Hesaplama ve görünüm güncelleniyor; kapalı ay mühürleri korunacak.
+Kod tamamlandı ve `4683010` ile `origin/main`'e gönderildi. PHP lint, TypeScript ve üretim derlemesi başarılı. Canlı yayın FTP yanıt zaman aşımında kaldı; kapalı ay mühürleri korunuyor.
