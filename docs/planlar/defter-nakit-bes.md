@@ -13,4 +13,4 @@ Defter → Kalemler bölümünde Nakit ve BES'i de ay başı / ay sonu değerler
 
 ## Durum
 
-Kod tamamlandı ve `4683010` ile `origin/main`'e gönderildi. PHP lint, TypeScript ve üretim derlemesi başarılı. Canlı yayın FTP yanıt zaman aşımında kaldı; kapalı ay mühürleri korunuyor.
+Kod `4683010` ile `origin/main`'e gönderildi ve `eb310a3` yayınıyla canlıya ulaştı (2026-12-06). PHP lint, TypeScript ve üretim derlemesi başarılı; kapalı ay mühürleri korundu.

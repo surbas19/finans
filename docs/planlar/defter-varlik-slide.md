@@ -13,4 +13,4 @@ Kullanıcı `Slide` örneğini seçti. Defterde varlık adı koddan daha görün
 
 ## Durum
 
-Uygulama yerelde tamamlandı; kod deposu yazma izni kapalı olduğundan henüz commit/push/yayın yapılamadı. Sıradaki adım, `.git` yazma izniyle bu değişikliği göndermek ve `yayinla.bat yayinla` çalıştırmaktır.
+Tamamlandı ve canlıya alındı: `eb310a3` (2026-12-06). Ön yüz type-check, Oxlint ve ESLint başarılı.

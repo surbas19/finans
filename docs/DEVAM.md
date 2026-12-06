@@ -2,17 +2,8 @@
 
 > Kural: CLAUDE.md → "Kaldığın yeri kaydet". Oturum başında `git pull`'dan sonra burayı oku; dolu bir iş varsa oradan devam et.
 
-## Defter'de Nakit ve BES ([plan](planlar/defter-nakit-bes.md))
-
-- Durum: `4683010` commit'i `origin/main`'de; canlı yayın FTP sunucusunun yanıt zaman aşımı nedeniyle başlayamadı (iki deneme).
-- Yapılanlar: Nakit ve BES 1 TL birim fiyatla aylık kalemlere eklendi; Nakit giriş/çıkış, BES değer kaydı olarak gösteriliyor. PHP lint, type-check ve üretim derlemesi başarılı.
-- Sıradaki adım: FTP bağlantısı yanıt verdiğinde `bash backend/deploy/yayinla.sh` çalıştır; başarılı olunca bu kaydı kaldırıp ILERLEME'ye tamamlanma satırı ekle.
-- Gerekli komutlar: `bash backend/deploy/yayinla.sh`.
-- Sınır: mühürlenmiş geçmiş ayları değiştirme.
-
 ## Yayın bekleyenler
-- Defter varlık isimleri ve hesap geçişi ([plan](planlar/defter-varlik-slide.md)): Kullanıcı Slide örneğini seçti; varlık adları güçlü yeşil, kodu ikincil; mobil hesap geçişi aynı yönde kayan Slide. Kod değişikliği yerelde hazır. `.git` salt okunur olduğundan commit/push ve yayın henüz yapılamadı.
-- Canlı sürüm: `0412d1c` (Defter Bento görünümü).
+Yayın bekleyen yok. Canlı sürüm: `eb310a3` (Defter varlık adı vurgusu ve mobil hesap Slide geçişi; Nakit/BES defter güncellemesi de canlıya ulaştı).
 
 ## Ekstre profilleri ([planlar/ekstre-profilleri.md](planlar/ekstre-profilleri.md))
 İstek: Garanti BBVA ve Yapı Kredi ekstreleri 0 satır okuyor (tarih ay adıyla, CP1254 karakterler, banka etiketleri). Plan: normalizasyon → banka tanıma → banka profilleri → mutabakat → teşhis; ayrıca fatura dönemi = kesim ayı, asgari = borç × kart oranı (varsayılan %40).
