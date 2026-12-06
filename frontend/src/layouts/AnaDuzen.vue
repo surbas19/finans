@@ -218,7 +218,7 @@ function menudenGit(ad: string): void {
       kayar. Clip kaydırma kutusu oluşturmaz (yapışkan katmanlar bozulmaz). Alt boşluk çentik payını da sayar.
     -->
     <main
-      class="w-full flex-1 overflow-x-clip px-4 pt-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pb-10"
+      class="mx-auto w-full max-w-[1440px] flex-1 overflow-x-clip px-4 pt-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pb-10"
     >
       <AltSekmeler
         v-if="portfoySekmeleri"
