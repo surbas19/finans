@@ -11,7 +11,8 @@
 - Sınır: mühürlenmiş geçmiş ayları değiştirme.
 
 ## Yayın bekleyenler
-Yayın bekleyen yok. Canlıda `0412d1c` (Defter Bento görünümü).
+- Defter varlık isimleri ve hesap geçişi ([plan](planlar/defter-varlik-slide.md)): Kullanıcı Slide örneğini seçti; varlık adları güçlü yeşil, kodu ikincil; mobil hesap geçişi aynı yönde kayan Slide. Kod değişikliği yerelde hazır. `.git` salt okunur olduğundan commit/push ve yayın henüz yapılamadı.
+- Canlı sürüm: `0412d1c` (Defter Bento görünümü).
 
 ## Ekstre profilleri ([planlar/ekstre-profilleri.md](planlar/ekstre-profilleri.md))
 İstek: Garanti BBVA ve Yapı Kredi ekstreleri 0 satır okuyor (tarih ay adıyla, CP1254 karakterler, banka etiketleri). Plan: normalizasyon → banka tanıma → banka profilleri → mutabakat → teşhis; ayrıca fatura dönemi = kesim ayı, asgari = borç × kart oranı (varsayılan %40).

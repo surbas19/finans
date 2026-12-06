@@ -248,7 +248,7 @@ async function elleYenile(): Promise<void> {
       v-else-if="secili"
       :key="`ozet-${secilenHesap ?? 'tumu'}`"
       class="kart hesap-kaydirma-alani hesap-ozet-karti p-4 sm:p-5"
-      :class="`hesap-katmanli-${hesapGecisYon}`"
+      :class="`hesap-slide-${hesapGecisYon}`"
       data-hesap-kaydir
       data-test="portfoy-ozeti"
       @pointerdown="hesapKaydirBasla"
@@ -412,8 +412,8 @@ async function elleYenile(): Promise<void> {
       :key="`dagilim-${secilenHesap ?? 'tumu'}`"
       :dagilim="secili.dagilim"
       :toplam-deger="secili.toplam.deger"
-      class="hesap-katmanli-dagilim"
-      :class="`hesap-katmanli-${hesapGecisYon}`"
+      class="hesap-slide-dagilim"
+      :class="`hesap-slide-${hesapGecisYon}`"
       data-test="ozet-dagilim"
     />
 
@@ -421,7 +421,7 @@ async function elleYenile(): Promise<void> {
     <section
       :key="`varliklar-${secilenHesap ?? 'tumu'}`"
       class="kart hesap-kaydirma-alani hesap-varlik-karti p-4 sm:p-5"
-      :class="`hesap-katmanli-${hesapGecisYon}`"
+      :class="`hesap-slide-${hesapGecisYon}`"
       data-hesap-kaydir
       @pointerdown="hesapKaydirBasla"
       @pointerup="hesapKaydirBitir"
@@ -497,39 +497,29 @@ async function elleYenile(): Promise<void> {
   touch-action: pan-y;
 }
 
-@keyframes hesap-ozet-ileri {
-  from { opacity: 0.28; transform: translateX(-22px) scale(0.985); }
-  to { opacity: 1; transform: translateX(0) scale(1); }
-}
-
-@keyframes hesap-ozet-geri {
-  from { opacity: 0.28; transform: translateX(22px) scale(0.985); }
-  to { opacity: 1; transform: translateX(0) scale(1); }
-}
-
-@keyframes hesap-varlik-ileri {
-  from { opacity: 0.2; transform: translateX(16px); }
+@keyframes hesap-slide-ileri {
+  from { opacity: 0.35; transform: translateX(28px); }
   to { opacity: 1; transform: translateX(0); }
 }
 
-@keyframes hesap-varlik-geri {
-  from { opacity: 0.2; transform: translateX(-16px); }
+@keyframes hesap-slide-geri {
+  from { opacity: 0.35; transform: translateX(-28px); }
   to { opacity: 1; transform: translateX(0); }
 }
 
 @media (max-width: 639px) {
-  .hesap-ozet-karti.hesap-katmanli-ileri { animation: hesap-ozet-ileri 260ms cubic-bezier(0.2, 0.75, 0.25, 1) both; }
-  .hesap-ozet-karti.hesap-katmanli-geri { animation: hesap-ozet-geri 260ms cubic-bezier(0.2, 0.75, 0.25, 1) both; }
-  .hesap-varlik-karti.hesap-katmanli-ileri { animation: hesap-varlik-ileri 320ms cubic-bezier(0.2, 0.75, 0.25, 1) both; }
-  .hesap-varlik-karti.hesap-katmanli-geri { animation: hesap-varlik-geri 320ms cubic-bezier(0.2, 0.75, 0.25, 1) both; }
-  .hesap-katmanli-dagilim.hesap-katmanli-ileri { animation: hesap-varlik-ileri 300ms ease both; }
-  .hesap-katmanli-dagilim.hesap-katmanli-geri { animation: hesap-varlik-geri 300ms ease both; }
+  .hesap-ozet-karti.hesap-slide-ileri,
+  .hesap-varlik-karti.hesap-slide-ileri,
+  .hesap-slide-dagilim.hesap-slide-ileri { animation: hesap-slide-ileri 300ms cubic-bezier(0.2, 0.75, 0.25, 1) both; }
+  .hesap-ozet-karti.hesap-slide-geri,
+  .hesap-varlik-karti.hesap-slide-geri,
+  .hesap-slide-dagilim.hesap-slide-geri { animation: hesap-slide-geri 300ms cubic-bezier(0.2, 0.75, 0.25, 1) both; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hesap-ozet-karti,
   .hesap-varlik-karti,
-  .hesap-katmanli-dagilim {
+  .hesap-slide-dagilim {
     animation: none !important;
   }
 }

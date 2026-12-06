@@ -281,7 +281,10 @@ function netHareketAdi(k: DefterKalemi): string {
           <section v-if="kalemler.length" class="kalemler-bento" aria-label="Yatırım kalemleri">
             <article v-for="k in kalemler" :key="k.varlik_id" class="kal" data-test="defter-kalem">
               <div class="b">
-                <h4>{{ k.kod }}</h4>
+                <div class="kal-varlik-adi">
+                  <h4>{{ k.ad }}</h4>
+                  <span class="kal-kod">{{ k.kod }}</span>
+                </div>
                 <span
                   v-if="k.deger_ilk !== null && k.deger_son !== null && k.deger_ilk"
                   class="v"
@@ -862,7 +865,23 @@ function netHareketAdi(k: DefterKalemi): string {
 .kal h4 {
   font-family: system-ui, sans-serif;
   font-size: 16px;
-  color: var(--p-surface-900, #1f2937);
+  font-weight: 750;
+  overflow-wrap: anywhere;
+  color: var(--p-primary-700, #15803d);
+}
+
+.kal-varlik-adi {
+  min-width: 0;
+}
+
+.kal-kod {
+  display: inline-block;
+  margin-top: 2px;
+  color: var(--p-surface-500, #64748b);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 
 .kal .v,
