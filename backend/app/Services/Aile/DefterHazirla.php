@@ -5,6 +5,7 @@ namespace App\Services\Aile;
 use App\Enums\EkstreDurumu;
 use App\Enums\FaturaDurumu;
 use App\Enums\IslemTuru;
+use App\Enums\VarlikTuru;
 use App\Enums\KartIslemDurumu;
 use App\Models\Borc;
 use App\Models\BorcOdemesi;
@@ -299,14 +300,20 @@ class DefterHazirla
         $ilkMiktar = $miktar($onceki);
         $sonMiktar = $miktar($bitis);
 
-        $ayIslemleri = $islemler->filter(fn (Islem $i): bool => in_array($i->tur, [IslemTuru::Alis, IslemTuru::Satis], true)
-            && $i->tarih->gte($ilk) && $i->tarih->lte($son));
+        $ayIslemleri = $islemler->filter(fn (Islem $i): bool =>
+            (in_array($i->tur, [IslemTuru::Alis, IslemTuru::Satis], true) || $i->tur === IslemTuru::Deger)
+            && $i->tarih->gte($ilk) && $i->tarih->lte($bitis)
+        );
         $temettuler = $islemler->filter(fn (Islem $i): bool => $i->tur === IslemTuru::Temettu && $i->tarih->gte($ilk) && $i->tarih->lte($son));
         $varlikIdleri = collect(array_keys($ilkMiktar))->merge(array_keys($sonMiktar))->merge($ayIslemleri->pluck('varlik_id'))->unique();
         $varliklar = Varlik::whereIn('id', $varlikIdleri)->with('fiyat')->get()->keyBy('id');
         $usdId = Varlik::where('tur', 'doviz')->where('kod', 'USD')->value('id');
 
         $fiyatTl = function (Varlik $v, CarbonInterface $tarih) use ($usdId): ?float {
+            if ($v->tur->sabitFiyatli()) {
+                return 1.0;
+            }
+
             $kayit = fn (int $id): ?float => FiyatGecmisi::where('varlik_id', $id)->whereDate('tarih', '<=', $tarih->toDateString())->orderByDesc('tarih')->value('kapanis');
             $fiyat = $kayit($v->id) ?? ($tarih->gte(now()->startOfDay()) ? $v->fiyat?->fiyat : null);
             if ($fiyat === null) {
@@ -322,9 +329,6 @@ class DefterHazirla
 
         $kalemler = [];
         foreach ($varliklar as $v) {
-            if ($v->tur->sabitFiyatli()) {
-                continue;
-            }
             $i0 = round($ilkMiktar[$v->id] ?? 0.0, 8);
             $i1 = round($sonMiktar[$v->id] ?? 0.0, 8);
             $kendi = $ayIslemleri->where('varlik_id', $v->id)->values();
@@ -335,17 +339,23 @@ class DefterHazirla
             $f1 = $fiyatTl($v, $bitis);
             $islemListesi = $kendi->map(function (Islem $i) use ($yazan, $v, $fiyatTl): array {
                 $katsayi = $v->para_birimi === 'TRY' ? 1.0 : ($fiyatTl($v, $i->tarih) !== null && $v->fiyat?->fiyat ? $fiyatTl($v, $i->tarih) / (float) $v->fiyat->fiyat : null);
+                $degerKaydi = $i->tur === IslemTuru::Deger;
+                $nakit = $v->tur === VarlikTuru::Nakit;
 
                 return [
                     'tarih' => $i->tarih->toDateString(),
-                    'adet' => $i->tur === IslemTuru::Alis ? round($i->miktar, 8) : -round($i->miktar, 8),
-                    'fiyat' => $i->birim_fiyat !== null ? round($i->birim_fiyat * ($katsayi ?? 1), 4) : null,
+                    'tur' => $i->tur->value,
+                    'adet' => $degerKaydi ? round($i->miktar, 8) : ($i->tur === IslemTuru::Alis ? round($i->miktar, 8) : -round($i->miktar, 8)),
+                    'fiyat' => $degerKaydi ? null : ($nakit ? 1.0 : ($i->birim_fiyat !== null ? round($i->birim_fiyat * ($katsayi ?? 1), 4) : null)),
                     'yazan' => $yazan($i->user_id, $i->created_at),
                 ];
             })->all();
-            $net = collect($islemListesi)->sum(fn (array $s): float => $s['fiyat'] !== null ? $s['adet'] * $s['fiyat'] : 0.0);
             $d0 = $f0 !== null ? round($i0 * $f0, 2) : null;
             $d1 = $f1 !== null ? round($i1 * $f1, 2) : null;
+            // BES işlem türü yeni toplam değeri kaydeder; ay içi etki, önceki değerden son değere farktır.
+            $net = $v->tur === VarlikTuru::Bes && $d0 !== null && $d1 !== null
+                ? round($d1 - $d0, 2)
+                : collect($islemListesi)->sum(fn (array $s): float => $s['fiyat'] !== null ? $s['adet'] * $s['fiyat'] : 0.0);
             $kalemler[] = [
                 'varlik_id' => $v->id,
                 'kod' => $v->kod,

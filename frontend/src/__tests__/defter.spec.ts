@@ -102,7 +102,7 @@ const yanit = (alan: Partial<DefterYaniti> = {}): DefterYaniti => ({
           fiyat_son: 78.4,
           deger_ilk: 105000,
           deger_son: 123480,
-          islemler: [{ tarih: '2026-11-12', adet: 75, fiyat: 75, yazan: 'Ben · 12.11 11:02' }],
+          islemler: [{ tarih: '2026-11-12', tur: 'alis', adet: 75, fiyat: 75, yazan: 'Ben · 12.11 11:02' }],
           net_islem: 5625,
           fiyat_etkisi: 12855,
           temettu: 270,

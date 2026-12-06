@@ -4,7 +4,7 @@ import Skeleton from 'primevue/skeleton'
 import BosDurum from '@/components/BosDurum.vue'
 import UygulamaPenceresi from '@/components/UygulamaPenceresi.vue'
 import AySecici from '@/components/aile/AySecici.vue'
-import { aileApi, type DefterSatiri, type DefterYaniti } from '@/api/aile'
+import { aileApi, type DefterKalemi, type DefterSatiri, type DefterYaniti } from '@/api/aile'
 import { buAy } from '@/utils/donem'
 import { miktar, tarih, tarihSaat, tl } from '@/utils/bicim'
 
@@ -148,6 +148,22 @@ function degisimMetni(d: {
 
   return tl(d.tip === 'silindi' ? d.eski_tutar : d.yeni_tutar)
 }
+
+function hareketMetni(k: DefterKalemi, i: DefterKalemi['islemler'][number]): string {
+  if (i.tur === 'deger') return `BES değer kaydı ${tl(i.adet)}`
+  if (k.tur === 'nakit') {
+    return `Nakit ${i.adet >= 0 ? 'girişi' : 'çıkışı'} ${tl(Math.abs(i.adet))}`
+  }
+
+  return `${i.adet > 0 ? 'alım' : 'satım'} ${miktar(Math.abs(i.adet))}${i.fiyat !== null ? ` × ${tl(i.fiyat)}` : ''}`
+}
+
+function netHareketAdi(k: DefterKalemi): string {
+  if (k.tur === 'bes') return 'BES değer güncellemesi'
+  if (k.tur === 'nakit') return k.net_islem >= 0 ? 'Nakit net girişi' : 'Nakit net çıkışı'
+
+  return k.net_islem >= 0 ? 'Alımınız' : 'Satışınız'
+}
 </script>
 
 <template>
@@ -240,7 +256,7 @@ function degisimMetni(d: {
             <template v-if="toplam.eksik">Fiyatı bulunamayan kalemler toplama girmedi. </template>
             Bunun
             <b :class="sinif(toplam.net)">{{ isaret(toplam.net) }}{{ mutlakTl(toplam.net) }}</b>
-            kısmı sizin alım / satımınız,
+            kısmı Nakit hareketleri, alım / satım ve BES değer güncellemeleri,
             <b :class="sinif(toplam.fe)">{{ isaret(toplam.fe) }}{{ mutlakTl(toplam.fe) }}</b> kısmı
             fiyat hareketi.
             <template v-if="enYukselen && enDusen && enYukselen !== enDusen">
@@ -278,12 +294,10 @@ function degisimMetni(d: {
                 >)</template
               ><template v-else> · değişmedi</template>
               <template v-for="i in k.islemler" :key="i.tarih + i.adet">
-                · {{ gun(i.tarih) }} {{ i.adet > 0 ? 'alım' : 'satım' }}
-                {{ miktar(Math.abs(i.adet)) }}
-                <template v-if="i.fiyat !== null">× {{ tl(i.fiyat) }}</template>
+                · {{ gun(i.tarih) }} {{ hareketMetni(k, i) }}
               </template>
             </p>
-            <p v-if="k.fiyat_ilk !== null && k.fiyat_son !== null">
+            <p v-if="k.tur !== 'nakit' && k.tur !== 'bes' && k.fiyat_ilk !== null && k.fiyat_son !== null">
               Birim {{ tl(k.fiyat_ilk) }} → {{ tl(k.fiyat_son) }}
               <span :class="sinif(k.fiyat_son - k.fiyat_ilk)">{{
                 ok(k.fiyat_son - k.fiyat_ilk)
@@ -295,7 +309,7 @@ function degisimMetni(d: {
             <p v-else class="notr">fiyat yok</p>
             <p v-if="k.deger_ilk !== null && k.deger_son !== null" class="kirilim">
               <span :class="sinif(k.net_islem)"
-                >{{ k.net_islem >= 0 ? 'Alımınız' : 'Satışınız' }} {{ isaret(k.net_islem)
+                >{{ netHareketAdi(k) }} {{ isaret(k.net_islem)
                 }}{{ mutlakTl(k.net_islem) }}</span
               >
               <span :class="sinif(k.fiyat_etkisi ?? 0)"

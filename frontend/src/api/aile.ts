@@ -1059,7 +1059,7 @@ export interface DefterKalemi {
   fiyat_son: number | null
   deger_ilk: number | null
   deger_son: number | null
-  islemler: { tarih: string; adet: number; fiyat: number | null; yazan: string }[]
+  islemler: { tarih: string; tur: 'alis' | 'satis' | 'deger'; adet: number; fiyat: number | null; yazan: string }[]
   net_islem: number
   fiyat_etkisi: number | null
   temettu: number

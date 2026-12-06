@@ -2,6 +2,13 @@
 
 > Kural: CLAUDE.md → "Kaldığın yeri kaydet". Oturum başında `git pull`'dan sonra burayı oku; dolu bir iş varsa oradan devam et.
 
+## Defter'de Nakit ve BES ([plan](planlar/defter-nakit-bes.md))
+
+- Durum: uygulama tamamlandı; commit + push + yayın bekliyor.
+- Yapılanlar: Nakit ve BES 1 TL birim fiyatla aylık kalemlere eklendi; Nakit giriş/çıkış, BES değer kaydı olarak gösteriliyor. PHP lint, type-check ve üretim derlemesi başarılı.
+- Sıradaki adım: commit + push + resmi yayın; ardından bu kaydı kaldırıp ILERLEME'ye tamamlanma satırı ekle.
+- Sınır: mühürlenmiş geçmiş ayları değiştirme.
+
 ## Yayın bekleyenler
 Yayın bekleyen yok. Canlıda `ba8fef3` (masaüstü tam genişlik düzeni).
 
