@@ -17,6 +17,7 @@
 - [ ] TCMB döviz yedeği
 
 ## Son tamamlananlar
+- (2026-12-06) Portföy özetinde mobil yatay kaydırmayla hesaplar arasında geçiş ve katmanlı, zıt yönlü özet / varlık animasyonu; hesap çipleri, `?hesap=` adresi ve azaltılmış hareket tercihi korunuyor. Ön yüz tip denetimi ve lint başarılı.
 - (2026-12-06) Masaüstünde üst çubuk ve ana içerik 5xl sınırından çıkarılıp tam pencere genişliğine açıldı; mobil boşluklar korundu. Canlıda `ba8fef3`.
 - (2026-12-04) Ay çarkında opak yapışkan zemin kaldırıldı; seçili ay tema uyumlu hafif vurgu kapsülüyle gösteriliyor. Canlıda `2006f38`.
 - (2026-11-30) Mobilde Bütçe ve Yönetim sekmeleri etkin sekmeyi görünür alana kaydırır; Yönetim sekme şeridi telefonda yatay kayar. Canlıda `cd76d4e`.

@@ -32,6 +32,8 @@ const router = useRouter()
 const ozet = ref<Ozet | null>(null)
 const secilenHesap = ref<number | null>(adrestekiHesap())
 const islemAcik = ref(false)
+const hesapGecisYon = ref<'ileri' | 'geri'>('ileri')
+const kaydirmaBaslangici = ref<{ x: number; y: number } | null>(null)
 /** İşlem kaydedilince performans grafiği yenilenir */
 const yenile = ref(0)
 const sonIstek = useSonIstek()
@@ -40,6 +42,47 @@ function adrestekiHesap(): number | null {
   const id = Number(route.query.hesap)
 
   return Number.isInteger(id) && id > 0 ? id : null
+}
+
+function hesapSec(id: number | null): void {
+  if (id === secilenHesap.value) return
+
+  const onceki = secilenHesap.value === null
+    ? 0
+    : (ozet.value?.hesaplar.findIndex((hesap) => hesap.id === secilenHesap.value) ?? -1) + 1
+  const sonraki = id === null
+    ? 0
+    : (ozet.value?.hesaplar.findIndex((hesap) => hesap.id === id) ?? -1) + 1
+  hesapGecisYon.value = sonraki >= onceki ? 'ileri' : 'geri'
+  secilenHesap.value = id
+}
+
+function hesapKaydirBasla(event: PointerEvent): void {
+  if (event.pointerType === 'mouse' || (event.target as HTMLElement).closest('button, a, input, textarea, select')) {
+    kaydirmaBaslangici.value = null
+    return
+  }
+
+  const hedef = event.currentTarget as HTMLElement
+  hedef.setPointerCapture(event.pointerId)
+  kaydirmaBaslangici.value = { x: event.clientX, y: event.clientY }
+}
+
+function hesapKaydirBitir(event: PointerEvent): void {
+  const baslangic = kaydirmaBaslangici.value
+  kaydirmaBaslangici.value = null
+  if (!baslangic || !ozet.value || !cokHesap.value) return
+
+  const x = event.clientX - baslangic.x
+  const y = event.clientY - baslangic.y
+  if (Math.abs(x) < 48 || Math.abs(x) < Math.abs(y) * 1.25) return
+
+  const gorunumler: (number | null)[] = [null, ...ozet.value.hesaplar.map((hesap) => hesap.id)]
+  const seciliIndeks = Math.max(0, gorunumler.indexOf(secilenHesap.value))
+  const yon = x < 0 ? 1 : -1
+  const yeniIndeks = (seciliIndeks + yon + gorunumler.length) % gorunumler.length
+  hesapGecisYon.value = yon > 0 ? 'ileri' : 'geri'
+  secilenHesap.value = gorunumler[yeniIndeks] ?? null
 }
 
 async function yukle(): Promise<void> {
@@ -63,7 +106,7 @@ watch(
   () => route.query.hesap,
   () => {
     const id = adrestekiHesap()
-    if (id !== secilenHesap.value) secilenHesap.value = id
+    if (id !== secilenHesap.value) hesapSec(id)
   },
 )
 
@@ -201,11 +244,21 @@ async function elleYenile(): Promise<void> {
       </div>
       <Skeleton shape="circle" size="5rem" />
     </div>
-    <section v-else-if="secili" class="kart p-4 sm:p-5" data-test="portfoy-ozeti">
+    <section
+      v-else-if="secili"
+      :key="`ozet-${secilenHesap ?? 'tumu'}`"
+      class="kart hesap-kaydirma-alani hesap-ozet-karti p-4 sm:p-5"
+      :class="`hesap-katmanli-${hesapGecisYon}`"
+      data-hesap-kaydir
+      data-test="portfoy-ozeti"
+      @pointerdown="hesapKaydirBasla"
+      @pointerup="hesapKaydirBitir"
+      @pointercancel="kaydirmaBaslangici = null"
+    >
       <div class="flex items-start gap-4">
         <div class="min-w-0 flex-1">
           <div class="flex flex-wrap items-baseline gap-x-2">
-            <h2 data-test="secili-baslik" class="truncate text-sm font-semibold text-surface-500">
+            <h2 data-test="secili-baslik" aria-live="polite" class="truncate text-sm font-semibold text-surface-500">
               {{ secilenHesapOzeti ? secilenHesapOzeti.ad : 'Toplam varlık' }}
             </h2>
             <RouterLink
@@ -339,7 +392,7 @@ async function elleYenile(): Promise<void> {
         "
         :aria-pressed="c.id === secilenHesap"
         data-test="hesap-cipi"
-        @click="secilenHesap = c.id"
+        @click="hesapSec(c.id)"
       >
         <span class="size-2.5 shrink-0 rounded-full" :style="{ background: `var(${c.renk})` }" />
         <span class="min-w-0">
@@ -356,13 +409,24 @@ async function elleYenile(): Promise<void> {
     <!-- Dağılım (türlere göre), sonra türlere ayrılmış varlıklar, en altta performans -->
     <DagilimKarti
       v-if="secili && secili.dagilim.length > 0"
+      :key="`dagilim-${secilenHesap ?? 'tumu'}`"
       :dagilim="secili.dagilim"
       :toplam-deger="secili.toplam.deger"
+      class="hesap-katmanli-dagilim"
+      :class="`hesap-katmanli-${hesapGecisYon}`"
       data-test="ozet-dagilim"
     />
 
     <!-- Varlıklar -->
-    <section class="kart p-4 sm:p-5">
+    <section
+      :key="`varliklar-${secilenHesap ?? 'tumu'}`"
+      class="kart hesap-kaydirma-alani hesap-varlik-karti p-4 sm:p-5"
+      :class="`hesap-katmanli-${hesapGecisYon}`"
+      data-hesap-kaydir
+      @pointerdown="hesapKaydirBasla"
+      @pointerup="hesapKaydirBitir"
+      @pointercancel="kaydirmaBaslangici = null"
+    >
       <h2 class="bolum-etiketi mb-2">
         {{ secilenHesap === null ? 'Varlıklarım (bütün hesaplar)' : 'Bu hesaptaki varlıklar' }}
       </h2>
@@ -427,3 +491,46 @@ async function elleYenile(): Promise<void> {
     <PozisyonAktarDialog v-model:visible="aktarAcik" :pozisyon="aktarPozisyon" @aktarildi="yukle" />
   </div>
 </template>
+
+<style scoped>
+.hesap-kaydirma-alani {
+  touch-action: pan-y;
+}
+
+@keyframes hesap-ozet-ileri {
+  from { opacity: 0.28; transform: translateX(-22px) scale(0.985); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes hesap-ozet-geri {
+  from { opacity: 0.28; transform: translateX(22px) scale(0.985); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes hesap-varlik-ileri {
+  from { opacity: 0.2; transform: translateX(16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes hesap-varlik-geri {
+  from { opacity: 0.2; transform: translateX(-16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@media (max-width: 639px) {
+  .hesap-ozet-karti.hesap-katmanli-ileri { animation: hesap-ozet-ileri 260ms cubic-bezier(0.2, 0.75, 0.25, 1) both; }
+  .hesap-ozet-karti.hesap-katmanli-geri { animation: hesap-ozet-geri 260ms cubic-bezier(0.2, 0.75, 0.25, 1) both; }
+  .hesap-varlik-karti.hesap-katmanli-ileri { animation: hesap-varlik-ileri 320ms cubic-bezier(0.2, 0.75, 0.25, 1) both; }
+  .hesap-varlik-karti.hesap-katmanli-geri { animation: hesap-varlik-geri 320ms cubic-bezier(0.2, 0.75, 0.25, 1) both; }
+  .hesap-katmanli-dagilim.hesap-katmanli-ileri { animation: hesap-varlik-ileri 300ms ease both; }
+  .hesap-katmanli-dagilim.hesap-katmanli-geri { animation: hesap-varlik-geri 300ms ease both; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hesap-ozet-karti,
+  .hesap-varlik-karti,
+  .hesap-katmanli-dagilim {
+    animation: none !important;
+  }
+}
+</style>
