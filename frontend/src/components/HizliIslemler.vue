@@ -36,10 +36,10 @@ const HIZLI_ISLEMLER: HizliIslem[] = [
     ikon: 'pi pi-wallet',
   },
   {
-    ad: 'tasarruf',
-    etiket: 'Tasarruf',
-    aciklama: 'Altın, döviz, hisse alımı',
-    ikon: 'pi pi-money-bill',
+    ad: 'gelir-ekle',
+    etiket: 'Gelir ekle',
+    aciklama: 'Maaş, ek ders ve diğerleri',
+    ikon: 'pi pi-plus-circle',
   },
   {
     ad: 'ekstre-yukle',
@@ -48,10 +48,10 @@ const HIZLI_ISLEMLER: HizliIslem[] = [
     ikon: 'pi pi-upload',
   },
   {
-    ad: 'gelir-ekle',
-    etiket: 'Gelir ekle',
-    aciklama: 'Maaş, ek ders ve diğerleri',
-    ikon: 'pi pi-plus-circle',
+    ad: 'tasarruf',
+    etiket: 'Tasarruf',
+    aciklama: 'Altın, döviz, hisse alımı',
+    ikon: 'pi pi-money-bill',
   },
   {
     ad: 'borc-alacak',
