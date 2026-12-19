@@ -35,6 +35,37 @@ watch(sira, (i) => {
     <!-- Ay çarkı: iki panelin üstünde ortak -->
     <AySecici v-model="donem" :ileri-sinir="null" class="ay-carki-yapiskan" />
 
+    <!-- Kaydırma korunur; görünür seçici telefonda iki panelin varlığını ve seçili bölümü anlatır. -->
+    <div
+      class="grid grid-cols-2 gap-1 rounded-2xl bg-surface-100 p-1 md:hidden"
+      role="tablist"
+      aria-label="Gelir ve gider"
+      data-test="gelir-gider-secici"
+    >
+      <button
+        v-for="(panel, i) in PANELLER"
+        :key="panel.anahtar"
+        type="button"
+        role="tab"
+        class="flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 text-sm font-bold transition-colors"
+        :id="`gelir-gider-sec-${panel.anahtar}`"
+        :class="[
+          sira === i
+            ? panel.anahtar === 'gelir'
+              ? 'bg-surface-0 text-emerald-700 shadow-sm'
+              : 'bg-surface-0 text-red-700 shadow-sm'
+            : 'text-surface-500',
+        ]"
+        :aria-selected="sira === i"
+        :aria-controls="`panel-icerik-${panel.anahtar}`"
+        :data-test="`gelir-gider-sec-${panel.anahtar}`"
+        @click="sira = i"
+      >
+        <i :class="panel.anahtar === 'gelir' ? 'pi pi-arrow-down-left' : 'pi pi-arrow-up-right'" aria-hidden="true" />
+        {{ panel.etiket }}
+      </button>
+    </div>
+
     <KaydirmaliPaneller
       v-model:sira="sira"
       :ogeler="[...PANELLER]"
@@ -48,6 +79,9 @@ watch(sira, (i) => {
         <section
           class="relative flex flex-col gap-3 px-4 sm:px-0"
           :data-test="`panel-icerik-${p.anahtar}`"
+          :id="`panel-icerik-${p.anahtar}`"
+          role="tabpanel"
+          :aria-labelledby="`gelir-gider-sec-${p.anahtar}`"
           :aria-label="p.etiket"
         >
           <!-- Ekranın sağ kenarında ince dikey çizgi: gelir yeşil, gider kırmızı (yazı yok) -->
