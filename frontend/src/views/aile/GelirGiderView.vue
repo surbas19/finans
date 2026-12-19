@@ -8,9 +8,9 @@ import GiderlerView from '@/views/aile/GiderlerView.vue'
 import { buAy } from '@/utils/donem'
 
 /**
- * Gelir / Gider tek sekmede: üstte ortak ay çarkı (AySecici), altında yana kaydırmalı iki panel. Ekranda
- * "Gelir" / "Gider" yazısı yok; panelin sağ kenarında ince dikey çizgi (gelir yeşil, gider kırmızı) hangisinde
- * olunduğunu gösterir. Telefonda tek panel ekranı kaplar, sağa-sola kaydırınca diğeri açılır; geniş ekranda ikisi yan yana. `?panel=gider` ile Gider açık başlar (eski adresler buraya yönlenir).
+ * Gelir / Gider tek sekmede: üstte ortak ay çarkı (AySecici), altında görünür telefon seçicisi ve yana kaydırmalı iki
+ * panel. Telefonda tek panel ekranı kaplar; seçici veya sağa-sola kaydırma diğer paneli açar. Geniş ekranda paneller
+ * yan yana görünür. `?panel=gider` ile Gider açık başlar (eski adresler buraya yönlenir).
  */
 const PANELLER = [
   { anahtar: 'gelir', etiket: 'Gelir', renk: 'emerald' },
@@ -107,7 +107,6 @@ function sekmeTusla(event: KeyboardEvent, secili: number): void {
           :data-test="`panel-icerik-${p.anahtar}`"
           :id="`panel-icerik-${p.anahtar}`"
           role="tabpanel"
-          :aria-labelledby="`gelir-gider-sec-${p.anahtar}`"
           :aria-label="p.etiket"
         >
           <!-- Ekranın sağ kenarında ince dikey çizgi: gelir yeşil, gider kırmızı (yazı yok) -->
