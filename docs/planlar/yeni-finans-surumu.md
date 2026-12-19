@@ -110,6 +110,7 @@ Masaüstünde ana bölümler görünür bir kenar navigasyonunda, telefonda en s
 - Bütçe ayarları ve Silinenler listesinin yükleme hataları da kullanıcıya gösterilir ve tekrar denenebilir.
 - Kart işlemleri listesi; arama, dönem ve filtrelerle yüklenirken bağlantı hatası oluşursa yeniden yükleme sunar.
 - Gelir/Gider telefon seçicisi ok tuşları, Home/End ile gezinir; seçili panel adres sorgusu değişince güncellenir.
+- Gelir/Gider panel adları, mobil sekmeler gizliyken geniş masaüstü görünümünde de erişilebilir kalır.
 - Kontroller: `npm run type-check`, değişen Vue/tema dosyalarında Oxlint ve ESLint, `npm run build-only` başarılı.
 - Kalan: oturumlu örnek/test verisiyle ana etkileşim akışları, Hane/Portföy özetleri ve yardımcı sayfaların görsel kontrolü; responsive taşma ve klavye erişimi; son rota/derleme kontrolü. Mevcut oturum gerçek finans verilerinden arındırılmış bir test hesabı sağlamadığı için runtime görsel doğrulama yapılmadı.
 
