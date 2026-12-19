@@ -44,6 +44,14 @@ export const rotalar: RouteRecordRaw[] = [
     children: [
       {
         path: '',
+        redirect: (to) =>
+          to.query.hesap
+            ? { name: 'ozet', query: to.query, hash: to.hash }
+            : { name: 'aile', query: to.query, hash: to.hash },
+      },
+      {
+        // Önceden ana adres olan portföy özeti, eski bağlantılar için kökte korunur.
+        path: 'portfoy',
         name: 'ozet',
         component: () => import('@/views/OzetView.vue'),
         meta: { baslik: 'Özet', bolum: 'portfoy' },
@@ -220,7 +228,7 @@ export const rotalar: RouteRecordRaw[] = [
       },
     ],
   },
-  { path: '/:yol(.*)*', redirect: { name: 'ozet' } },
+  { path: '/:yol(.*)*', redirect: { name: 'aile' } },
 ]
 
 const router = createRouter({
@@ -234,13 +242,13 @@ router.beforeEach(async (to) => {
   await auth.denetle()
 
   if (to.meta.misafir) {
-    return auth.kullanici ? { name: 'ozet' } : true
+    return auth.kullanici ? { name: 'aile' } : true
   }
   if (!auth.kullanici) {
     return { name: 'giris', query: to.fullPath !== '/' ? { geri: to.fullPath } : {} }
   }
   if (to.meta.yonetici && !auth.yonetici) {
-    return { name: 'ozet' }
+    return { name: 'aile' }
   }
 
   return true

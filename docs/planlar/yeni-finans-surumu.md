@@ -94,5 +94,6 @@ Masaüstünde ana bölümler görünür bir kenar navigasyonunda, telefonda en s
 - Hızlı ekle menüsünde sıra günlük kullanıma göre düzenlendi: nakit harcama, gelir, portföy işlemi, ekstre, tasarruf, borç/alacak, portföy özeti. Menünün boyu küçük telefonda taşmaması için içerik kendi içinde kayar.
 - Menü takviminin hafta başlıkları kısa ve birbirinden ayırt edilir hâle getirildi; haftanın ilk günü Pazartesi.
 - Giriş ekranı, uygulamanın hane bütçesi + yatırım amacını açıklayan iki panelli masaüstü / tek sütun mobil görünüme geçti. Kimlik doğrulama, parola ve yönlendirme akışı aynı kaldı.
+- Yeni sürümün varsayılan açılışı hane bütçesi oldu (`/aile`); Portföy özeti `/portfoy` altında erişilebilir. Eski `/?hesap=...` adresi Portföy özetine yönlenir ve sorgu parametresini taşır. PWA ana ekran kısayolu da Hane özetini açar.
 - Kontroller: `npm run type-check`, değişen Vue/tema dosyalarında Oxlint ve ESLint, `npm run build-only` başarılı.
 - Kalan: ekran bazlı işlev matrisini rotalardaki eylemlerle doğrula; Hane ve Portföy özetlerini ve sık kullanılan bütçe/ekstre akışlarını yenile; responsive ve erişilebilirlik görsel incelemesi; tüm ana/alt rotaları son kontrolden geçir.
