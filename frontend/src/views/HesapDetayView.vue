@@ -116,17 +116,24 @@ async function yukle(): Promise<void> {
 
 /** Performans serisi (Tümü; dönemler ve son 7 gün istemcide kesilir) ve genel toplam (hesap payı için) */
 async function ekYukle(): Promise<void> {
-  try {
-    const s = await seriIstegi(() => finansApi.performans('T', props.id))
-    if (s !== undefined) seri.value = s
-  } catch {
-    seri.value = []
-  }
-  try {
-    genelToplam.value = (await finansApi.ozet(null)).toplam.deger
-  } catch {
-    genelToplam.value = null
-  }
+  // İki istek birbirini beklemez: hesap payı grafik serisini beklemeden görünür
+  await Promise.all([
+    (async () => {
+      try {
+        const s = await seriIstegi(() => finansApi.performans('T', props.id))
+        if (s !== undefined) seri.value = s
+      } catch {
+        seri.value = []
+      }
+    })(),
+    (async () => {
+      try {
+        genelToplam.value = (await finansApi.ozet(null)).toplam.deger
+      } catch {
+        genelToplam.value = null
+      }
+    })(),
+  ])
 }
 
 async function temettuYukle(): Promise<void> {
