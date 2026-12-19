@@ -19,6 +19,7 @@ import {
   type DuzenliGider,
   type DuzenliGiderGirdisi,
   type GiderKaynagi,
+  type OdemeKaynaklari,
 } from '@/api/aile'
 import { useSonIstek } from '@/composables/useSonIstek'
 import { useAileStore } from '@/stores/aile'
@@ -35,6 +36,7 @@ const props = defineProps<{ donem: string }>()
 const ozet = ref<AylikOzet | null>(null)
 const kaynaklar = ref<GiderKaynagi[]>([])
 const sonIstek = useSonIstek()
+const odemeKaynaklari = ref<OdemeKaynaklari | null>(null)
 
 const giderFormuAcik = ref(false)
 const duzenlenen = ref<DuzenliGider | null>(null)
@@ -45,11 +47,18 @@ const elleAcik = ref(false)
 
 async function yukle(): Promise<void> {
   const veri = await sonIstek(() =>
-    Promise.all([aileApi.ozet(props.donem), aileApi.giderKaynaklari()]),
+    Promise.all([
+      aileApi.ozet(props.donem),
+      aileApi.giderKaynaklari(),
+      odemeKaynaklari.value
+        ? Promise.resolve(odemeKaynaklari.value)
+        : aileApi.odemeKaynaklari().catch(() => null),
+    ]),
   )
   if (veri === undefined) return
   ozet.value = veri[0]
   kaynaklar.value = veri[1]
+  odemeKaynaklari.value = veri[2]
 }
 
 onMounted(async () => {
@@ -121,6 +130,14 @@ function kaynakDuzenle(k: GiderKaynagi | null): void {
 
 function kaynakAdi(id: number | null): string {
   return kaynaklar.value.find((k) => k.id === id)?.ad ?? ''
+}
+
+function odemeYeriAdi(g: DuzenliGider): string {
+  if (g.odeme_yeri === 'ev') return odemeKaynaklari.value?.ev.hesap?.ad ?? 'Ev'
+  if (g.odeme_yeri === 'banka')
+    return odemeKaynaklari.value?.hesaplar.find((h) => h.id === g.hesap_id)?.ad ?? 'Banka'
+
+  return ''
 }
 </script>
 
@@ -309,7 +326,7 @@ function kaynakAdi(id: number | null): string {
                   {{ aile.kategori(g.kategori_id)?.ad ?? 'Kategorisiz' }} · {{ tarih(g.tarih) }}
                   <Tag
                     v-if="g.odeme_yeri"
-                    :value="g.odeme_yeri === 'ev' ? 'Ev' : 'Banka'"
+                    :value="odemeYeriAdi(g)"
                     :severity="g.odeme_yeri === 'ev' ? 'success' : 'info'"
                   />
                 </span>
