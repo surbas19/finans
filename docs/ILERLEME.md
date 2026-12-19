@@ -17,7 +17,7 @@
 - [ ] TCMB döviz yedeği
 
 ## Son tamamlananlar
-- (2026-12-19) Hesap detayı yeniden tasarlandı (yalnız ön yüz): kendi başlığı, koyu değer kartı (gizle, günlük, son 7 gün, kıvrım), sekmeler, En Değerli 6 Varlık (gömülü şirket logoları, altın türleri ayarıyla ayrı), dağılım halkası, 1A / 3A / 1Y / Tümü performans, 4 istatistik kartı. Arka uç / API değişmedi. Testler: arka uç 333, ön yüz 236.
+- (2026-12-19) Hesap detayı yeniden tasarlandı (yalnız ön yüz): kendi başlığı, koyu değer kartı (gizle, günlük, son 7 gün, kıvrım), sekmeler, En Değerli 6 Varlık (gömülü şirket logoları, altın türleri ayarıyla ayrı), dağılım halkası, 1A / 3A / 1Y / Tümü performans, 4 istatistik kartı. Arka uç / API değişmedi. Testler: arka uç 333, ön yüz 236. Canlıda `7bfc220`.
 - (2026-12-19) Bütçe → Taksitler sekmesi: ayın taksitleri geçen aydan kalan / bu ay yeni başlayan diye ayrı, altında gelecek ay ödenecekler; ekstresi yüklenmemiş kartın taksitleri önceki ekstreden tahmin edilir ("tahmini"), son taksit rozeti, kalan borç. Migration yok. Testler: arka uç 333, ön yüz 228. Canlıda `5cdc777`.
 - (2026-12-06) Defter varlık adları belirgin yeşil başlık, kod ikincil bilgi oldu; portföy hesapları mobilde aynı yönden kayan Slide geçişi kullanıyor. Tip denetimi ve iki dosyada lint başarılı; canlıda `eb310a3`.
 - (2026-12-06) Defter Bento görünümü: ayrı aylık gelir / gider / tasarruf / kalan kutuları; portföy özeti vurgusu ve iki sütunlu yatırım kalemleri. Salt okunur kayıtlar ve alt sayfalar korundu. Canlıda `0412d1c`.
