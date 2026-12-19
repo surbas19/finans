@@ -102,5 +102,6 @@ Masaüstünde ana bölümler görünür bir kenar navigasyonunda, telefonda en s
 - Portföy işlemleri listesinde istek hatası artık boş iskelet bırakmaz; hata ve yeniden deneme görünür. Hesap filtresi isteği başarısız olsa da tüm işlemler yüklenebilir.
 - Portföy özeti ve Hesaplar listesinde veri isteği başarısız olduğunda kullanıcıya hata ve yeniden deneme gösterilir; sonsuz yükleme iskeleti kalmaz.
 - Hesap detayında veri isteği başarısızsa boş iskelet yerine bağlantı/not-found ayrımını açıklayan hata ve yeniden deneme görünür.
+- İzleme, Temettü ve Varlık detayı sayfalarında da istek hatası anlaşılır mesaj ve tekrar deneme düğmesiyle gösterilir.
 - Kontroller: `npm run type-check`, değişen Vue/tema dosyalarında Oxlint ve ESLint, `npm run build-only` başarılı.
 - Kalan: ekran bazlı işlev matrisini rotalardaki eylemlerle doğrula; Hane ve Portföy özetlerini ve sık kullanılan bütçe/ekstre akışlarını yenile; responsive ve erişilebilirlik görsel incelemesi; tüm ana/alt rotaları son kontrolden geçir.

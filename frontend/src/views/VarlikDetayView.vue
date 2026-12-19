@@ -2,7 +2,6 @@
 import { computed, onMounted, ref } from 'vue'
 import Button from 'primevue/button'
 import InputNumber from 'primevue/inputnumber'
-import Message from 'primevue/message'
 import Skeleton from 'primevue/skeleton'
 import { useToast } from 'primevue/usetoast'
 import UygulamaPenceresi from '@/components/UygulamaPenceresi.vue'
@@ -50,7 +49,7 @@ const gunlukYuzde = computed(() => varlik.value?.fiyat?.degisim_yuzde ?? null)
 const toplam = ref<Pozisyon | null>(null)
 const pozisyonlar = ref<Pozisyon[]>([])
 const islemler = ref<Islem[]>([])
-const bulunamadi = ref(false)
+const yuklemeHatasi = ref(false)
 const islemFormuAcik = ref(false)
 const duzenlenen = ref<Islem | null>(null)
 const elleAcik = ref(false)
@@ -60,6 +59,7 @@ const sonIstek = useSonIstek()
 const elle = useFormGonder()
 
 async function yukle(): Promise<void> {
+  yuklemeHatasi.value = false
   try {
     const veri = await sonIstek(() =>
       Promise.all([finansApi.varlik(props.id), finansApi.islemler({ varlik_id: props.id })]),
@@ -70,7 +70,7 @@ async function yukle(): Promise<void> {
     pozisyonlar.value = veri[0].pozisyonlar
     islemler.value = veri[1]
   } catch {
-    bulunamadi.value = true
+    yuklemeHatasi.value = true
   }
 }
 
@@ -122,7 +122,16 @@ async function elleKaydet(): Promise<void> {
 
 <template>
   <div class="flex flex-col gap-4">
-    <Message v-if="bulunamadi" severity="error">Varlık bulunamadı.</Message>
+    <div
+      v-if="yuklemeHatasi"
+      class="kart flex flex-col items-start gap-3 p-4 text-sm text-surface-700"
+      role="alert"
+      aria-live="polite"
+      data-test="varlik-yukleme-hatasi"
+    >
+      <p>Varlık bulunamadı veya yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
+      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yukle" />
+    </div>
     <template v-else>
       <!-- Üst kart (koyu): logo, kod / ad, izle, fiyat, günlük değişim hapı, alış / satış, kaynak -->
       <section class="koyu-kart p-4 sm:p-6" data-test="varlik-karti">

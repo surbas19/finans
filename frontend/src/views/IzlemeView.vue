@@ -25,6 +25,7 @@ import { fiyat, neZaman } from '@/utils/bicim'
  * olmayan hisse / kripto / fon kodla eklenir.
  */
 const liste = ref<Varlik[] | null>(null)
+const yuklemeHatasi = ref(false)
 const ekleAcik = ref(false)
 const kodlaEkleAcik = ref(false)
 const arama = ref('')
@@ -33,8 +34,13 @@ const toast = useToast()
 const sonIstek = useSonIstek()
 
 async function yukle(): Promise<void> {
-  const veri = await sonIstek(() => finansApi.izleme())
-  if (veri !== undefined) liste.value = veri
+  yuklemeHatasi.value = false
+  try {
+    const veri = await sonIstek(() => finansApi.izleme())
+    if (veri !== undefined) liste.value = veri
+  } catch {
+    yuklemeHatasi.value = true
+  }
 }
 
 onMounted(yukle)
@@ -92,7 +98,17 @@ async function kodlaEklendi(v: Varlik): Promise<void> {
       </template>
     </SayfaBasligi>
 
-    <div v-if="liste === null" class="flex flex-col gap-2">
+    <div
+      v-if="yuklemeHatasi"
+      class="kart flex flex-col items-start gap-3 p-4 text-sm text-surface-700"
+      role="alert"
+      aria-live="polite"
+      data-test="izleme-yukleme-hatasi"
+    >
+      <p>İzleme listesi yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
+      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yukle" />
+    </div>
+    <div v-else-if="liste === null" class="flex flex-col gap-2">
       <Skeleton v-for="n in 5" :key="n" height="3.5rem" />
     </div>
     <BosDurum

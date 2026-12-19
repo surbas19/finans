@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import Button from 'primevue/button'
 import Skeleton from 'primevue/skeleton'
 import { useConfirm } from 'primevue/useconfirm'
 import { useToast } from 'primevue/usetoast'
@@ -18,13 +19,19 @@ import { tl } from '@/utils/bicim'
 const confirm = useConfirm()
 const toast = useToast()
 const veri = ref<TemettuListesi | null>(null)
+const yuklemeHatasi = ref(false)
 const formAcik = ref(false)
 const duzenlenen = ref<TemettuPlani | null>(null)
 const yattiAcik = ref(false)
 const yattiPlan = ref<TemettuPlani | null>(null)
 
 async function yukle(): Promise<void> {
-  veri.value = await finansApi.temettuPlanlari()
+  yuklemeHatasi.value = false
+  try {
+    veri.value = await finansApi.temettuPlanlari()
+  } catch {
+    yuklemeHatasi.value = true
+  }
 }
 onMounted(yukle)
 
@@ -61,6 +68,17 @@ function sil(p: TemettuPlani): void {
 
 <template>
   <div class="flex flex-col gap-4">
+    <div
+      v-if="yuklemeHatasi"
+      class="kart flex flex-col items-start gap-3 p-4 text-sm text-surface-700"
+      role="alert"
+      aria-live="polite"
+      data-test="temettu-yukleme-hatasi"
+    >
+      <p>Temettü planları yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
+      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yukle" />
+    </div>
+    <template v-else>
     <!-- Üst kart (koyu): bekleyen net temettü, plan sayıları, planla -->
     <section class="koyu-kart flex items-end justify-between gap-3 p-4" data-test="temettu-ozeti">
       <div class="min-w-0">
@@ -113,5 +131,6 @@ function sil(p: TemettuPlani): void {
 
     <TemettuPlanFormu v-model:visible="formAcik" :plan="duzenlenen" @kaydedildi="yukle" />
     <TemettuYattiDialog v-model:visible="yattiAcik" :plan="yattiPlan" @kaydedildi="yukle" />
+    </template>
   </div>
 </template>
