@@ -55,6 +55,15 @@ const NAV_GRUPLARI = [
 
 const bolum = computed(() => route.meta.bolum)
 const detay = computed(() => !!route.meta.geri)
+const alanBasligi = computed(() => {
+  const ad = String(route.name ?? '')
+  if (['aile-defter', 'aile-silinenler', 'aile-ayarlar'].includes(ad)) return 'Kayıtlar ve ayarlar'
+  if (bolum.value === 'butce') return 'Hane bütçesi'
+  if (bolum.value === 'yonetim') return 'Yönetim'
+  if (bolum.value === 'profil') return 'Hesabım'
+
+  return 'Yatırım portföyü'
+})
 /** Sayfa adı alanı; hane özeti ayrı bir kişisel portföy özetiyle karışmasın. */
 const baslik = computed(() =>
   detay.value
@@ -183,7 +192,7 @@ function menudenGit(ad: string): void {
           <span class="hidden sm:inline">Finans</span>
         </RouterLink>
         <div class="finans-sayfa-kimligi">
-          <span>Hane finansı</span>
+          <span>{{ alanBasligi }}</span>
           <h1 data-test="ust-baslik">{{ baslik }}</h1>
         </div>
         <div class="finans-ust-eylemler">

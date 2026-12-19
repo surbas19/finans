@@ -17,7 +17,7 @@
 
 /* Yapışkan katmanların yüksekliği: üst çubuk (çentik payıyla) ve onun altındaki bölüm sekmeleri */
 :root {
-  --ust-yukseklik: calc(4rem + env(safe-area-inset-top));
+  --ust-yukseklik: calc(4.25rem + env(safe-area-inset-top));
   --alt-sekme-yukseklik: 0rem;
 }
 
@@ -308,6 +308,7 @@ body::before {
 .finans-takvim-bugun { color:#047857; box-shadow:inset 0 0 0 1px #10b981; font-weight:750; }
 .finans-menu-cikis { color:#b91c1c; }
 @media (max-width:767px) {
+  :root { --ust-yukseklik: calc(3.65rem + env(safe-area-inset-top)); }
   .finans-ustbar-ic { min-height:3.65rem; gap:.55rem; padding:0 .8rem; }
   .finans-marka { gap:0; }
   .finans-marka-isaret { width:2.05rem; height:2.05rem; border-radius:.68rem; }
@@ -320,7 +321,15 @@ body::before {
   .finans-kenar-menu { display:none; }
   .finans-icerik { padding:1rem .75rem calc(5.6rem + env(safe-area-inset-bottom)); }
 }
-@media (prefers-color-scheme: dark) {
+@media (min-width:768px) and (max-width:1023px) {
+  .finans-calisma-alani { grid-template-columns:4.5rem minmax(0,1fr); }
+  .finans-nav-listesi { padding:.9rem .4rem; }
+  .finans-nav-grup h2 { overflow:hidden; height:.5rem; margin-bottom:.45rem; padding:0; font-size:0; }
+  .finans-nav-satiri { justify-content:center; padding:0; }
+  .finans-nav-satiri>span { display:none; }
+  .finans-nav-satiri>i { font-size:1.05rem; }
+  .finans-kullanici-karti { justify-content:center; margin:.45rem; padding:.45rem 0; }
+  .finans-kullanici-karti>span,.finans-kullanici-karti>i { display:none; }
 }
 html.koyu .finans-nav-satiri.finans-nav-secili,html.koyu .finans-mobil-menu-grup button.finans-nav-secili { color:#6ee7b7; background:#064e3b; }
 html.koyu .finans-nav-satiri.finans-nav-secili>i,html.koyu .finans-mobil-alt-menu .finans-alt-secili { color:#6ee7b7!important; }

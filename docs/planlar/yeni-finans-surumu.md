@@ -83,7 +83,7 @@ Masaüstünde ana bölümler görünür bir kenar navigasyonunda, telefonda en s
 
 ## İlk uygulama — navigasyon ve tasarım temeli
 
-- Ortak kabuk: üst çubukta marka, güncel sayfa, hızlı kayıt ve profil; masaüstünde sabit sol navigasyon; telefonda Bütçe, Portföy, hızlı ekle, Hesaplar ve Menü alt çubuğu.
+- Ortak kabuk: üst çubukta marka, alan ve güncel sayfa, hızlı kayıt ve profil; masaüstünde sabit sol navigasyon; telefonda Bütçe, Portföy, hızlı ekle, Hesaplar ve Menü alt çubuğu.
 - Menüler iş akışına göre Hane / Bütçe / Portföy / Kayıtlar şeklinde düzenlendi. Bütçe iç sekmeleri kaldırıldı; ay seçicisi doğrudan sayfa başlığının altına yapışır. Profil avatardan erişilir; Yönetim yalnızca yetkili kullanıcıda görünür.
 - Önceki mobil Menü takvimi yeni Menü penceresinde kaldı. Hızlı ekle formları, sayfa geçişi, geri dönüş ve aynı route adları korundu.
 - Rota grupları: `aile` → Hane; `aile-gelir-gider`, `aile-kartlar` ve kart/ekstre alt rotaları, `aile-taksitler`, `aile-faturalar`, `aile-borclar`, `aile-tasarruf`, `aile-islemler` → Bütçe; `ozet`, `hesaplar`/`hesap`, `islemler`, `temettu`, `izleme`/`varlik` → Portföy; `aile-defter`, `aile-silinenler`, `aile-ayarlar` → Kayıtlar; `yonetim` yönetici bağlantısı. Login ve parola rotaları misafir kabuğunda kalır.
