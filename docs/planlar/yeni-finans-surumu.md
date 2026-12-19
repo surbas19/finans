@@ -57,12 +57,12 @@ Masaüstünde ana bölümler görünür bir kenar navigasyonunda, telefonda en s
 
 ## Aşamalar ve kabul koşulları
 
-1. **İşlev ve mimari haritası:** rota/API/domain sahiplerini ve kullanıcı akışlarını bu belgeye işle; korunacak davranışları koddan doğrula.
-2. **Tasarım sistemi ve uygulama kabuğu:** renk, tipografi, boşluk, başlık, yüzey, form ve durum bileşenlerini düzenle; masaüstü/telefon navigasyonunu kur; deep link, alt sekme ve hızlı ekle akışlarını koru.
-3. **Genel bakış ve Portföy:** aile bütçesini harcanabilir nakitten ayıran ana ekranı ve portföy ekranlarını yenile; mevcut API ve işlemler sürsün.
-4. **Bütçe akışları:** girişleri, giderleri, kart/ekstreleri, faturaları, taksitleri, borç/alacağı ve tasarrufu yeni navigasyona taşı; mevcut kullanıcı eylemlerini koru.
-5. **Kayıt/yardımcı sayfalar:** Defter, Silinenler, Zekât, yönetim, profil, giriş ve şifre sayfalarını yeni görsel dille tamamla.
-6. **Son denetim ve GitHub:** tüm route/eylem matrisini tamamla; tip denetimi, lint, üretim derlemesi ve görsel akış denetimi yap; plan/devam notlarını güncelle; commit'leri ve dalı GitHub'a gönder. Canlı `main`'e merge veya deploy etme.
+1. **[x] İşlev ve mimari haritası:** rota/API/domain sahiplerini ve kullanıcı akışlarını bu belgeye işle; korunacak davranışları koddan doğrula.
+2. **[x] Tasarım sistemi ve uygulama kabuğu:** renk, tipografi, boşluk, başlık, yüzey, form ve durum bileşenlerini düzenle; masaüstü/telefon navigasyonunu kur; deep link, alt sekme ve hızlı ekle akışlarını koru.
+3. **[~] Genel bakış ve Portföy:** aile bütçesini harcanabilir nakitten ayıran ana ekranı ve portföy ekranlarını yenile; mevcut API ve işlemler sürsün. Hane özeti düzenlendi, Portföy denetimi sürüyor.
+4. **[ ] Bütçe akışları:** gelirleri, giderleri, kart/ekstreleri, faturaları, taksitleri, borç/alacağı ve tasarrufu yeni navigasyona taşı; mevcut kullanıcı eylemlerini koru.
+5. **[~] Kayıt/yardımcı sayfalar:** Defter, Silinenler, Zekât, yönetim, profil, giriş ve şifre sayfalarını yeni görsel dille tamamla. Giriş yenilendi; diğer yardımcı sayfalar sırada.
+6. **[ ] Son denetim ve GitHub:** tüm route/eylem matrisini tamamla; tip denetimi, lint, üretim derlemesi ve görsel akış denetimi yap; plan/devam notlarını güncelle; commit'leri ve dalı GitHub'a gönder. Canlı `main`'e merge veya deploy etme.
 
 ### Tamamlanma ölçütleri
 
