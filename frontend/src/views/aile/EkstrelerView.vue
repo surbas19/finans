@@ -24,15 +24,21 @@ const confirm = useConfirm()
 const toast = useToast()
 const ekstreler = ref<Ekstre[] | null>(null)
 const hesaplar = ref<(HesapEkstresi & { ai_calisma: AiCalisma | null })[]>([])
+const yuklemeHatasi = ref(false)
 const yukleAcik = ref(false)
 const elleAcik = ref(false)
 const yukleTuru = ref<'kart' | 'banka' | 'yapistir'>('kart')
 
 async function yukle(): Promise<void> {
-  await aile.yukle()
-  const [e, h] = await Promise.all([aileApi.ekstreler(), aileApi.hesapEkstreleri()])
-  ekstreler.value = e
-  hesaplar.value = h
+  yuklemeHatasi.value = false
+  try {
+    await aile.yukle()
+    const [e, h] = await Promise.all([aileApi.ekstreler(), aileApi.hesapEkstreleri()])
+    ekstreler.value = e
+    hesaplar.value = h
+  } catch {
+    yuklemeHatasi.value = true
+  }
 }
 onMounted(yukle)
 
@@ -129,7 +135,17 @@ function hesapDurumu(h: HesapEkstresi & { ai_calisma: AiCalisma | null }): {
       </div>
     </section>
 
-    <div v-if="ekstreler === null" class="flex flex-col gap-3">
+    <div
+      v-if="yuklemeHatasi"
+      class="kart flex flex-col items-start gap-3 p-4 text-sm text-surface-700"
+      role="alert"
+      aria-live="polite"
+      data-test="ekstreler-yukleme-hatasi"
+    >
+      <p>Ekstreler yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
+      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yukle" />
+    </div>
+    <div v-else-if="ekstreler === null" class="flex flex-col gap-3">
       <Skeleton v-for="n in 3" :key="n" height="4.5rem" border-radius="1.5rem" />
     </div>
     <template v-else>
