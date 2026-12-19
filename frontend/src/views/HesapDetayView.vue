@@ -22,6 +22,8 @@ import HesapDagilimi from '@/components/hesap/HesapDagilimi.vue'
 import HesapDegerKarti from '@/components/hesap/HesapDegerKarti.vue'
 import HesapIstatistikleri from '@/components/hesap/HesapIstatistikleri.vue'
 import HesapPerformansi from '@/components/hesap/HesapPerformansi.vue'
+import HesapSeridi from '@/components/hesap/HesapSeridi.vue'
+import { useYanaKaydirma } from '@/composables/useYanaKaydirma'
 import { usePozisyonDahil } from '@/composables/usePozisyonDahil'
 import { usePozisyonAktar } from '@/composables/usePozisyonAktar'
 import {
@@ -62,6 +64,8 @@ const islemler = ref<Islem[]>([])
 const seri = ref<PerformansNoktasi[] | null>(null)
 const genelToplam = ref<number | null>(null)
 const temettuPlanlari = ref<TemettuPlani[]>([])
+/** Hesaplar sayfasının sırası: şerit ve yana kaydırma bu sırayla gezer */
+const hesaplar = ref<HesapOzeti[]>([])
 /** İşlem eklenince / silinince performans grafiği yenilenir */
 const yenile = ref(0)
 const bulunamadi = ref(false)
@@ -145,11 +149,39 @@ async function temettuYukle(): Promise<void> {
   }
 }
 
+async function hesaplarYukle(): Promise<void> {
+  try {
+    hesaplar.value = (await finansApi.hesaplar()).hesaplar
+  } catch {
+    hesaplar.value = []
+  }
+}
+
 onMounted(() => {
   void yukle()
   void ekYukle()
   void temettuYukle()
+  void hesaplarYukle()
 })
+
+/**
+ * Hesaplar arası gezinme: aynı sayfa başka hesapla yeniden kurulur (RouterView anahtarı yola bağlı). `replace`: geri
+ * tuşu hesaplar arasında dolaşmaz, geldiği yere döner. Açık sekme korunur; yön sayfa geçişini sağdan / soldan kaydırır.
+ */
+function hesaba(id: number, yon: number): void {
+  void router.replace({
+    name: 'hesap',
+    params: { id },
+    query: route.query.sekme ? { sekme: route.query.sekme } : {},
+    state: { sayfaYonu: yon },
+  })
+}
+function komsu(adim: number): void {
+  const i = hesaplar.value.findIndex((h) => h.id === props.id)
+  const hedef = i < 0 ? undefined : hesaplar.value[i + adim]
+  if (hedef) hesaba(hedef.id, adim)
+}
+const kaydirma = useYanaKaydirma({ sola: () => komsu(1), saga: () => komsu(-1) })
 
 function islemDegisti(): void {
   yenile.value++
@@ -243,62 +275,79 @@ const temettuSayfasi = () => router.push({ name: 'temettu' })
 
 <template>
   <div class="hesap-detay flex flex-col gap-3">
-    <!-- Üst başlık (telefonda genel üst çubuk bu sayfada gizli: meta.kendiBasligi) -->
-    <header class="flex items-center gap-3 pt-[env(safe-area-inset-top)]" data-test="hesap-basligi">
-      <button
-        type="button"
-        class="-ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-teal-700 hover:bg-surface-100"
-        aria-label="Geri"
-        data-test="hesap-geri"
-        @click="geriGit"
+    <!-- Hesaplar arası şerit (birden çok hesap varsa) -->
+    <HesapSeridi
+      v-if="hesaplar.length > 1"
+      class="pt-[env(safe-area-inset-top)]"
+      :hesaplar="hesaplar"
+      :secili-id="id"
+      @sec="hesaba"
+    />
+    <!-- Başlık ve değer kartı: parmakla sola kaydırınca sonraki, sağa kaydırınca önceki hesap -->
+    <div class="flex touch-pan-y flex-col gap-3" data-test="hesap-kaydirma" v-bind="kaydirma">
+      <!-- Üst başlık (telefonda genel üst çubuk bu sayfada gizli: meta.kendiBasligi) -->
+      <header
+        class="flex items-center gap-3"
+        :class="{ 'pt-[env(safe-area-inset-top)]': hesaplar.length < 2 }"
+        data-test="hesap-basligi"
       >
-        <i class="pi pi-arrow-left text-xl" />
-      </button>
-      <span
-        v-if="hesap"
-        class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-xl text-white shadow-md"
-        :style="{
-          background: `linear-gradient(135deg, var(${hesapRengi(hesap)}), color-mix(in srgb, var(${hesapRengi(hesap)}) 70%, black))`,
-        }"
-      >
-        <i :class="HESAP_TURLERI[hesap.tur].ikon" />
-      </span>
-      <Skeleton v-else width="3rem" height="3rem" border-radius="1rem" />
-      <div class="min-w-0 flex-1">
-        <Skeleton v-if="!hesap" width="10rem" height="1.5rem" />
-        <template v-else>
-          <h1 class="truncate text-xl leading-tight font-extrabold tracking-tight text-surface-900">
-            {{ hesap.ad }}
-          </h1>
-          <button
-            type="button"
-            class="flex max-w-full items-center gap-1 text-left text-sm text-surface-600"
-            @click="hesapFormuAcik = true"
-          >
-            <span class="truncate">{{ altBaslik }}</span>
-            <i class="pi pi-chevron-right text-xs" />
-          </button>
-        </template>
-      </div>
-      <Button
-        icon="pi pi-ellipsis-v"
-        text
-        rounded
-        severity="secondary"
-        aria-label="Hesap seçenekleri"
-        aria-haspopup="true"
-        :disabled="!hesap"
-        data-test="hesap-menu"
-        @click="menu?.toggle($event)"
-      />
-      <Menu ref="menu" :model="menuOgeleri" popup />
-    </header>
+        <button
+          type="button"
+          class="-ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-teal-700 hover:bg-surface-100"
+          aria-label="Geri"
+          data-test="hesap-geri"
+          @click="geriGit"
+        >
+          <i class="pi pi-arrow-left text-xl" />
+        </button>
+        <span
+          v-if="hesap"
+          class="ikon-kutusu size-12 text-xl"
+          :style="{ '--ikon-renk': `var(${hesapRengi(hesap)})` }"
+        >
+          <i :class="HESAP_TURLERI[hesap.tur].ikon" />
+        </span>
+        <Skeleton v-else width="3rem" height="3rem" border-radius="1rem" />
+        <div class="min-w-0 flex-1">
+          <Skeleton v-if="!hesap" width="10rem" height="1.5rem" />
+          <template v-else>
+            <h1
+              class="truncate text-xl leading-tight font-extrabold tracking-tight text-surface-900"
+            >
+              {{ hesap.ad }}
+            </h1>
+            <button
+              type="button"
+              class="flex max-w-full items-center gap-1 text-left text-sm text-surface-600"
+              @click="hesapFormuAcik = true"
+            >
+              <span class="truncate">{{ altBaslik }}</span>
+              <i class="pi pi-chevron-right text-xs" />
+            </button>
+          </template>
+        </div>
+        <Button
+          icon="pi pi-ellipsis-v"
+          text
+          rounded
+          severity="secondary"
+          aria-label="Hesap seçenekleri"
+          aria-haspopup="true"
+          :disabled="!hesap"
+          data-test="hesap-menu"
+          @click="menu?.toggle($event)"
+        />
+        <Menu ref="menu" :model="menuOgeleri" popup />
+      </header>
+
+      <template v-if="!bulunamadi">
+        <HesapDegerKarti v-if="hesap" :hesap="hesap" :seri="seri" />
+        <Skeleton v-else height="10rem" border-radius="1.5rem" />
+      </template>
+    </div>
 
     <Message v-if="bulunamadi" severity="error">Hesap bulunamadı.</Message>
     <template v-else>
-      <HesapDegerKarti v-if="hesap" :hesap="hesap" :seri="seri" />
-      <Skeleton v-else height="10rem" border-radius="1.5rem" />
-
       <!-- Hap sekmeler; dar ekranda yana kayar -->
       <nav
         class="-mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]"
@@ -310,12 +359,7 @@ const temettuSayfasi = () => router.push({ name: 'temettu' })
           v-for="s in SEKMELER"
           :key="s.deger"
           type="button"
-          class="flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold shadow-sm transition-colors"
-          :class="
-            sekme === s.deger
-              ? 'secili-sekme text-white'
-              : 'border border-surface-200 bg-surface-0 text-surface-800 hover:bg-surface-50'
-          "
+          class="hap-sekme"
           :aria-current="sekme === s.deger ? 'page' : undefined"
           :data-test="`sekme-${s.deger}`"
           @click="sekmeSec(s.deger)"
@@ -509,14 +553,6 @@ const temettuSayfasi = () => router.push({ name: 'temettu' })
 </template>
 
 <style scoped>
-.secili-sekme {
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--p-teal-600) 80%, black),
-    color-mix(in srgb, var(--p-teal-600) 62%, black)
-  );
-  box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--p-teal-600) 80%, black);
-}
 .hesap-detay :deep(nav[aria-label='Hesap bölümleri']::-webkit-scrollbar) {
   display: none;
 }

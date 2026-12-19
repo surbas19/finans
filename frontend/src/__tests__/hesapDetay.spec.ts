@@ -8,6 +8,11 @@ import HesapDegerKarti from '@/components/hesap/HesapDegerKarti.vue'
 import HesapDagilimi from '@/components/hesap/HesapDagilimi.vue'
 import HesapIstatistikleri from '@/components/hesap/HesapIstatistikleri.vue'
 import VarlikLogosu from '@/components/hesap/VarlikLogosu.vue'
+import DegisimHapi from '@/components/hesap/DegisimHapi.vue'
+import HesapListesi from '@/components/hesap/HesapListesi.vue'
+import HesapSeridi from '@/components/hesap/HesapSeridi.vue'
+import { createPinia, setActivePinia } from 'pinia'
+import { useYanaKaydirma } from '@/composables/useYanaKaydirma'
 import {
   altYazi,
   baslik,
@@ -93,7 +98,10 @@ function nokta(tarih: string, deger: number, kz: number): PerformansNoktasi {
 
 const router = createRouter({
   history: createMemoryHistory(),
-  routes: [{ path: '/varliklar/:id', name: 'varlik', component: { template: '<div />' } }],
+  routes: [
+    { path: '/varliklar/:id', name: 'varlik', component: { template: '<div />' } },
+    { path: '/hesaplar/:id', name: 'hesap', component: { template: '<div />' } },
+  ],
 })
 
 describe('Hesap detayı görünüm yardımcıları', () => {
@@ -242,3 +250,76 @@ vi.stubGlobal('matchMedia', () => ({
   addEventListener: () => {},
   removeEventListener: () => {},
 }))
+
+describe('Tasarım bütünlüğü: hesaplar arası gezinme ve ortak parçalar', () => {
+  it('hesap şeridi: seçili hesap işaretli; dokununca hesap ve yön (sağdaki +1, soldaki −1)', async () => {
+    const hesaplar = [
+      hesap({ id: 1, ad: 'A' }),
+      hesap({ id: 2, ad: 'B' }),
+      hesap({ id: 3, ad: 'C' }),
+    ]
+    const w = mount(HesapSeridi, { props: { hesaplar, seciliId: 2 } })
+    const cipler = w.findAll('[data-test="hesap-seridi-cipi"]')
+    expect(cipler.map((c) => c.attributes('aria-current'))).toEqual([undefined, 'page', undefined])
+    await cipler[2]!.trigger('click')
+    await cipler[0]!.trigger('click')
+    await cipler[1]!.trigger('click')
+    expect(w.emitted('sec')).toEqual([
+      [3, 1],
+      [1, -1],
+    ])
+  })
+
+  it('yana kaydırma: parmakla sola sonraki, sağa önceki; fare ve kısa / dikey hareket sayılmaz', () => {
+    const sola = vi.fn<() => void>()
+    const saga = vi.fn<() => void>()
+    const k = useYanaKaydirma({ sola, saga })
+    const olay = (pointerType: string, clientX: number, clientY = 100) =>
+      ({ pointerType, clientX, clientY, pointerId: 1 }) as PointerEvent
+    k.onPointerdown(olay('touch', 300))
+    k.onPointerup(olay('touch', 100))
+    k.onPointerdown(olay('touch', 100))
+    k.onPointerup(olay('touch', 300))
+    k.onPointerdown(olay('mouse', 300))
+    k.onPointerup(olay('mouse', 100))
+    k.onPointerdown(olay('touch', 300))
+    k.onPointerup(olay('touch', 270))
+    k.onPointerdown(olay('touch', 300, 100))
+    k.onPointerup(olay('touch', 220, 400))
+    expect(sola).toHaveBeenCalledTimes(1)
+    expect(saga).toHaveBeenCalledTimes(1)
+  })
+
+  it('hesap listesi: her satır hesap detayına gider, genel toplamdaki payı yazar', async () => {
+    setActivePinia(createPinia())
+    await router.push('/varliklar/1')
+    const w = mount(HesapListesi, {
+      props: {
+        hesaplar: [hesap({ id: 4, deger: 750 }), hesap({ id: 5, ad: 'Kasa', deger: 250 })],
+        genelToplam: 1000,
+      },
+      global: { plugins: [router] },
+    })
+    const satirlar = w.findAll('[data-test="hesap-satiri"]')
+    expect(satirlar.map((s) => s.attributes('href'))).toEqual(['/hesaplar/4', '/hesaplar/5'])
+    expect(w.findAll('[data-test="hesap-payi"]').map((s) => s.text())).toEqual(['%75,0', '%25,0'])
+  })
+
+  it('istatistikler toplam kipinde hesap payı yerine toplam K/Z gösterir', () => {
+    const i = mount(HesapIstatistikleri, {
+      props: { hesap: hesap({ kz: 150, kz_yuzde: 12.5 }) },
+      global: { plugins: [PrimeVue] },
+    })
+    expect(i.find('[data-test="ist-pay"]').exists()).toBe(false)
+    expect(i.get('[data-test="ist-kz"]').text()).toContain('150')
+    expect(i.get('[data-test="ist-kz"]').text()).toContain('12,50')
+  })
+
+  it('değişim hapı: artış yeşil, düşüş kırmızı, bilinmeyen tire', () => {
+    const hap = (yuzde: number | null) => mount(DegisimHapi, { props: { yuzde } })
+    expect(hap(1.5).classes()).toContain('text-emerald-700')
+    expect(hap(-0.4).classes()).toContain('text-red-600')
+    expect(hap(-0.4).text()).toContain('-%0,40')
+    expect(hap(null).text()).toBe('—')
+  })
+})

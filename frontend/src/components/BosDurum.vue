@@ -20,10 +20,7 @@ withDefaults(
     class="flex flex-col items-center kart text-center"
     :class="kucuk ? 'gap-2 p-5' : 'gap-3 p-8'"
   >
-    <span
-      class="flex items-center justify-center rounded-2xl bg-surface-100 text-surface-500"
-      :class="kucuk ? 'h-10 w-10 text-lg' : 'h-14 w-14 text-2xl'"
-    >
+    <span class="ikon-kutusu" :class="kucuk ? 'size-10 text-lg' : 'size-14 text-2xl'">
       <i :class="ikon" />
     </span>
     <h2 class="font-semibold text-surface-900" :class="kucuk ? 'text-sm' : 'text-base'">

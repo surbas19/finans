@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import type { HesapOzeti, PerformansNoktasi } from '@/api/finans'
+import type { PerformansNoktasi, Toplam } from '@/api/finans'
 import { isaretliTl, tl } from '@/utils/bicim'
 import { donemGetirisi, sonGunler } from '@/utils/varlikGorunumu'
 
@@ -8,7 +8,15 @@ import { donemGetirisi, sonGunler } from '@/utils/varlikGorunumu'
  * Hesap değeri kartı (koyu petrol yeşili): değer, göz düğmesiyle gizle / göster (localStorage), günlük değişim hapı,
  * "Son 7 Gün" getirisi ve sağda son 31 günün eğrisi. Zemin `color-mix` ile iki temada da koyudur.
  */
-const props = defineProps<{ hesap: HesapOzeti; seri: PerformansNoktasi[] | null }>()
+const props = withDefaults(
+  defineProps<{
+    hesap: Pick<Toplam, 'deger' | 'gunluk_degisim' | 'gunluk_yuzde'>
+    seri: PerformansNoktasi[] | null
+    /** Üstteki etiket (Portföy Özet'te "Toplam Varlık") */
+    baslik?: string
+  }>(),
+  { baslik: 'Hesap Değeri' },
+)
 
 const GIZLI_ANAHTARI = 'finans-hesap-gizli'
 const gizli = ref(localStorage.getItem(GIZLI_ANAHTARI) === '1')
@@ -48,10 +56,7 @@ function yuzdeMetni(d: number | null): string {
 </script>
 
 <template>
-  <section
-    class="hesap-deger-karti relative overflow-hidden rounded-3xl"
-    data-test="hesap-deger-karti"
-  >
+  <section class="koyu-kart" data-test="hesap-deger-karti">
     <svg
       v-if="egri"
       class="pointer-events-none absolute right-0 bottom-0 h-[72%] w-[62%]"
@@ -78,7 +83,7 @@ function yuzdeMetni(d: number | null): string {
     <div class="relative flex items-start justify-between gap-2 px-4 pt-3.5 pb-4">
       <div class="min-w-0">
         <p class="flex items-center gap-1.5 text-sm font-medium text-white/85">
-          Hesap Değeri
+          {{ baslik }}
           <button
             type="button"
             class="flex h-6 w-6 items-center justify-center rounded-full text-white/85 hover:bg-white/10"
@@ -106,14 +111,11 @@ function yuzdeMetni(d: number | null): string {
           <span v-if="gunlukYuzde !== null">({{ yuzdeMetni(gunlukYuzde) }})</span>
         </p>
       </div>
-      <div
-        class="shrink-0 rounded-xl border border-white/25 bg-white/5 px-2.5 py-1 text-center"
-        data-test="yedi-gun"
-      >
+      <div class="shrink-0 koyu-kutu px-2.5 py-1 text-center" data-test="yedi-gun">
         <p class="text-xs text-white/80">Son 7 Gün</p>
         <p
           class="text-base font-extrabold tabular-nums"
-          :class="(yediGun ?? 0) < -0.005 ? 'kart-kirmizi' : 'kart-yesil'"
+          :class="(yediGun ?? 0) < -0.005 ? 'koyu-kirmizi' : 'koyu-yesil'"
         >
           {{ yuzdeMetni(yediGun) }}
         </p>
@@ -121,27 +123,3 @@ function yuzdeMetni(d: number | null): string {
     </div>
   </section>
 </template>
-
-<style scoped>
-/* Koyu petrol yeşili: ana rengin orta basamağı siyahla karıştırılır (koyu temada da koyu kalır) */
-.hesap-deger-karti {
-  background:
-    radial-gradient(
-      120% 140% at 100% 100%,
-      color-mix(in srgb, var(--p-teal-500) 45%, transparent),
-      transparent 60%
-    ),
-    linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--p-teal-600) 62%, black) 0%,
-      color-mix(in srgb, var(--p-teal-600) 78%, black) 100%
-    );
-  box-shadow: 0 18px 36px -20px color-mix(in srgb, var(--p-teal-600) 70%, black);
-}
-.kart-yesil {
-  color: color-mix(in srgb, var(--p-emerald-500) 55%, white);
-}
-.kart-kirmizi {
-  color: color-mix(in srgb, var(--p-red-500) 45%, white);
-}
-</style>

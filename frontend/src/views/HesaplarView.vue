@@ -1,19 +1,15 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
 import Button from 'primevue/button'
 import Skeleton from 'primevue/skeleton'
 import BosDurum from '@/components/BosDurum.vue'
-import KisiEtiketi from '@/components/KisiEtiketi.vue'
-import DegisimEtiketi from '@/components/DegisimEtiketi.vue'
+import HesapListesi from '@/components/hesap/HesapListesi.vue'
 import HesapFormu from '@/components/HesapFormu.vue'
 import SayfaBasligi from '@/components/SayfaBasligi.vue'
-import { finansApi, HESAP_TURLERI, type HesapOzeti } from '@/api/finans'
+import { computed, onMounted, ref } from 'vue'
+import { finansApi, type HesapOzeti } from '@/api/finans'
 import { useSonIstek } from '@/composables/useSonIstek'
-import { useAuthStore } from '@/stores/auth'
-import { tl } from '@/utils/bicim'
-import { hesapRengi } from '@/utils/halka'
+import { isaretliTl, tl } from '@/utils/bicim'
 
-const auth = useAuthStore()
 const hesaplar = ref<HesapOzeti[] | null>(null)
 const formAcik = ref(false)
 const sonIstek = useSonIstek()
@@ -24,6 +20,9 @@ async function yukle(): Promise<void> {
 }
 
 onMounted(yukle)
+
+const toplam = computed(() => (hesaplar.value ?? []).reduce((t, h) => t + h.deger, 0))
+const gunluk = computed(() => (hesaplar.value ?? []).reduce((t, h) => t + h.gunluk_degisim, 0))
 </script>
 
 <template>
@@ -48,43 +47,32 @@ onMounted(yukle)
     >
       <Button label="Hesap ekle" icon="pi pi-plus" @click="formAcik = true" />
     </BosDurum>
-    <div v-else class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <RouterLink
-        v-for="h in hesaplar"
-        :key="h.id"
-        :to="{ name: 'hesap', params: { id: h.id } }"
-        class="kart etkilesimli-kart flex flex-col gap-3 p-4 sm:p-5"
+    <template v-else>
+      <!-- Toplam (koyu kart): bütün hesapların değeri ve bugünkü değişim -->
+      <section
+        class="koyu-kart mb-3 flex items-end justify-between gap-3 p-4"
+        data-test="hesaplar-toplam"
       >
-        <div class="flex items-center gap-3">
-          <span
-            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-white"
-            :style="{ background: `var(${hesapRengi(h)})` }"
+        <div class="min-w-0">
+          <p class="text-sm font-medium text-white/85">Toplam · {{ hesaplar.length }} hesap</p>
+          <p class="text-[1.6rem] leading-tight font-extrabold tracking-tight tabular-nums">
+            {{ tl(toplam) }}
+          </p>
+        </div>
+        <div class="koyu-kutu shrink-0 px-2.5 py-1 text-center">
+          <p class="text-xs text-white/80">Bugün</p>
+          <p
+            class="text-base font-extrabold tabular-nums"
+            :class="gunluk < -0.005 ? 'koyu-kirmizi' : 'koyu-yesil'"
           >
-            <i :class="HESAP_TURLERI[h.tur].ikon" />
-          </span>
-          <span class="min-w-0 flex-1">
-            <span class="block truncate font-semibold text-surface-900">{{ h.ad }}</span>
-            <span class="block truncate text-xs text-surface-500">
-              {{ HESAP_TURLERI[h.tur].etiket }} · {{ h.varlik_sayisi }} varlık
-              <!-- Hanede başkasının hesabı -->
-              <template v-if="h.sahip_ad && h.sahip_id !== auth.kullanici?.id">
-                · <KisiEtiketi :kisi="{ ad: h.sahip_ad, resim: h.sahip_resim }"
-              /></template>
-            </span>
-          </span>
-          <i class="pi pi-angle-right text-surface-400" />
+            {{ isaretliTl(gunluk) }}
+          </p>
         </div>
-        <div class="flex items-end justify-between gap-2">
-          <span class="text-xl font-bold text-surface-900 tabular-nums">{{ tl(h.deger) }}</span>
-          <span class="flex flex-col items-end">
-            <DegisimEtiketi :tutar="h.kz" :yuzde="h.kz_yuzde" kucuk />
-            <span class="text-xs text-surface-400"
-              >bugün <DegisimEtiketi :tutar="h.gunluk_degisim" :yuzde="h.gunluk_yuzde" kucuk
-            /></span>
-          </span>
-        </div>
-      </RouterLink>
-    </div>
+      </section>
+      <section class="kart overflow-hidden">
+        <HesapListesi :hesaplar="hesaplar" :genel-toplam="toplam" />
+      </section>
+    </template>
 
     <HesapFormu v-model:visible="formAcik" @kaydedildi="yukle" />
   </div>

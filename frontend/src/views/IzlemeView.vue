@@ -9,7 +9,8 @@ import Tag from 'primevue/tag'
 import { useToast } from 'primevue/usetoast'
 import UygulamaPenceresi from '@/components/UygulamaPenceresi.vue'
 import BosDurum from '@/components/BosDurum.vue'
-import DegisimEtiketi from '@/components/DegisimEtiketi.vue'
+import DegisimHapi from '@/components/hesap/DegisimHapi.vue'
+import VarlikLogosu from '@/components/hesap/VarlikLogosu.vue'
 import SayfaBasligi from '@/components/SayfaBasligi.vue'
 import VarlikAdi from '@/components/VarlikAdi.vue'
 import VarlikEkleDialog from '@/components/VarlikEkleDialog.vue'
@@ -108,11 +109,7 @@ async function kodlaEklendi(v: Varlik): Promise<void> {
           :to="{ name: 'varlik', params: { id: v.id } }"
           class="flex items-center gap-3 py-3.5 hover:bg-surface-50 sm:py-3"
         >
-          <span
-            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-surface-100 text-surface-600"
-          >
-            <i :class="VARLIK_TURLERI[v.tur].ikon" />
-          </span>
+          <VarlikLogosu :varlik="v" :boyut="40" />
           <span class="min-w-0 flex-1">
             <span class="flex items-center gap-2">
               <VarlikAdi :kod="v.kod" :ad="v.ad" />
@@ -122,7 +119,7 @@ async function kodlaEklendi(v: Varlik): Promise<void> {
             <span class="block text-xs text-surface-500">{{ neZaman(v.fiyat?.zaman) }}</span>
           </span>
           <span class="flex shrink-0 flex-col items-end">
-            <span class="font-semibold text-surface-900 tabular-nums">
+            <span class="font-extrabold text-surface-900 tabular-nums">
               {{ v.fiyat ? fiyat(v.fiyat.satis ?? v.fiyat.fiyat, v.para_birimi) : '—' }}
             </span>
             <span
@@ -131,7 +128,7 @@ async function kodlaEklendi(v: Varlik): Promise<void> {
             >
               alış {{ fiyat(v.fiyat.alis, v.para_birimi) }}
             </span>
-            <DegisimEtiketi :yuzde="v.fiyat?.degisim_yuzde ?? null" kucuk />
+            <DegisimHapi class="mt-0.5" :yuzde="v.fiyat?.degisim_yuzde ?? null" />
           </span>
         </RouterLink>
       </li>

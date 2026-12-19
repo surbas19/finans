@@ -105,6 +105,105 @@ body::before {
 }
 
 /*
+ * Koyu kahraman kartı: bölümün üst özet kartı (hesap değeri, toplam varlık, bütçe kalanı…). Koyu petrol yeşili; ana
+ * rengin orta basamağı siyahla karıştırılır, böylece koyu temada da koyu kalır. İçindeki yazı beyazdır.
+ */
+@utility koyu-kart {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  color: white;
+  background:
+    radial-gradient(
+      120% 140% at 100% 100%,
+      color-mix(in srgb, var(--p-teal-500) 45%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--p-teal-600) 62%, black) 0%,
+      color-mix(in srgb, var(--p-teal-600) 78%, black) 100%
+    );
+  box-shadow: 0 18px 36px -20px color-mix(in srgb, var(--p-teal-600) 70%, black);
+}
+/* Koyu kart üstünde artı / eksi yazı rengi (açık tonlar) */
+@utility koyu-yesil {
+  color: color-mix(in srgb, var(--p-emerald-500) 55%, white);
+}
+@utility koyu-kirmizi {
+  color: color-mix(in srgb, var(--p-red-500) 45%, white);
+}
+/* Koyu kart üstündeki ince çerçeveli kutu ("Son 7 Gün", ikincil sayılar) */
+@utility koyu-kutu {
+  border-radius: 0.75rem;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  background: rgb(255 255 255 / 0.05);
+}
+
+/*
+ * Hap sekme / çip: yuvarlak düğme, beyaz zemin, ince çerçeve. Seçili olan (`aria-current="page"`, `aria-pressed="true"`
+ * ya da `.secili`) koyu turkuaz degrade ve gölgeyle dolar. Alt sekmeler, hesap detayı sekmeleri, hesap / kart şeritleri.
+ */
+@utility hap-sekme {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 9999px;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--p-surface-800);
+  background: var(--p-surface-0);
+  border: 1px solid var(--p-surface-200);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.05);
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+  &:hover {
+    background: var(--p-surface-50);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--p-primary-500);
+    outline-offset: 2px;
+  }
+  &[aria-current='page'],
+  &[aria-pressed='true'],
+  &.secili {
+    color: white;
+    border-color: transparent;
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--p-teal-600) 80%, black),
+      color-mix(in srgb, var(--p-teal-600) 62%, black)
+    );
+    box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--p-teal-600) 80%, black);
+  }
+}
+
+/*
+ * İkon kutusu: degrade zeminli yuvarlatılmış kare, beyaz simge. Renk `--ikon-renk` ile verilir (CSS değişkeni adı,
+ * ör. `style="--ikon-renk: var(--p-sky-500)"`); verilmezse ana renk. Boyut Tailwind ile (size-10, size-12…).
+ */
+@utility ikon-kutusu {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1rem;
+  color: white;
+  background: linear-gradient(
+    135deg,
+    var(--ikon-renk, var(--p-teal-600)),
+    color-mix(in srgb, var(--ikon-renk, var(--p-teal-600)) 70%, black)
+  );
+  box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--ikon-renk, var(--p-teal-600)) 80%, black);
+}
+
+/*
  * Bölüm başlığı: kart başındaki başlık ("Varlıklarım", "Performans"). Normal yazım, 15 px kalın, koyu; büyük harf ve
  * renk yok (her başlık aynı vurguyla bağırmasın). En küçük yazı 12 px (`text-xs`); 10–11 px kullanılmaz.
  */

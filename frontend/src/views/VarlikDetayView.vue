@@ -4,7 +4,6 @@ import Button from 'primevue/button'
 import InputNumber from 'primevue/inputnumber'
 import Message from 'primevue/message'
 import Skeleton from 'primevue/skeleton'
-import Tag from 'primevue/tag'
 import { useToast } from 'primevue/usetoast'
 import UygulamaPenceresi from '@/components/UygulamaPenceresi.vue'
 import DegisimEtiketi from '@/components/DegisimEtiketi.vue'
@@ -30,6 +29,8 @@ import { useSayfaBasligi } from '@/composables/useSayfaBasligi'
 import { useSonIstek } from '@/composables/useSonIstek'
 import { useAuthStore } from '@/stores/auth'
 import { fiyat, miktar, tarihSaat, tl } from '@/utils/bicim'
+import DegisimHapi from '@/components/hesap/DegisimHapi.vue'
+import VarlikLogosu from '@/components/hesap/VarlikLogosu.vue'
 
 const props = defineProps<{ id: number }>()
 const auth = useAuthStore()
@@ -44,6 +45,8 @@ const varlik = ref<Ayrinti | null>(null)
 useSayfaBasligi(() => varlik.value?.kod ?? varlik.value?.ad)
 /** Nakit ve bireysel emeklilik: fiyatı, grafiği, izlemesi yok */
 const sabit = computed(() => sabitFiyatli(varlik.value?.tur))
+/** Günlük değişim yüzdesi (önceki kapanışa göre); bilinmiyorsa null */
+const gunlukYuzde = computed(() => varlik.value?.fiyat?.degisim_yuzde ?? null)
 const toplam = ref<Pozisyon | null>(null)
 const pozisyonlar = ref<Pozisyon[]>([])
 const islemler = ref<Islem[]>([])
@@ -121,50 +124,53 @@ async function elleKaydet(): Promise<void> {
   <div class="flex flex-col gap-4">
     <Message v-if="bulunamadi" severity="error">Varlık bulunamadı.</Message>
     <template v-else>
-      <section class="kart p-5 sm:p-6">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div class="flex min-w-0 items-center gap-3">
-            <span
-              class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-surface-100 text-lg text-surface-600"
-            >
-              <i :class="varlik ? VARLIK_TURLERI[varlik.tur].ikon : 'pi pi-circle'" />
-            </span>
-            <div class="min-w-0">
-              <Skeleton v-if="!varlik" width="10rem" height="1.5rem" />
-              <h1 v-else class="truncate text-lg font-bold text-surface-900">{{ varlik.kod }}</h1>
-              <p v-if="varlik" class="flex flex-wrap items-center gap-2 text-xs text-surface-500">
-                {{ varlik.ad }} · {{ VARLIK_TURLERI[varlik.tur].etiket }} · {{ varlik.birim }}
-                <Tag
-                  v-if="varlik.gecikmeli"
-                  value="~15 dk gecikmeli"
-                  severity="secondary"
-                  class="!text-xs"
-                />
-              </p>
-            </div>
+      <!-- Üst kart (koyu): logo, kod / ad, izle, fiyat, günlük değişim hapı, alış / satış, kaynak -->
+      <section class="koyu-kart p-4 sm:p-6" data-test="varlik-karti">
+        <div class="flex items-center gap-3">
+          <span v-if="varlik" class="rounded-full p-0.5" style="background: white">
+            <VarlikLogosu :varlik="varlik" :boyut="44" />
+          </span>
+          <Skeleton v-else shape="circle" size="3rem" />
+          <div class="min-w-0 flex-1">
+            <Skeleton v-if="!varlik" width="10rem" height="1.5rem" />
+            <h1 v-else class="truncate text-xl leading-tight font-extrabold tracking-tight">
+              {{ varlik.kod }}
+            </h1>
+            <p v-if="varlik" class="flex flex-wrap items-center gap-x-2 text-xs text-white/75">
+              <span class="truncate"
+                >{{ varlik.ad }} · {{ VARLIK_TURLERI[varlik.tur].etiket }} ·
+                {{ varlik.birim }}</span
+              >
+              <span v-if="varlik.gecikmeli" class="koyu-kutu px-1.5 font-semibold"
+                >~15 dk gecikmeli</span
+              >
+            </p>
           </div>
-          <Button
+          <button
             v-if="varlik && !sabit"
-            :icon="varlik.izleniyor ? 'pi pi-eye-slash' : 'pi pi-eye'"
-            :label="varlik.izleniyor ? 'İzlemeden çıkar' : 'İzle'"
-            severity="secondary"
-            outlined
-            size="small"
+            type="button"
+            class="koyu-kutu flex shrink-0 items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold hover:bg-white/10"
+            :aria-pressed="varlik.izleniyor"
+            data-test="izle-dugmesi"
             @click="izlemeDegistir"
-          />
+          >
+            <i :class="varlik.izleniyor ? 'pi pi-eye-slash' : 'pi pi-eye'" />
+            {{ varlik.izleniyor ? 'İzlemeden çıkar' : 'İzle' }}
+          </button>
         </div>
 
-        <p v-if="varlik && sabit" class="mt-3 text-sm text-surface-500">
+        <p v-if="varlik && sabit" class="mt-3 text-sm text-white/80">
           {{
             varlik.tur === 'bes'
               ? 'Toplam tutarı ve kâr yüzdesini "Güncel tutar" ile girersiniz; her giriş öncekinin yerine geçer.'
               : 'Hesaptaki TL nakit: yatırma, çekme ya da elde olan tutar olarak girilir.'
           }}
         </p>
-        <div v-else-if="varlik" class="mt-4 flex flex-wrap items-end justify-between gap-3">
-          <div>
+        <div v-else-if="varlik" class="mt-3 flex flex-wrap items-end justify-between gap-3">
+          <div class="min-w-0">
             <p
-              class="text-2xl font-bold tracking-tight text-surface-900 tabular-nums min-[375px]:text-3xl"
+              class="text-[1.75rem] leading-tight font-extrabold tracking-tight tabular-nums min-[400px]:text-[1.95rem]"
+              data-test="varlik-fiyati"
             >
               {{
                 varlik.fiyat
@@ -172,8 +178,12 @@ async function elleKaydet(): Promise<void> {
                   : 'Fiyat yok'
               }}
             </p>
-            <p class="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-surface-500">
-              <DegisimEtiketi :yuzde="varlik.fiyat?.degisim_yuzde ?? null" />
+            <p class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/75">
+              <DegisimHapi
+                v-if="gunlukYuzde !== null"
+                :yuzde="gunlukYuzde"
+                data-test="varlik-degisim"
+              />
               <span v-if="varlik.fiyat?.alis && varlik.fiyat?.satis" class="tabular-nums">
                 Alış {{ fiyat(varlik.fiyat.alis, varlik.para_birimi) }} · Satış
                 {{ fiyat(varlik.fiyat.satis, varlik.para_birimi) }}
@@ -182,7 +192,7 @@ async function elleKaydet(): Promise<void> {
                 >≈ {{ fiyat(varlik.tl_fiyat) }}</span
               >
             </p>
-            <p class="mt-1 text-xs text-surface-400">
+            <p class="mt-1 text-xs text-white/60">
               {{
                 varlik.fiyat
                   ? `${tarihSaat(varlik.fiyat.zaman)} · ${varlik.fiyat.elle ? 'elle girildi' : varlik.kaynak}`
@@ -190,18 +200,16 @@ async function elleKaydet(): Promise<void> {
               }}
             </p>
           </div>
-          <Button
+          <button
             v-if="auth.yonetici"
-            label="Elle fiyat"
-            icon="pi pi-pencil"
-            severity="secondary"
-            text
-            size="small"
+            type="button"
+            class="koyu-kutu flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold hover:bg-white/10"
             @click="elleAc"
-          />
+          >
+            <i class="pi pi-pencil" /> Elle fiyat
+          </button>
         </div>
       </section>
-
       <section v-if="varlik && !sabit" class="kart p-4 sm:p-5">
         <FiyatGrafigi :key="grafikAnahtari" :varlik-id="id" :para-birimi="varlik.para_birimi" />
       </section>
@@ -217,27 +225,32 @@ async function elleKaydet(): Promise<void> {
         <template v-else>
           <div class="mb-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div v-if="!sabit" class="rounded-2xl bg-surface-50 p-3">
-              <p class="text-xs text-surface-500">Miktar</p>
-              <p class="font-semibold tabular-nums">
+              <i class="pi pi-box text-lg text-teal-700" aria-hidden="true" />
+              <p class="mt-1 text-xs text-surface-500">Miktar</p>
+              <p class="font-extrabold text-surface-900 tabular-nums">
                 {{ miktar(toplam.miktar) }} {{ toplam.varlik.birim }}
               </p>
             </div>
             <div class="rounded-2xl bg-surface-50 p-3">
-              <p class="text-xs text-surface-500">Değer</p>
-              <p class="font-semibold tabular-nums">{{ tl(toplam.deger) }}</p>
+              <i class="pi pi-wallet text-lg text-teal-700" aria-hidden="true" />
+              <p class="mt-1 text-xs text-surface-500">Değer</p>
+              <p class="font-extrabold text-surface-900 tabular-nums">{{ tl(toplam.deger) }}</p>
             </div>
             <div v-if="!sabit" class="rounded-2xl bg-surface-50 p-3">
-              <p class="text-xs text-surface-500">Ort. maliyet</p>
-              <p class="font-semibold tabular-nums">
+              <i class="pi pi-clone text-lg text-teal-700" aria-hidden="true" />
+              <p class="mt-1 text-xs text-surface-500">Ort. maliyet</p>
+              <p class="font-extrabold text-surface-900 tabular-nums">
                 {{ toplam.ortalama_maliyet !== null ? fiyat(toplam.ortalama_maliyet) : '—' }}
               </p>
             </div>
             <div v-if="toplam.varlik.tur === 'bes'" class="rounded-2xl bg-surface-50 p-3">
-              <p class="text-xs text-surface-500">Ödenen</p>
-              <p class="font-semibold tabular-nums">{{ tl(toplam.maliyet) }}</p>
+              <i class="pi pi-shield text-lg text-teal-700" aria-hidden="true" />
+              <p class="mt-1 text-xs text-surface-500">Ödenen</p>
+              <p class="font-extrabold text-surface-900 tabular-nums">{{ tl(toplam.maliyet) }}</p>
             </div>
             <div v-if="toplam.varlik.tur !== 'nakit'" class="rounded-2xl bg-surface-50 p-3">
-              <p class="text-xs text-surface-500">Kâr / zarar</p>
+              <i class="pi pi-chart-line text-lg text-emerald-600" aria-hidden="true" />
+              <p class="mt-1 text-xs text-surface-500">Kâr / zarar</p>
               <DegisimEtiketi :tutar="toplam.kz" :yuzde="toplam.kz_yuzde" />
             </div>
           </div>

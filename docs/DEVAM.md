@@ -8,11 +8,11 @@ Yayın bekleyen yok. Canlı sürüm: `7bfc220` (hesap detayı yeni tasarım, 202
 ## Tasarım bütünlüğü ([planlar/tasarim-butunlugu.md](planlar/tasarim-butunlugu.md))
 İstek: Özet'te hesaba dokununca yeni hesap detayı; detayda kaydırarak hesaplar arası gezinme; hesap detayı tasarım dili tüm uygulamaya (yalnız ön yüz).
 
-- [ ] 1. Ortak parçalar + Portföy (AltSekmeler hap, Özet, hesap şeridi + kaydırma, Hesaplar, İşlemler, Varlık detayı, Temettü, İzleme) → yayın
+- [x] 1. Ortak parçalar + Portföy (AltSekmeler hap, Özet, hesap şeridi + kaydırma, Hesaplar, İşlemler, Varlık detayı, Temettü, İzleme) → yayın
 - [ ] 2. Bütçe ana ekranları → yayın
 - [ ] 3. Kalanlar (Profil, Yönetim, Ayarlar, Ekstre, Zekât, Silinenler, giriş) → yayın
 
-**Sıradaki adım:** 1. aşama. Ekran görüntüsü: scratchpad `pw/ekran.mjs` (playwright-core + Edge); yerelde MySQL (Laragon mysqld --standalone), `php artisan serve --port=8001`, `npm run dev -- --port 5174`.
+**Sıradaki adım:** 2. aşama (Bütçe ana ekranları: Özet, Gelir / Gider, Kartlar, Kart detayı, Taksitler, İşlemler, Faturalar, Tasarruf, Borç); ortak parçalar `main.css` (`koyu-kart`, `hap-sekme`, `ikon-kutusu`) ve `components/hesap/*` (`HesapListesi`, `DegisimHapi`, `VarlikLogosu`). Ekran görüntüsü: scratchpad `pw/ekran.mjs` (playwright-core + Edge); yerelde MySQL (Laragon mysqld --standalone), `php artisan serve --port=8001`, `npm run dev -- --port 5174`.
 
 ## Ekstre profilleri ([planlar/ekstre-profilleri.md](planlar/ekstre-profilleri.md))
 İstek: Garanti BBVA ve Yapı Kredi ekstreleri 0 satır okuyor (tarih ay adıyla, CP1254 karakterler, banka etiketleri). Plan: normalizasyon → banka tanıma → banka profilleri → mutabakat → teşhis; ayrıca fatura dönemi = kesim ayı, asgari = borç × kart oranı (varsayılan %40).

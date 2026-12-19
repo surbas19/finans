@@ -6,6 +6,7 @@ import { finansApi, islemEtiketi, type Islem } from '@/api/finans'
 import { hataMesaji } from '@/api/http'
 import IslemNo from '@/components/IslemNo.vue'
 import VarlikAdi from '@/components/VarlikAdi.vue'
+import VarlikLogosu from '@/components/hesap/VarlikLogosu.vue'
 import { useIslemSil } from '@/composables/useIslemSil'
 import { fiyat, miktar, tarih, tarihSaat, tl, yuzde } from '@/utils/bicim'
 import { useToast } from 'primevue/usetoast'
@@ -130,6 +131,7 @@ function ayrintiMetni(i: Islem, tarihli: boolean): string {
               s.islem.aktarim_kodu ? sil(s.islem, () => emit('silindi')) : emit('duzenle', s.islem)
             "
           >
+            <VarlikLogosu v-if="s.islem.varlik" :varlik="s.islem.varlik" :boyut="36" />
             <span class="min-w-0 flex-1">
               <span class="flex items-center gap-2">
                 <Tag
@@ -196,6 +198,7 @@ function ayrintiMetni(i: Islem, tarihli: boolean): string {
           <div class="w-20 shrink-0 text-xs text-surface-500 tabular-nums">
             {{ tarih(s.islem.tarih) }}
           </div>
+          <VarlikLogosu v-if="s.islem.varlik" :varlik="s.islem.varlik" :boyut="36" />
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
               <Tag
