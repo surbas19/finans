@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Toplam } from '@/api/finans'
-import { degisimRengi, isaretliTl, tl } from '@/utils/bicim'
+import { degisimRengi, isaretliTl, sayi, tl } from '@/utils/bicim'
 import { pay, payMetni } from '@/utils/varlikGorunumu'
 
 /**
@@ -16,11 +16,8 @@ const hesapPayi = computed(() => pay(props.hesap.deger, props.genelToplam ?? nul
 
 function yuzdeMetni(d: number | null | undefined): string {
   if (d === null || d === undefined) return ''
-  const m = Math.abs(d).toLocaleString('tr-TR', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })
-  return `(%${d < -0.005 ? '-' : ''}${m})`
+  const m = sayi(Math.abs(d))
+  return `(%${d <= -0.05 ? '-' : ''}${m})`
 }
 </script>
 

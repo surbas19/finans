@@ -303,22 +303,24 @@ function kategoriSec(i: KartIslemi): void {
       />
     </div>
 
-    <section v-if="toplam" class="kart grid grid-cols-3 gap-3 p-4">
+    <section v-if="toplam" class="koyu-kart grid grid-cols-3 gap-3 p-4">
       <div>
-        <p class="text-xs text-surface-500">Gider</p>
-        <p class="font-bold text-surface-900 tabular-nums" data-test="islem-gider">
+        <p class="text-xs text-white/75">Gider</p>
+        <p class="text-lg leading-tight font-extrabold tabular-nums" data-test="islem-gider">
           {{ tl(toplam.gider) }}
         </p>
       </div>
       <div>
-        <p class="text-xs text-surface-500">Gidere girmeyen</p>
-        <p class="font-semibold text-surface-500 tabular-nums">{{ tl(toplam.gidere_girmeyen) }}</p>
+        <p class="text-xs text-white/75">Gidere girmeyen</p>
+        <p class="text-lg leading-tight font-bold text-white/70 tabular-nums">
+          {{ tl(toplam.gidere_girmeyen) }}
+        </p>
       </div>
       <div>
-        <p class="text-xs text-surface-500">Satır</p>
-        <p class="font-semibold tabular-nums">{{ toplam.adet }}</p>
+        <p class="text-xs text-white/75">Satır</p>
+        <p class="text-lg leading-tight font-bold tabular-nums">{{ toplam.adet }}</p>
       </div>
-      <p class="col-span-3 text-xs text-surface-500" data-test="islem-not">
+      <p class="col-span-3 text-xs text-white/70" data-test="islem-not">
         Gider: harcama ve faiz / ücret eklenir, iade düşülür. Kart borcu ödemesi, transfer ve nakit
         avans gider sayılmaz (ekstredeki harcamalar zaten sayıldı).
       </p>

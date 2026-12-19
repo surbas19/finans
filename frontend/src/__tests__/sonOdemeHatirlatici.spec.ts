@@ -93,7 +93,7 @@ describe('Kart borç hatırlatıcısı: sıra, Borç öde, toplam', () => {
     useAileStore().kartlar = [kart(1, 'Bonus'), kart(2, 'Maximum', 1), kart(3, 'World', 0)]
     const w = kur()
     expect(adlar(w)).toEqual(['World', 'Maximum', 'Bonus'])
-    expect(w.text()).toContain('asgari ₺400,00')
+    expect(w.text()).toContain('asgari ₺400')
   })
 
   it('Düzenle: tutamakla (klavye ↓) yer değişir ve kart sırası kaydedilir; hatırlatıcısı olmayan kartın sırası korunur', async () => {
@@ -136,8 +136,8 @@ describe('Kart borç hatırlatıcısı: sıra, Borç öde, toplam', () => {
     expect(dugmeler()[0]!.text()).toBe('✓ Toplamda')
     const cubuk = w.get('[data-test="son-odeme-toplami"]').text()
     expect(cubuk).toContain('Seçilen 2 kart')
-    expect(cubuk).toContain('₺4.000,20') // 1000,10 + 3000,10
-    expect(cubuk).toContain('₺1.600,00')
+    expect(cubuk).toContain('₺4.000,2') // 1000,10 + 3000,10
+    expect(cubuk).toContain('₺1.600')
     await w.get('[data-test="son-odeme-temizle"]').trigger('click')
     await flushPromises()
     expect(w.find('[data-test="son-odeme-toplami"]').exists()).toBe(false)

@@ -23,7 +23,7 @@ import {
   type ZekatYiliDetayi,
 } from '@/api/aile'
 import { dogrulamaHatalari, hataMesaji } from '@/api/http'
-import { tarih, tl } from '@/utils/bicim'
+import { sayi, tarih, tl } from '@/utils/bicim'
 
 /**
  * Zekât: portföydeki hesapların toplam değeri üzerinden hesap ve takip. Ekran açılınca anlık hesap otomatik yapılır
@@ -261,7 +261,7 @@ const gunMetni = computed(() => {
                 ? `gümüş nisabı ${ayar.ayar.nisab_gumus_gram} gr`
                 : `altın nisabı ${ayar.ayar.nisab_altin_gram} gr`
             }}
-            · %{{ (ayar.ayar.oran_binde / 10).toLocaleString('tr-TR') }}
+            · %{{ sayi(ayar.ayar.oran_binde / 10) }}
           </p>
         </div>
         <div class="flex flex-wrap gap-2">

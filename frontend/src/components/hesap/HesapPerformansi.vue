@@ -5,7 +5,7 @@ import Select from 'primevue/select'
 import Skeleton from 'primevue/skeleton'
 import type { PerformansNoktasi } from '@/api/finans'
 import { temaSurumu } from '@/composables/useTema'
-import { tarih, tl } from '@/utils/bicim'
+import { sayi, tarih, tl } from '@/utils/bicim'
 import { donemGetirisi, sonGunler } from '@/utils/varlikGorunumu'
 
 /**
@@ -78,11 +78,8 @@ const options = computed(() => ({
 
 function yuzdeMetni(d: number | null): string {
   if (d === null) return '—'
-  const m = Math.abs(d).toLocaleString('tr-TR', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })
-  return `${d > 0.005 ? '+' : d < -0.005 ? '-' : ''}%${m}`
+  const m = sayi(Math.abs(d))
+  return `${d >= 0.05 ? '+' : d <= -0.05 ? '-' : ''}%${m}`
 }
 </script>
 

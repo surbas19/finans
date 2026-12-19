@@ -98,33 +98,33 @@ function cubuk(a: Pick<TasarrufAyi, 'gider_orani' | 'tasarruf_orani' | 'kalan_or
     <Skeleton v-if="!veri" height="10rem" border-radius="1.5rem" />
     <template v-else>
       <!-- Yıl özeti -->
-      <section class="kart p-4 sm:p-5" data-test="yil-ozeti">
-        <h2 class="bolum-etiketi mb-2">{{ veri.yil }} özeti</h2>
+      <section class="koyu-kart p-4 sm:p-5" data-test="yil-ozeti">
+        <h2 class="mb-2 text-sm font-medium text-white/85">{{ veri.yil }} özeti</h2>
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div class="rounded-2xl bg-surface-50 p-3">
-            <p class="text-xs text-surface-500">Gelir</p>
-            <p class="font-semibold text-emerald-700 tabular-nums" data-test="yil-gelir">
+          <div class="koyu-kutu p-3">
+            <p class="text-xs text-white/75">Gelir</p>
+            <p class="koyu-yesil font-bold tabular-nums" data-test="yil-gelir">
               {{ tl(veri.toplam.gelir) }}
             </p>
           </div>
-          <div class="rounded-2xl bg-surface-50 p-3">
-            <p class="text-xs text-surface-500">Gider</p>
-            <p class="font-semibold text-red-700 tabular-nums">{{ tl(veri.toplam.gider) }}</p>
-            <p class="text-xs text-surface-500">{{ oranMetni(veri.toplam.gider_orani) }}</p>
+          <div class="koyu-kutu p-3">
+            <p class="text-xs text-white/75">Gider</p>
+            <p class="koyu-kirmizi font-bold tabular-nums">{{ tl(veri.toplam.gider) }}</p>
+            <p class="text-xs text-white/75">{{ oranMetni(veri.toplam.gider_orani) }}</p>
           </div>
-          <div class="rounded-2xl bg-surface-50 p-3">
-            <p class="text-xs text-surface-500">Tasarruf</p>
-            <p class="font-semibold text-sky-700 tabular-nums" data-test="yil-tasarruf">
+          <div class="koyu-kutu p-3">
+            <p class="text-xs text-white/75">Tasarruf</p>
+            <p class="koyu-mavi font-bold tabular-nums" data-test="yil-tasarruf">
               {{ tl(veri.toplam.tasarruf) }}
             </p>
-            <p class="text-xs text-surface-500" data-test="yil-tasarruf-orani">
+            <p class="text-xs text-white/75" data-test="yil-tasarruf-orani">
               {{ oranMetni(veri.toplam.tasarruf_orani) }}
             </p>
           </div>
-          <div class="rounded-2xl bg-surface-50 p-3">
-            <p class="text-xs text-surface-500">Kalan</p>
-            <p class="font-semibold tabular-nums">{{ tl(veri.toplam.kalan) }}</p>
-            <p class="text-xs text-surface-500">{{ oranMetni(veri.toplam.kalan_orani) }}</p>
+          <div class="koyu-kutu p-3">
+            <p class="text-xs text-white/75">Kalan</p>
+            <p class="font-bold tabular-nums">{{ tl(veri.toplam.kalan) }}</p>
+            <p class="text-xs text-white/75">{{ oranMetni(veri.toplam.kalan_orani) }}</p>
           </div>
         </div>
       </section>

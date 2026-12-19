@@ -347,17 +347,17 @@ describe('Şirket geçmişi', () => {
     })
     await flushPromises()
     const ozet = w.get('[data-test="gecmis-ozet"]').text().replace(/\s+/g, ' ')
-    expect(ozet).toContain('1.900,00')
-    expect(ozet).toContain('633,33')
-    expect(ozet).toContain('700,00')
+    expect(ozet).toContain('1.900')
+    expect(ozet).toContain('633,3')
+    expect(ozet).toContain('700')
     expect(w.get('[data-test="gecmis-egri"]').attributes('aria-label')).toContain('3 ay')
     expect(w.findAll('[data-test="gecmis-ay-toplam"]').map((e) => e.text())).toEqual([
-      '₺700,00',
-      '₺1.200,00',
+      '₺700',
+      '₺1.200',
     ])
     const kasim = w.findAll('[data-test="gecmis-ay"]')[0]!.text().replace(/\s+/g, ' ')
     expect(kasim).toContain('Kasım 2026')
-    expect(kasim).toContain('−₺100,00')
+    expect(kasim).toContain('−₺100')
     expect(kasim).toContain('taksit 2/6')
     expect(w.text()).toContain('ilki Eylül 2026')
     vi.useRealTimers()

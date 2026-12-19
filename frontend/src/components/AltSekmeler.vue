@@ -18,7 +18,7 @@ async function seciliSekmeyiGoster(): Promise<void> {
   await nextTick()
   nav.value?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({
     block: 'nearest',
-    inline: 'nearest',
+    inline: 'center',
     behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
   })
 }

@@ -10,7 +10,7 @@ import FormAlani from '@/components/FormAlani.vue'
 import UygulamaPenceresi from '@/components/UygulamaPenceresi.vue'
 import { finansApi, type TemettuPlani, type TemettuSecenegi } from '@/api/finans'
 import { useFormGonder } from '@/composables/useFormGonder'
-import { tarihMetni, tl } from '@/utils/bicim'
+import { sayi, tarihMetni, tl } from '@/utils/bicim'
 
 /**
  * Temettü planla (önceden giriş): hesapta elde olan hisse seçilir, ödeme tarihi ve hisse başı brüt TL girilir; lot,
@@ -177,7 +177,7 @@ async function kaydet(): Promise<void> {
         <dd class="font-semibold tabular-nums">{{ hesap.lot }}</dd>
         <template v-if="hesap.oran !== null">
           <dt class="text-surface-600">Temettü oranı</dt>
-          <dd class="font-semibold tabular-nums">%{{ hesap.oran.toLocaleString('tr-TR') }}</dd>
+          <dd class="font-semibold tabular-nums">%{{ sayi(hesap.oran) }}</dd>
         </template>
         <dt class="text-surface-600">Brüt toplam</dt>
         <dd class="font-semibold tabular-nums">{{ tl(hesap.brut) }}</dd>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { PerformansNoktasi, Toplam } from '@/api/finans'
-import { isaretliTl, tl } from '@/utils/bicim'
+import { isaretliTl, sayi, tl } from '@/utils/bicim'
 import { donemGetirisi, sonGunler } from '@/utils/varlikGorunumu'
 
 /**
@@ -47,11 +47,8 @@ const egri = computed(() => {
 
 function yuzdeMetni(d: number | null): string {
   if (d === null) return '—'
-  const m = Math.abs(d).toLocaleString('tr-TR', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })
-  return `${d > 0.005 ? '+' : d < -0.005 ? '-' : ''}%${m}`
+  const m = sayi(Math.abs(d))
+  return `${d >= 0.05 ? '+' : d <= -0.05 ? '-' : ''}%${m}`
 }
 </script>
 

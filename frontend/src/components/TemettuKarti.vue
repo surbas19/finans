@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import Button from 'primevue/button'
 import type { TemettuPlani } from '@/api/finans'
-import { tarih, tl } from '@/utils/bicim'
+import { sayi, tarih, tl } from '@/utils/bicim'
 
 /**
  * Planlı temettü kartı: hisse, kalan gün rozeti, yatacak net para büyük; altında lot × hisse başı, oran ve stopaj.
@@ -53,9 +53,9 @@ const yakin = computed(() => !props.yatan && props.plan.gun_kaldi <= 3)
     >
       {{ plan.lot }} lot × {{ tl(plan.hisse_basi)
       }}<template v-if="plan.oran_yuzde !== null">
-        · temettü oranı %{{ plan.oran_yuzde.toLocaleString('tr-TR') }}</template
+        · temettü oranı %{{ sayi(plan.oran_yuzde) }}</template
       >
-      · stopaj −{{ tl(plan.stopaj) }} (%{{ plan.stopaj_yuzde }}) · {{ plan.hesap_ad }}
+      · stopaj −{{ tl(plan.stopaj) }} (%{{ sayi(plan.stopaj_yuzde) }}) · {{ plan.hesap_ad }}
     </p>
     <p v-if="plan.not" class="text-xs text-surface-500">{{ plan.not }}</p>
     <div v-if="!yatan" class="mt-1 flex items-center gap-2">

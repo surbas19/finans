@@ -102,7 +102,9 @@ const yanit = (alan: Partial<DefterYaniti> = {}): DefterYaniti => ({
           fiyat_son: 78.4,
           deger_ilk: 105000,
           deger_son: 123480,
-          islemler: [{ tarih: '2026-11-12', tur: 'alis', adet: 75, fiyat: 75, yazan: 'Ben · 12.11 11:02' }],
+          islemler: [
+            { tarih: '2026-11-12', tur: 'alis', adet: 75, fiyat: 75, yazan: 'Ben · 12.11 11:02' },
+          ],
           net_islem: 5625,
           fiyat_etkisi: 12855,
           temettu: 270,
@@ -201,15 +203,15 @@ describe('Defter (telefonda sade)', () => {
     expect(metin).toContain('× ₺75,00')
     expect(metin).toContain('₺70,00 → ₺78,40')
     expect(metin).toContain('%17,6')
-    expect(metin).toContain('₺105.000,00 → ₺123.480,00')
-    expect(metin).toContain('Alımınız +₺5.625,00')
-    expect(metin).toContain('Fiyat hareketi +₺12.855,00')
-    expect(metin).toContain('Temettü +₺270,00')
+    expect(metin).toContain('₺105.000 → ₺123.480')
+    expect(metin).toContain('Alımınız +₺5.625')
+    expect(metin).toContain('Fiyat hareketi +₺12.855')
+    expect(metin).toContain('Temettü +₺270')
     expect(w.findAll('[data-test="defter-kalem"]')[1]!.text()).toContain('değişmedi')
     const ozet = w.get('[data-test="defter-ay-ozeti"]').text().replace(/\s+/g, ' ')
-    expect(ozet).toContain('₺153.000,00 iken ₺168.080,00 oldu')
-    expect(ozet).toContain('+₺15.080,00')
-    expect(ozet).toContain('THYAO %12,0')
+    expect(ozet).toContain('₺153.000 iken ₺168.080 oldu')
+    expect(ozet).toContain('+₺15.080')
+    expect(ozet).toContain('THYAO %12')
     expect(ozet).toContain('ASELS %7,1')
     w.unmount()
   })
@@ -221,8 +223,8 @@ describe('Defter (telefonda sade)', () => {
     expect(serit).toContain('23.924')
     expect(serit).toContain('25.526')
     const dugmeler = w.get('[data-test="defter-alt-dugmeler"]').text().replace(/\s+/g, ' ')
-    expect(dugmeler).toContain('Temettü+₺270,00')
-    expect(dugmeler).toContain('net +₺500,00')
+    expect(dugmeler).toContain('Temettü+₺270')
+    expect(dugmeler).toContain('net +₺500')
     expect(w.get('[data-test="serit-sonradan"]').text()).toContain('3 değişiklik')
     w.unmount()
   })
@@ -243,12 +245,12 @@ describe('Defter (telefonda sade)', () => {
     let satirlar = w.findAll('[data-test="defter-kayit"]').map((s) => s.text())
     expect(satirlar).toHaveLength(4)
     expect(satirlar[0]).toContain('Maaş')
-    expect(satirlar[0]).toContain('+₺52.400,00')
+    expect(satirlar[0]).toContain('+₺52.400')
     expect(satirlar[3]).toContain('Pazar')
     await w.get('[data-test="defter-filtre-gider"]').trigger('click')
     satirlar = w.findAll('[data-test="defter-kayit"]').map((s) => s.text())
     expect(satirlar).toHaveLength(2)
-    expect(satirlar[0]).toContain('−₺185,00')
+    expect(satirlar[0]).toContain('−₺185')
     await w.get('[data-test="defter-filtre-gelir"]').trigger('click')
     expect(w.findAll('[data-test="defter-kayit"]')).toHaveLength(2)
     w.unmount()
@@ -263,7 +265,7 @@ describe('Defter (telefonda sade)', () => {
     const b = w.get('[data-test="defter-alt-sayfa"]').text()
     expect(b).toContain("Mehmet'e verdim")
     expect(b).toContain('Tahsilat')
-    expect(b).toContain('Kalan ₺3.000,00')
+    expect(b).toContain('Kalan ₺3.000')
     w.unmount()
   })
 
@@ -274,10 +276,10 @@ describe('Defter (telefonda sade)', () => {
     expect(satirlar).toHaveLength(3)
     expect(satirlar[0]!.text()).toContain('EKLENDİ')
     expect(satirlar[1]!.text()).toContain('DÜZELTİLDİ')
-    expect(satirlar[1]!.text()).toContain('₺1.284,50 → ₺1.248,50')
+    expect(satirlar[1]!.text()).toContain('₺1.284,5 → ₺1.248,5')
     expect(satirlar[2]!.text()).toContain('SİLİNDİ')
     expect(satirlar[2]!.find('.iptal').exists()).toBe(true)
-    expect(w.get('[data-test="defter-alt-sayfa"]').text()).toContain('−₺116,00')
+    expect(w.get('[data-test="defter-alt-sayfa"]').text()).toContain('−₺116')
     w.unmount()
   })
 })

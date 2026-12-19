@@ -8,11 +8,16 @@ const sade = (metin: string) => metin.replace(/ | /g, ' ')
 
 describe('bicim', () => {
   it('TL ve işaretli TL', () => {
-    expect(sade(tl(1234.5))).toBe('₺1.234,50')
+    expect(sade(tl(1234.5))).toBe('₺1.234,5')
     expect(tl(null)).toBe('—')
-    expect(sade(isaretliTl(10))).toBe('+₺10,00')
-    expect(sade(isaretliTl(-3.456))).toBe('-₺3,46')
-    expect(sade(isaretliTl(0))).toBe('₺0,00')
+    expect(sade(isaretliTl(10))).toBe('+₺10')
+    expect(sade(isaretliTl(-3.456))).toBe('-₺3,5')
+    expect(sade(isaretliTl(0))).toBe('₺0')
+    // en çok 1 hane, gereksiz sıfır yok; sıfıra yuvarlanan eksi işaretsiz
+    expect(sade(tl(5000))).toBe('₺5.000')
+    expect(sade(tl(12.04))).toBe('₺12')
+    expect(sade(tl(-0.04))).toBe('₺0')
+    expect(sade(isaretliTl(-0.04))).toBe('₺0')
   })
 
   it('fiyat büyüklüğüne göre hane', () => {
@@ -26,9 +31,11 @@ describe('bicim', () => {
   it('miktar ve yüzde', () => {
     expect(miktar(0.01)).toBe('0,01')
     expect(miktar(1500)).toBe('1.500')
-    expect(yuzde(1.234)).toBe('+%1,23')
-    expect(yuzde(-0.5)).toBe('-%0,50')
-    expect(yuzde(0)).toBe('%0,00')
+    expect(yuzde(1.234)).toBe('+%1,2')
+    expect(yuzde(-0.5)).toBe('-%0,5')
+    expect(yuzde(0)).toBe('%0')
+    expect(yuzde(12)).toBe('+%12')
+    expect(yuzde(0.04)).toBe('%0')
     expect(degisimRengi(2)).toBe('text-emerald-600')
     expect(degisimRengi(-2)).toBe('text-red-600')
     expect(degisimRengi(null)).toBe('text-surface-500')
@@ -46,8 +53,8 @@ describe('bicim', () => {
 describe('DegisimEtiketi', () => {
   it('tutar ve yüzdeyi renkli gösterir', () => {
     const w = mount(DegisimEtiketi, { props: { tutar: 1500, yuzde: 12.5 } })
-    expect(sade(w.text())).toContain('+₺1.500,00')
-    expect(w.text()).toContain('+%12,50')
+    expect(sade(w.text())).toContain('+₺1.500')
+    expect(w.text()).toContain('+%12,5')
     expect(w.classes()).toContain('text-emerald-600')
   })
 

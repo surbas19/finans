@@ -3,16 +3,16 @@
 > Kural: CLAUDE.md → "Kaldığın yeri kaydet". Oturum başında `git pull`'dan sonra burayı oku; dolu bir iş varsa oradan devam et.
 
 ## Yayın bekleyenler
-Yayın bekleyen yok. Canlı sürüm: `7bfc220` (hesap detayı yeni tasarım, 2026-12-19).
+Yayın bekleyen yok. Canlı sürüm: `e10516e` (Portföy tasarım bütünlüğü, 2026-12-19); 2. aşama + sayı biçimi yayında olunca güncellenir.
 
 ## Tasarım bütünlüğü ([planlar/tasarim-butunlugu.md](planlar/tasarim-butunlugu.md))
 İstek: Özet'te hesaba dokununca yeni hesap detayı; detayda kaydırarak hesaplar arası gezinme; hesap detayı tasarım dili tüm uygulamaya (yalnız ön yüz).
 
 - [x] 1. Ortak parçalar + Portföy (AltSekmeler hap, Özet, hesap şeridi + kaydırma, Hesaplar, İşlemler, Varlık detayı, Temettü, İzleme) → yayın
-- [ ] 2. Bütçe ana ekranları → yayın
+- [x] 2. Bütçe ana ekranları (üst özet kartları `koyu-kart`) + sayı biçimi (TL / yüzde en çok 1 hane, kullanıcı isteği) → yayın
 - [ ] 3. Kalanlar (Profil, Yönetim, Ayarlar, Ekstre, Zekât, Silinenler, giriş) → yayın
 
-**Sıradaki adım:** 2. aşama (Bütçe ana ekranları: Özet, Gelir / Gider, Kartlar, Kart detayı, Taksitler, İşlemler, Faturalar, Tasarruf, Borç); ortak parçalar `main.css` (`koyu-kart`, `hap-sekme`, `ikon-kutusu`) ve `components/hesap/*` (`HesapListesi`, `DegisimHapi`, `VarlikLogosu`). Ekran görüntüsü: scratchpad `pw/ekran.mjs` (playwright-core + Edge); yerelde MySQL (Laragon mysqld --standalone), `php artisan serve --port=8001`, `npm run dev -- --port 5174`.
+**Sıradaki adım:** 3. aşama (Profil, Yönetim, Bütçe Ayarlar, Ekstreler / ekstre, Zekât, Silinenler, giriş); ortak parçalar `main.css` (`koyu-kart`, `hap-sekme`, `ikon-kutusu`) ve `components/hesap/*` (`HesapListesi`, `DegisimHapi`, `VarlikLogosu`). Ekran görüntüsü: scratchpad `pw/ekran.mjs` (playwright-core + Edge); yerelde MySQL (Laragon mysqld --standalone), `php artisan serve --port=8001`, `npm run dev -- --port 5174`.
 
 ## Ekstre profilleri ([planlar/ekstre-profilleri.md](planlar/ekstre-profilleri.md))
 İstek: Garanti BBVA ve Yapı Kredi ekstreleri 0 satır okuyor (tarih ay adıyla, CP1254 karakterler, banka etiketleri). Plan: normalizasyon → banka tanıma → banka profilleri → mutabakat → teşhis; ayrıca fatura dönemi = kesim ayı, asgari = borç × kart oranı (varsayılan %40).

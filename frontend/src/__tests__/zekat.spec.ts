@@ -65,8 +65,8 @@ describe('ZekatSonucKarti', () => {
 
   it('nisab üstünde zekât tutarını gösterir; uyarı kartta tekrarlanmaz', () => {
     const w = kur(sonuc({ eksik_veri: false, eksikler: [] }))
-    expect(w.get('[data-test="zekat-tutar"]').text()).toContain('15.000,00')
-    expect(w.get('[data-test="zekat-nisab"]').text()).toContain('505.134,00')
+    expect(w.get('[data-test="zekat-tutar"]').text()).toContain('15.000')
+    expect(w.get('[data-test="zekat-nisab"]').text()).toContain('505.134')
     expect(w.find('[data-test="zekat-uyari"]').exists()).toBe(false)
     expect(w.text()).not.toContain(ZEKAT_UYARISI)
     expect(w.find('[data-test="zekat-eksik"]').exists()).toBe(false)
@@ -93,7 +93,7 @@ describe('ZekatSonucKarti', () => {
     })
     expect(w.find('[data-test="zekat-kalemler"]').exists()).toBe(false)
     expect(w.text()).not.toContain('THYAO adı')
-    expect(w.get('[data-test="zekat-tutar"]').text()).toContain('15.000,00')
+    expect(w.get('[data-test="zekat-tutar"]').text()).toContain('15.000')
     expect(w.find('[data-test="zekat-eksik"]').exists()).toBe(true)
   })
 

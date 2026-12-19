@@ -6,7 +6,7 @@ import UygulamaPenceresi from '@/components/UygulamaPenceresi.vue'
 import AySecici from '@/components/aile/AySecici.vue'
 import { aileApi, type DefterKalemi, type DefterSatiri, type DefterYaniti } from '@/api/aile'
 import { buAy } from '@/utils/donem'
-import { miktar, tarih, tarihSaat, tl } from '@/utils/bicim'
+import { fiyat, miktar, tarih, tarihSaat, tl } from '@/utils/bicim'
 
 /**
  * Defter: ayın kayıtlarını el yazısı görünümlü, salt okunur gösterir. Telefonda sade: yalnız iki ana bölüm (Kalemler,
@@ -116,11 +116,7 @@ const tamTl = (n: number): string =>
 const sinif = (n: number): string => (n > 0 ? 'art' : n < 0 ? 'azal' : 'notr')
 const ok = (n: number): string => (n > 0 ? '▲' : n < 0 ? '▼' : '■')
 const yz = (x: number): string =>
-  '%' +
-  (Math.abs(x) * 100).toLocaleString('tr-TR', {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  })
+  '%' + (Math.abs(x) * 100).toLocaleString('tr-TR', { maximumFractionDigits: 1 })
 const satirIsareti = (tur: string): string => (tur === 'gelir' ? '+' : '−')
 const satirSinifi = (tur: string): string =>
   tur === 'gelir' ? 'art' : tur === 'tasarruf' ? 'notr' : 'azal'
@@ -155,7 +151,7 @@ function hareketMetni(k: DefterKalemi, i: DefterKalemi['islemler'][number]): str
     return `Nakit ${i.adet >= 0 ? 'girişi' : 'çıkışı'} ${tl(Math.abs(i.adet))}`
   }
 
-  return `${i.adet > 0 ? 'alım' : 'satım'} ${miktar(Math.abs(i.adet))}${i.fiyat !== null ? ` × ${tl(i.fiyat)}` : ''}`
+  return `${i.adet > 0 ? 'alım' : 'satım'} ${miktar(Math.abs(i.adet))}${i.fiyat !== null ? ` × ${fiyat(i.fiyat)}` : ''}`
 }
 
 function netHareketAdi(k: DefterKalemi): string {
@@ -304,8 +300,15 @@ function netHareketAdi(k: DefterKalemi): string {
                   · {{ gun(i.tarih) }} {{ hareketMetni(k, i) }}
                 </template>
               </p>
-              <p v-if="k.tur !== 'nakit' && k.tur !== 'bes' && k.fiyat_ilk !== null && k.fiyat_son !== null">
-                Birim {{ tl(k.fiyat_ilk) }} → {{ tl(k.fiyat_son) }}
+              <p
+                v-if="
+                  k.tur !== 'nakit' &&
+                  k.tur !== 'bes' &&
+                  k.fiyat_ilk !== null &&
+                  k.fiyat_son !== null
+                "
+              >
+                Birim {{ fiyat(k.fiyat_ilk) }} → {{ fiyat(k.fiyat_son) }}
                 <span :class="sinif(k.fiyat_son - k.fiyat_ilk)">{{
                   ok(k.fiyat_son - k.fiyat_ilk)
                 }}</span>
@@ -316,8 +319,7 @@ function netHareketAdi(k: DefterKalemi): string {
               <p v-else class="notr">fiyat yok</p>
               <p v-if="k.deger_ilk !== null && k.deger_son !== null" class="kirilim">
                 <span :class="sinif(k.net_islem)"
-                  >{{ netHareketAdi(k) }} {{ isaret(k.net_islem)
-                  }}{{ mutlakTl(k.net_islem) }}</span
+                  >{{ netHareketAdi(k) }} {{ isaret(k.net_islem) }}{{ mutlakTl(k.net_islem) }}</span
                 >
                 <span :class="sinif(k.fiyat_etkisi ?? 0)"
                   >Fiyat hareketi {{ isaret(k.fiyat_etkisi ?? 0)

@@ -141,22 +141,25 @@ function kaynakAdi(id: number | null): string {
 
     <Skeleton v-if="!ozet" height="10rem" border-radius="1.5rem" />
     <template v-else>
-      <section class="kart grid grid-cols-3 gap-2 p-4 sm:p-5">
-        <div class="col-span-3 sm:col-span-1">
-          <p class="text-xs text-surface-500">{{ donemEtiketi(donem) }} gideri</p>
-          <p class="text-2xl font-bold text-surface-900 tabular-nums" data-test="gider-toplam">
+      <section class="koyu-kart grid grid-cols-2 gap-2 p-4 sm:grid-cols-3 sm:p-5">
+        <div class="col-span-2 sm:col-span-1">
+          <p class="text-sm font-medium text-white/85">{{ donemEtiketi(donem) }} gideri</p>
+          <p
+            class="text-[1.75rem] leading-tight font-extrabold tracking-tight tabular-nums"
+            data-test="gider-toplam"
+          >
             {{ tl(ozet.gider.toplam) }}
           </p>
         </div>
-        <div class="rounded-2xl bg-surface-50 p-3">
-          <p class="text-xs text-surface-500">Kartlar</p>
-          <p class="font-semibold tabular-nums">
+        <div class="koyu-kutu p-3">
+          <p class="text-xs text-white/75">Kartlar</p>
+          <p class="font-bold tabular-nums">
             {{ tl(ozet.gider.kart_harcamasi) }}
           </p>
         </div>
-        <div class="rounded-2xl bg-surface-50 p-3">
-          <p class="text-xs text-surface-500">Düzenli / diğer</p>
-          <p class="font-semibold tabular-nums" data-test="gider-duzenli">
+        <div class="koyu-kutu p-3">
+          <p class="text-xs text-white/75">Düzenli / diğer</p>
+          <p class="font-bold tabular-nums" data-test="gider-duzenli">
             {{ tl(ozet.gider.duzenli.toplam + ozet.gider.kartsiz_faturalar) }}
           </p>
         </div>

@@ -133,6 +133,13 @@ body::before {
 @utility koyu-kirmizi {
   color: color-mix(in srgb, var(--p-red-500) 45%, white);
 }
+@utility koyu-mavi {
+  color: color-mix(in srgb, var(--p-sky-500) 45%, white);
+}
+/* Koyu kart üstünde uyarı / bilgi (beklenen, tahmini…): açık kehribar */
+@utility koyu-sari {
+  color: color-mix(in srgb, var(--p-amber-500) 45%, white);
+}
 /* Koyu kart üstündeki ince çerçeveli kutu ("Son 7 Gün", ikincil sayılar) */
 @utility koyu-kutu {
   border-radius: 0.75rem;

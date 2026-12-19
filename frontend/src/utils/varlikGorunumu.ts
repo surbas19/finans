@@ -52,11 +52,11 @@ export function pay(deger: number | null, toplam: number | null | undefined): nu
   return (deger / toplam) * 100
 }
 
-/** "%22,7" (bir hane) */
+/** "%22,7", "%5" (en çok bir hane) */
 export function payMetni(deger: number | null): string {
   if (deger === null) return '—'
 
-  return `%${deger.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`
+  return `%${deger.toLocaleString('tr-TR', { maximumFractionDigits: 1 })}`
 }
 
 /** Altın türünün ayar / ağırlık bilgisi (katalog kodundan); bilinmiyorsa null */

@@ -92,22 +92,22 @@ function oran(b: Borc): number {
 
     <Skeleton v-if="borclar === null" height="8rem" border-radius="1.5rem" />
     <template v-else>
-      <section class="kart grid grid-cols-3 gap-2 p-4 sm:p-5" data-test="borc-ozet">
-        <div class="rounded-2xl bg-red-50 p-3">
-          <p class="text-xs text-red-700">Borcum</p>
-          <p class="font-bold text-red-800 tabular-nums" data-test="toplam-borc">
+      <section class="koyu-kart grid grid-cols-3 gap-2 p-4 sm:p-5" data-test="borc-ozet">
+        <div class="koyu-kutu p-3">
+          <p class="text-xs text-white/75">Borcum</p>
+          <p class="koyu-kirmizi font-bold tabular-nums" data-test="toplam-borc">
             {{ tl(toplamBorc) }}
           </p>
         </div>
-        <div class="rounded-2xl bg-green-50 p-3">
-          <p class="text-xs text-green-700">Alacağım</p>
-          <p class="font-bold text-green-800 tabular-nums" data-test="toplam-alacak">
+        <div class="koyu-kutu p-3">
+          <p class="text-xs text-white/75">Alacağım</p>
+          <p class="koyu-yesil font-bold tabular-nums" data-test="toplam-alacak">
             {{ tl(toplamAlacak) }}
           </p>
         </div>
-        <div class="rounded-2xl bg-surface-50 p-3">
-          <p class="text-xs text-surface-500">Net</p>
-          <p class="font-bold tabular-nums" :class="net < 0 ? 'text-red-700' : 'text-surface-900'">
+        <div class="koyu-kutu p-3">
+          <p class="text-xs text-white/75">Net</p>
+          <p class="font-bold tabular-nums" :class="{ 'koyu-kirmizi': net < 0 }">
             {{ tl(net) }}
           </p>
         </div>

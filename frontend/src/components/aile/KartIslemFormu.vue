@@ -20,7 +20,7 @@ import {
 import { hataMesaji } from '@/api/http'
 import { useFormGonder } from '@/composables/useFormGonder'
 import { useAileStore } from '@/stores/aile'
-import { tarihMetni } from '@/utils/bicim'
+import { tarihMetni, tl } from '@/utils/bicim'
 
 /**
  * Kart satırı: elle ekleme (ekstresi olmayan geçmiş harcama) ve düzeltme (tür, kategori, iade bağı…). Kart borcu
@@ -76,7 +76,7 @@ watch(
 const iadeSecenekleri = computed(() =>
   iadeAdaylari.value.map((i) => ({
     id: i.id,
-    etiket: `${i.islem_tarihi ?? ''} · ${i.aciklama} · ₺${i.tutar ?? ''}`,
+    etiket: `${i.islem_tarihi ?? ''} · ${i.aciklama} · ${tl(i.tutar)}`,
   })),
 )
 

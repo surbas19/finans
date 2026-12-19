@@ -1,24 +1,34 @@
 /**
- * Türkçe sayı / para / yüzde / tarih biçimleri. Para birimi TL ("₺1.234,56").
+ * Türkçe sayı / para / yüzde / tarih biçimleri. Para birimi TL ("₺1.234,5").
+ * Kural (kullanıcı kararı 2026-12-19): TL tutar ve yüzde virgülden sonra en çok 1 hane,
+ * gereksiz sıfır yazılmaz (₺5.000 · ₺12,5 · %12). Miktar ve birim fiyat bu kurala girmez.
  */
+
+/** TL tutar / yüzde için ortak hane kuralı */
+export const HANE = { minimumFractionDigits: 0, maximumFractionDigits: 1 } as const
+
+/** Bu değerin altı biçimde 0 görünür (işaret / renk verilmez) */
+const SIFIR_ESIGI = 0.05
 
 const tlBicimi = new Intl.NumberFormat('tr-TR', {
   style: 'currency',
   currency: 'TRY',
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
+  ...HANE,
 })
 
-/** 1234.5 → "₺1.234,50"; null → "—" */
+/** 1234.56 → "₺1.234,6", 5000 → "₺5.000"; null → "—" */
 export function tl(deger: number | null | undefined): string {
-  return deger === null || deger === undefined ? '—' : tlBicimi.format(deger)
+  if (deger === null || deger === undefined) return '—'
+
+  // -0,04 "-₺0" görünmesin
+  return tlBicimi.format(Math.abs(deger) < SIFIR_ESIGI ? 0 : deger)
 }
 
-/** İşaretli TL: 1234.5 → "+₺1.234,50", -10 → "-₺10,00", 0 → "₺0,00" */
+/** İşaretli TL: 1234.5 → "+₺1.234,5", -10 → "-₺10", 0 → "₺0" */
 export function isaretliTl(deger: number | null | undefined): string {
   if (deger === null || deger === undefined) return '—'
   const metin = tlBicimi.format(Math.abs(deger))
-  if (Math.abs(deger) < 0.005) return metin
+  if (Math.abs(deger) < SIFIR_ESIGI) return metin
 
   return (deger > 0 ? '+' : '-') + metin
 }
@@ -45,21 +55,19 @@ export function miktar(deger: number | null | undefined): string {
   return new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 8 }).format(deger)
 }
 
-/** Yüzde (değer zaten yüzde): 1.234 → "+%1,23", -0.5 → "-%0,50" */
+/** Yüzde (değer zaten yüzde): 1.234 → "+%1,2", -0.5 → "-%0,5", 12 → "+%12" */
 export function yuzde(deger: number | null | undefined): string {
   if (deger === null || deger === undefined) return '—'
-  const metin = new Intl.NumberFormat('tr-TR', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(Math.abs(deger))
-  if (Math.abs(deger) < 0.005) return `%${metin}`
+  const metin = new Intl.NumberFormat('tr-TR', HANE).format(Math.abs(deger))
+  if (Math.abs(deger) < SIFIR_ESIGI) return `%${metin}`
 
   return `${deger > 0 ? '+' : '-'}%${metin}`
 }
 
 /** Artış yeşil, düşüş kırmızı, değişim yok / bilinmiyor gri */
 export function degisimRengi(deger: number | null | undefined): string {
-  if (deger === null || deger === undefined || Math.abs(deger) < 0.005) return 'text-surface-500'
+  if (deger === null || deger === undefined || Math.abs(deger) < SIFIR_ESIGI)
+    return 'text-surface-500'
 
   return deger > 0 ? 'text-emerald-600' : 'text-red-600'
 }
@@ -108,4 +116,9 @@ export function bugun(simdi: Date = new Date()): string {
 /** Date → "YYYY-MM-DD" (yerel saat; toISOString UTC'ye çevirip günü kaydırır) */
 export function tarihMetni(d: Date): string {
   return bugun(d)
+}
+
+/** Düz sayı TL/yüzde kuralıyla (en çok 1 hane, gereksiz sıfır yok): 12.5 → "12,5" */
+export function sayi(deger: number): string {
+  return deger.toLocaleString('tr-TR', HANE)
 }

@@ -96,7 +96,7 @@ describe('Gider panelinde nakit harcamalar listesi', () => {
     ])
     expect(satirlar[0]!.text()).toContain('Ev')
     expect(satirlar[2]!.text()).toContain('Banka')
-    expect(w.get('[data-test="nakit-toplam"]').text()).toContain('600,50')
+    expect(w.get('[data-test="nakit-toplam"]').text()).toContain('600,5')
     w.unmount()
   })
 
@@ -105,7 +105,7 @@ describe('Gider panelinde nakit harcamalar listesi', () => {
     const dugmeler = w.findAll('[data-test="nakit-suzgec"] .p-togglebutton')
     await dugmeler[1]!.trigger('click')
     expect(w.findAll('[data-test="nakit-satir"]')).toHaveLength(2)
-    expect(w.get('[data-test="nakit-toplam"]').text()).toContain('290,50')
+    expect(w.get('[data-test="nakit-toplam"]').text()).toContain('290,5')
     expect(w.text()).toContain('ev nakdinden düşer')
     await dugmeler[2]!.trigger('click')
     expect(w.findAll('[data-test="nakit-satir"]')).toHaveLength(1)

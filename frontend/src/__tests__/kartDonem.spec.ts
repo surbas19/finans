@@ -107,15 +107,15 @@ describe('Kartlar: ekstre dönemi seçici', () => {
     const kartMetni = () =>
       w.findAll('[data-test="kart-satiri"]').map((e) => e.text().replace(/\s+/g, ' '))
     expect(kartMetni()[0]).toContain('Kasım 2026 ekstre borcu')
-    expect(kartMetni()[0]).toContain('4.500,00')
-    expect(kartMetni()[1]).toContain('800,00')
+    expect(kartMetni()[0]).toContain('4.500')
+    expect(kartMetni()[1]).toContain('800')
     expect(secici.get('button[aria-label="Sonraki ay"]').attributes('disabled')).toBeDefined()
     expect(w.find('[data-test="kart-donem-en-yeni"]').exists()).toBe(false)
     // Geri: Ekim 2026 — Bonus'un Ekim ekstresi, Maximum'un o dönem ekstresi yok
     await secici.get('button[aria-label="Önceki ay"]').trigger('click')
     expect(secici.get('[data-test="ay-secici"]').text()).toBe('Ekim 2026')
     expect(kartMetni()[0]).toContain('Ekim 2026 ekstre borcu')
-    expect(kartMetni()[0]).toContain('3.000,00')
+    expect(kartMetni()[0]).toContain('3.000')
     expect(kartMetni()[1]).toContain('Bu dönem ekstre yok')
     // En yeni'ye dön
     await w.get('[data-test="kart-donem-en-yeni"]').trigger('click')

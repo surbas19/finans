@@ -195,25 +195,27 @@ async function odendi(f: Fatura): Promise<void> {
     </p>
 
     <!-- Özet -->
-    <section class="kart p-4" data-test="fatura-ozeti">
+    <section class="koyu-kart p-4" data-test="fatura-ozeti">
       <Skeleton v-if="!ozet" height="5.5rem" border-radius="1rem" />
       <template v-else>
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
-            <span class="block text-sm font-semibold text-surface-600"
+            <span class="block text-sm font-medium text-white/85"
               >{{ donemEtiketi(ozet.donem).split(' ')[0] }} faturaları<template
                 v-if="ozet.beklenen"
               >
                 · {{ ozet.adet }} / {{ ozet.beklenen }} geldi</template
               ></span
             >
-            <span class="block text-2xl font-bold tabular-nums" data-test="fatura-toplam">{{
-              tl(ozet.toplam)
-            }}</span>
+            <span
+              class="block text-[1.75rem] leading-tight font-extrabold tracking-tight tabular-nums"
+              data-test="fatura-toplam"
+              >{{ tl(ozet.toplam) }}</span
+            >
             <span
               v-if="fark"
               class="block text-xs font-semibold"
-              :class="fark.yuzde > 0 ? 'text-red-700' : 'text-emerald-700'"
+              :class="fark.yuzde > 0 ? 'koyu-kirmizi' : 'koyu-yesil'"
               data-test="fatura-fark"
               >{{ fark.yuzde > 0 ? '▲' : '▼' }} %{{
                 Math.abs(fark.yuzde).toLocaleString('tr-TR', { maximumFractionDigits: 0 })
@@ -221,25 +223,26 @@ async function odendi(f: Fatura): Promise<void> {
               {{ fark.ay }} ayına göre</span
             >
           </div>
-          <Button
-            label="Fatura"
-            icon="pi pi-plus"
-            size="small"
+          <button
+            type="button"
+            class="koyu-kutu flex shrink-0 items-center gap-1.5 px-3 py-2 text-sm font-semibold hover:bg-white/10 disabled:opacity-50"
             :disabled="!aile.saglayicilar.length"
             data-test="fatura-ekle"
             @click="faturaEkle()"
-          />
+          >
+            <i class="pi pi-plus" /> Fatura
+          </button>
         </div>
         <template v-if="ozet.toplam > 0">
           <div
-            class="mt-3 flex h-2 gap-0.5 overflow-hidden rounded-full bg-surface-100"
+            class="mt-3 flex h-2 gap-0.5 overflow-hidden rounded-full bg-white/15"
             aria-hidden="true"
           >
             <span class="bg-emerald-500" :style="{ width: pay(ozet.odendi.tutar) }" />
             <span class="bg-amber-500" :style="{ width: pay(ozet.bekliyor.tutar) }" />
             <span class="bg-red-500" :style="{ width: pay(ozet.gecikti.tutar) }" />
           </div>
-          <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-surface-600">
+          <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-white/80">
             <span class="flex items-center gap-1"
               ><i class="size-2 rounded-sm bg-emerald-500" />Ödendi
               <b class="tabular-nums">{{ tl(ozet.odendi.tutar) }}</b></span

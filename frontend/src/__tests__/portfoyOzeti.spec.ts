@@ -115,11 +115,11 @@ describe('Portföy özeti penceresi', () => {
     await flushPromises()
     expect(yaz).toHaveBeenCalledTimes(1)
     const metin = yaz.mock.calls[0]![0]
-    expect(metin).toContain('YATIRIM HESABIM — ₺168.080,00')
-    expect(metin).toContain('THYAO · 1.575 lot · ₺123.480,00')
-    expect(metin).toContain('EŞİMİN HESABI — ₺107.350,00')
-    expect(metin).toContain('Gram altın · 20 gr · ₺99.200,00')
-    expect(metin).toContain('GENEL TOPLAM — ₺275.430,00')
+    expect(metin).toContain('YATIRIM HESABIM — ₺168.080')
+    expect(metin).toContain('THYAO · 1.575 lot · ₺123.480')
+    expect(metin).toContain('EŞİMİN HESABI — ₺107.350')
+    expect(metin).toContain('Gram altın · 20 gr · ₺99.200')
+    expect(metin).toContain('GENEL TOPLAM — ₺275.430')
     w.unmount()
   })
 

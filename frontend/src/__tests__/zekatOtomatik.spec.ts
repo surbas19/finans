@@ -109,7 +109,7 @@ describe('Zekât ekranı: otomatik anlık hesap', () => {
     const w = await kur()
     expect(hesapla).toHaveBeenCalledTimes(1)
     expect(w.find('[data-test="zekat-hesapla"]').exists()).toBe(false)
-    expect(w.get('[data-test="zekat-tutar"]').text()).toContain('15.750,00')
+    expect(w.get('[data-test="zekat-tutar"]').text()).toContain('15.750')
     expect(w.find('[data-test="zekat-kalemler"]').exists()).toBe(false)
     expect(w.text()).not.toContain('Gram altın')
     // Sıra: anlık hesap → verilen zekât bölümü

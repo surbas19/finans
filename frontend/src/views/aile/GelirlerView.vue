@@ -20,7 +20,7 @@ import {
 } from '@/api/aile'
 import { useSonIstek } from '@/composables/useSonIstek'
 import { useAileStore } from '@/stores/aile'
-import { bugun, tarih, tl } from '@/utils/bicim'
+import { bugun, sayi, tarih, tl } from '@/utils/bicim'
 import { donemEtiketi } from '@/utils/donem'
 
 /**
@@ -124,26 +124,27 @@ function kaynakAdi(id: number | null): string {
     </div>
 
     <!-- Hane toplamı -->
-    <section v-if="ozet" class="kart grid grid-cols-2 gap-3 p-4 sm:grid-cols-4 sm:p-5">
+    <section v-if="ozet" class="koyu-kart grid grid-cols-2 gap-3 p-4 sm:grid-cols-4 sm:p-5">
       <div class="col-span-2 sm:col-span-1">
-        <p class="text-xs text-surface-500">{{ donemEtiketi(donem) }} hane geliri</p>
-        <p class="text-2xl font-bold text-surface-900 tabular-nums" data-test="hane-geliri">
+        <p class="text-sm font-medium text-white/85">{{ donemEtiketi(donem) }} hane geliri</p>
+        <p
+          class="text-[1.75rem] leading-tight font-extrabold tracking-tight tabular-nums"
+          data-test="hane-geliri"
+        >
           {{ tl(ozet.toplam) }}
         </p>
       </div>
-      <div class="rounded-2xl bg-surface-50 p-3">
-        <p class="text-xs text-surface-500">Düzenli</p>
-        <p class="font-semibold tabular-nums">{{ tl(ozet.duzenli) }}</p>
+      <div class="koyu-kutu p-3">
+        <p class="text-xs text-white/75">Düzenli</p>
+        <p class="font-bold tabular-nums">{{ tl(ozet.duzenli) }}</p>
       </div>
-      <div class="rounded-2xl bg-surface-50 p-3">
-        <p class="text-xs text-surface-500">Düzensiz + tek seferlik</p>
-        <p class="font-semibold tabular-nums">{{ tl(ozet.duzensiz + ozet.tek_seferlik) }}</p>
+      <div class="koyu-kutu p-3">
+        <p class="text-xs text-white/75">Düzensiz + tek seferlik</p>
+        <p class="font-bold tabular-nums">{{ tl(ozet.duzensiz + ozet.tek_seferlik) }}</p>
       </div>
-      <div class="col-span-2 rounded-2xl bg-amber-50 p-3 sm:col-span-1">
-        <p class="text-xs text-amber-800">Beklenen (alınmadı)</p>
-        <p class="font-semibold text-amber-900">
-          {{ ozet.beklenenler.length }} gelir · toplama katılmaz
-        </p>
+      <div class="koyu-kutu col-span-2 p-3 sm:col-span-1">
+        <p class="koyu-sari text-xs">Beklenen (alınmadı)</p>
+        <p class="font-bold">{{ ozet.beklenenler.length }} gelir · toplama katılmaz</p>
       </div>
     </section>
 
@@ -187,7 +188,7 @@ function kaynakAdi(id: number | null): string {
                   {{ aile.gelirTuruAdi(g.gelir_turu_id) }} · {{ GELIR_DUZENLERI[g.duzen] }} ·
                   {{ tarih(g.tarih) }}
                   <template v-if="g.para_birimi !== 'TRY'">
-                    · {{ g.tutar.toLocaleString('tr-TR') }} {{ g.para_birimi }}</template
+                    · {{ sayi(g.tutar) }} {{ g.para_birimi }}</template
                   >
                 </span>
               </span>

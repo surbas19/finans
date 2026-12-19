@@ -128,7 +128,7 @@ describe('listelerde nakit ve BES', () => {
     expect(nakit!.text()).toContain('Yatırma')
     expect(nakit!.text()).not.toContain('×')
     expect(bes!.text()).toContain('Güncel tutar')
-    expect(bes!.text()).toContain('+%25,00 kâr')
+    expect(bes!.text()).toContain('+%25 kâr')
   })
 
   it("pozisyon listesi: nakitte K/Z yok, BES'te ödenen tutar", async () => {

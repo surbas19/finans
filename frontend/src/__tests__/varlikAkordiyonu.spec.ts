@@ -46,9 +46,9 @@ describe('VarlikAkordiyonu', () => {
     const gruplar = w.findAll('[data-test="varlik-grubu"]')
     expect(gruplar).toHaveLength(3)
     expect(w.findAll('[data-test="grup-deger"]').map((e) => e.text())).toEqual([
-      '₺600,00',
-      '₺300,00',
-      '₺100,00',
+      '₺600',
+      '₺300',
+      '₺100',
     ])
     const altin = w.get('[data-test="varlik-grubu-altin"]').text()
     expect(altin).toContain('Altın / gümüş')
@@ -69,12 +69,12 @@ describe('VarlikAkordiyonu', () => {
       poz(6, 'kripto', 100, { kz: null }),
     ])
     const altin = w.get('[data-test="varlik-grubu-altin"]').text()
-    expect(altin).toContain('₺400,00')
+    expect(altin).toContain('₺400')
     expect(altin).toContain('2 varlık')
     expect(w.get('[data-test="varlik-grubu-doviz"]').text()).toContain('K/Z —')
-    expect(w.get('[data-test="varlik-grubu-hisse"]').text()).toContain('₺0,00')
+    expect(w.get('[data-test="varlik-grubu-hisse"]').text()).toContain('₺0')
     const kripto = w.get('[data-test="varlik-grubu-kripto"]')
-    expect(kripto.text()).toContain('50,00')
+    expect(kripto.text()).toContain('50')
     expect(kripto.find('[data-test="kz-kismi"]').exists()).toBe(true)
     expect(w.get('[data-test="varlik-grubu-altin"]').find('[data-test="kz-kismi"]').exists()).toBe(
       false,

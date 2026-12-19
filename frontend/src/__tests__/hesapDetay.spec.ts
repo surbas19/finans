@@ -185,10 +185,7 @@ describe('Hesap detayı bileşenleri', () => {
       'Altın (Gr)',
       'THYAO',
     ])
-    expect(w.findAll('[data-test="en-degerli-pay"]').map((s) => s.text())).toEqual([
-      '%75,0',
-      '%25,0',
-    ])
+    expect(w.findAll('[data-test="en-degerli-pay"]').map((s) => s.text())).toEqual(['%75', '%25'])
     expect(w.text()).toContain('En Değerli 2 Varlık')
     await w.get('[data-test="en-degerli-tumu"]').trigger('click')
     expect(w.emitted('tumu')).toHaveLength(1)
@@ -202,7 +199,7 @@ describe('Hesap detayı bileşenleri', () => {
         seri: [nokta('2026-12-10', 1000, 0), nokta('2026-12-19', 1010, 10)],
       },
     })
-    expect(w.get('[data-test="hesap-degeri"]').text()).toContain('1.000,00')
+    expect(w.get('[data-test="hesap-degeri"]').text()).toContain('1.000')
     expect(w.get('[data-test="gunluk-hap"]').classes()).toContain('text-red-600')
     expect(w.get('[data-test="yedi-gun"]').text()).toContain('%')
     await w.get('[data-test="deger-gizle"]').trigger('click')
@@ -220,15 +217,15 @@ describe('Hesap detayı bileşenleri', () => {
     })
     const satirlar = d.findAll('[data-test="dagilim-satiri"]').map((s) => s.text())
     expect(satirlar[0]).toContain('Hisse')
-    expect(satirlar[0]).toContain('%60,0')
+    expect(satirlar[0]).toContain('%60')
     expect(satirlar[1]).toContain('Altın')
 
     const i = mount(HesapIstatistikleri, {
       props: { hesap: hesap(), genelToplam: 4000 },
       global: { plugins: [PrimeVue] },
     })
-    expect(i.get('[data-test="ist-pay"]').text()).toBe('%25,0')
-    expect(i.get('[data-test="ist-gerceklesen"]').text()).toContain('21,59')
+    expect(i.get('[data-test="ist-pay"]').text()).toBe('%25')
+    expect(i.get('[data-test="ist-gerceklesen"]').text()).toContain('21,6')
   })
 
   it('logo: logosu olan hissede resim, olmayanda baş harf; altın türlerinde simge', () => {
@@ -302,7 +299,7 @@ describe('Tasarım bütünlüğü: hesaplar arası gezinme ve ortak parçalar', 
     })
     const satirlar = w.findAll('[data-test="hesap-satiri"]')
     expect(satirlar.map((s) => s.attributes('href'))).toEqual(['/hesaplar/4', '/hesaplar/5'])
-    expect(w.findAll('[data-test="hesap-payi"]').map((s) => s.text())).toEqual(['%75,0', '%25,0'])
+    expect(w.findAll('[data-test="hesap-payi"]').map((s) => s.text())).toEqual(['%75', '%25'])
   })
 
   it('istatistikler toplam kipinde hesap payı yerine toplam K/Z gösterir', () => {
@@ -312,14 +309,14 @@ describe('Tasarım bütünlüğü: hesaplar arası gezinme ve ortak parçalar', 
     })
     expect(i.find('[data-test="ist-pay"]').exists()).toBe(false)
     expect(i.get('[data-test="ist-kz"]').text()).toContain('150')
-    expect(i.get('[data-test="ist-kz"]').text()).toContain('12,50')
+    expect(i.get('[data-test="ist-kz"]').text()).toContain('12,5')
   })
 
   it('değişim hapı: artış yeşil, düşüş kırmızı, bilinmeyen tire', () => {
     const hap = (yuzde: number | null) => mount(DegisimHapi, { props: { yuzde } })
     expect(hap(1.5).classes()).toContain('text-emerald-700')
     expect(hap(-0.4).classes()).toContain('text-red-600')
-    expect(hap(-0.4).text()).toContain('-%0,40')
+    expect(hap(-0.4).text()).toContain('-%0,4')
     expect(hap(null).text()).toBe('—')
   })
 })

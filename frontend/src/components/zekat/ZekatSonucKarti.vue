@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import Message from 'primevue/message'
 import { type ZekatKalemi, type ZekatSonucu } from '@/api/aile'
-import { miktar, tl } from '@/utils/bicim'
+import { fiyat, miktar, sayi, tl } from '@/utils/bicim'
 
 /**
  * Zekât sonucu: brüt, borç, net, nisab, zekât; kalemler hesaba göre; fiyatı olmayan kalem uyarısı (sıfır sayılmaz).
@@ -80,7 +80,7 @@ const olcutEtiketi = computed(() => (props.sonuc.nisab.olcut === 'gumus' ? 'güm
       </div>
       <p class="col-span-2 text-xs text-surface-500 sm:col-span-4">
         Nisab = {{ miktar(sonuc.nisab.gram) }} gr {{ olcutEtiketi }} ×
-        {{ tl(sonuc.nisab.birim_fiyat) }}.
+        {{ fiyat(sonuc.nisab.birim_fiyat) }}.
         <template v-if="!sonuc.borc_dusuldu && sonuc.borc === 0"> Borç düşme kapalı. </template>
       </p>
     </div>
@@ -96,7 +96,7 @@ const olcutEtiketi = computed(() => (props.sonuc.nisab.olcut === 'gumus' ? 'güm
           {{ tl(sonuc.zekat) }}
         </p>
         <p v-if="sonuc.oran_binde" class="text-xs text-emerald-800">
-          Net değerin %{{ (sonuc.oran_binde / 10).toLocaleString('tr-TR') }}'i
+          Net değerin %{{ sayi(sonuc.oran_binde / 10) }}'i
         </p>
       </template>
       <template v-else>
@@ -135,7 +135,7 @@ const olcutEtiketi = computed(() => (props.sonuc.nisab.olcut === 'gumus' ? 'güm
                 {{ miktar(k.miktar) }}
                 <template v-if="k.dislanma_nedeni"> · {{ k.dislanma_nedeni }}</template>
                 <template v-else-if="k.kapsam_yuzde < 100">
-                  · %{{ k.kapsam_yuzde }} sayıldı</template
+                  · %{{ sayi(k.kapsam_yuzde) }} sayıldı</template
                 >
               </span>
             </span>

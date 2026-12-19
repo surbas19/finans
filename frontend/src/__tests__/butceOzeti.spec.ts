@@ -220,7 +220,7 @@ describe('Bütçe aylık özeti', () => {
     await sayfa.get('[data-test="sonraki-taksitler-baslik"]').trigger('click')
     await flushPromises()
     const kart = sayfa.get('[data-test="sonraki-taksit-karti"]').text().replace(/\s+/g, ' ')
-    expect(kart).toContain('1.251,25')
+    expect(kart).toContain('1.251,3')
     expect(kart).toContain('5 taksit')
     // Sonraki her ay ayrı satır: ay adı + o ayın taksit toplamı
     const aylar = sayfa
@@ -228,9 +228,9 @@ describe('Bütçe aylık özeti', () => {
       .map((e) => e.text().replace(/\s+/g, ' '))
     expect(aylar).toHaveLength(2)
     expect(aylar[0]).toContain('Aralık 2026')
-    expect(aylar[0]).toContain('500,50')
+    expect(aylar[0]).toContain('500,5')
     expect(aylar[1]).toContain('Ocak 2027')
-    expect(aylar[1]).toContain('250,25')
+    expect(aylar[1]).toContain('250,3')
     sayfa.unmount()
   })
 

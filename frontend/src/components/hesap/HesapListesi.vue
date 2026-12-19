@@ -2,7 +2,7 @@
 import { HESAP_TURLERI, type HesapOzeti } from '@/api/finans'
 import KisiEtiketi from '@/components/KisiEtiketi.vue'
 import { useAuthStore } from '@/stores/auth'
-import { degisimRengi, tl } from '@/utils/bicim'
+import { degisimRengi, sayi, tl } from '@/utils/bicim'
 import { hesapRengi } from '@/utils/halka'
 import { pay, payMetni } from '@/utils/varlikGorunumu'
 
@@ -21,11 +21,8 @@ const cubuk = (p: number | null) => Math.max(4, Math.min(100, p ?? 0))
 function gunlukMetni(h: HesapOzeti): string {
   const y = h.gunluk_yuzde
   if (y === null || y === undefined) return '—'
-  const m = Math.abs(y).toLocaleString('tr-TR', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })
-  return `${y > 0.005 ? '+' : y < -0.005 ? '-' : ''}%${m}`
+  const m = sayi(Math.abs(y))
+  return `${y >= 0.05 ? '+' : y <= -0.05 ? '-' : ''}%${m}`
 }
 </script>
 
