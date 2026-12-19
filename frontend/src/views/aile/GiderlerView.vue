@@ -242,7 +242,11 @@ function odemeYeriAdi(g: DuzenliGider): string {
                   {{ tarih(g.tarih) }}
                   <template v-if="g.gider_kaynagi_id">
                     · {{ kaynakAdi(g.gider_kaynagi_id) || 'düzenli' }}</template
-                  >
+                  ><Tag
+                    v-if="g.odeme_yeri"
+                    :value="odemeYeriAdi(g)"
+                    :severity="g.odeme_yeri === 'ev' ? 'success' : 'info'"
+                  />
                 </span>
               </span>
               <span class="font-semibold whitespace-nowrap tabular-nums">{{ tl(g.tutar) }}</span>
