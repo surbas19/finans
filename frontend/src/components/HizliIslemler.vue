@@ -7,6 +7,7 @@ import BorcFormu from '@/components/aile/BorcFormu.vue'
 import EkstreYukleDialog from '@/components/aile/EkstreYukleDialog.vue'
 import GelirFormu from '@/components/aile/GelirFormu.vue'
 import NakitHarcamaFormu from '@/components/aile/NakitHarcamaFormu.vue'
+import IslemFormu from '@/components/IslemFormu.vue'
 import PortfoyOzetiDialog from '@/components/PortfoyOzetiDialog.vue'
 import TasarrufFormu from '@/components/aile/TasarrufFormu.vue'
 import { aileApi, type GelirKaynagi } from '@/api/aile'
@@ -19,7 +20,13 @@ import { useAileStore } from '@/stores/aile'
  * aşağıdaki şablona formu eklemek yeter. Kayıttan sonra `kaydedildi` olayı yayılır (açık sayfa yenilenir).
  */
 export type HizliIslemAdi =
-  'nakit-harcama' | 'tasarruf' | 'ekstre-yukle' | 'gelir-ekle' | 'borc-alacak' | 'portfoy-ozeti'
+  | 'nakit-harcama'
+  | 'gelir-ekle'
+  | 'portfoy-islem'
+  | 'ekstre-yukle'
+  | 'tasarruf'
+  | 'borc-alacak'
+  | 'portfoy-ozeti'
 
 export interface HizliIslem {
   ad: HizliIslemAdi
@@ -40,6 +47,12 @@ const HIZLI_ISLEMLER: HizliIslem[] = [
     etiket: 'Gelir ekle',
     aciklama: 'Maaş, ek ders ve diğerleri',
     ikon: 'pi pi-plus-circle',
+  },
+  {
+    ad: 'portfoy-islem',
+    etiket: 'Portföy işlemi',
+    aciklama: 'Alış, satış ya da elde olan',
+    ikon: 'pi pi-arrow-right-arrow-left',
   },
   {
     ad: 'ekstre-yukle',
@@ -81,6 +94,7 @@ const ekstreAcik = ref(false)
 const gelirAcik = ref(false)
 const borcAcik = ref(false)
 const ozetAcik = ref(false)
+const portfoyIslemAcik = ref(false)
 const gelirKaynaklari = ref<GelirKaynagi[]>([])
 const yukleniyor = ref<HizliIslemAdi | null>(null)
 
@@ -94,6 +108,11 @@ async function sec(islem: HizliIslem): Promise<void> {
   menu.value?.hide()
   if (islem.ad === 'portfoy-ozeti') {
     ozetAcik.value = true
+
+    return
+  }
+  if (islem.ad === 'portfoy-islem') {
+    portfoyIslemAcik.value = true
 
     return
   }
@@ -133,7 +152,7 @@ async function sec(islem: HizliIslem): Promise<void> {
     @click="ac"
   />
   <Popover ref="menu" class="hizli-menu" data-test="hizli-menu">
-    <div class="flex w-60 flex-col gap-0.5" role="menu" aria-label="Hızlı işlemler">
+    <div class="flex max-h-[70dvh] w-60 flex-col gap-0.5 overflow-y-auto" role="menu" aria-label="Hızlı işlemler">
       <p class="px-2 pt-0.5 pb-1.5 text-sm font-bold text-surface-900">Hızlı işlemler</p>
       <button
         v-for="i in HIZLI_ISLEMLER"
@@ -168,4 +187,5 @@ async function sec(islem: HizliIslem): Promise<void> {
     :kaynaklar="gelirKaynaklari"
     @kaydedildi="emit('kaydedildi')"
   />
+  <IslemFormu v-model:visible="portfoyIslemAcik" @kaydedildi="emit('kaydedildi')" />
 </template>

@@ -90,7 +90,7 @@ Masaüstünde ana bölümler görünür bir kenar navigasyonunda, telefonda en s
 - Rota grupları: `aile` → Hane; `aile-gelir-gider`, `aile-kartlar` ve kart/ekstre alt rotaları, `aile-taksitler`, `aile-faturalar`, `aile-borclar`, `aile-tasarruf`, `aile-islemler` → Bütçe; `ozet`, `hesaplar`/`hesap`, `islemler`, `temettu`, `izleme`/`varlik` → Portföy; `aile-defter`, `aile-silinenler`, `aile-ayarlar` → Kayıtlar; `yonetim` yönetici bağlantısı. Login ve parola rotaları misafir kabuğunda kalır.
 - İlk görsel temel orman yeşili palet, daha açık yüzeyler ve daha belirgin masaüstü içerik hiyerarşisi. API, veri modeli, toplamlar ve yazma davranışları değişmedi.
 - Hane özetinde kategori dağılımı geniş alan kullanır; beklenen gelir/gider, tasarruf, ev nakdi, altın/döviz günü ve faturalar masaüstünde iki sütuna geçer. Taksit ayrıntısı tam genişlikte kalır; telefonda mevcut tek sütun sırası korunur.
-- Hızlı ekle menüsünde sıra günlük kullanıma göre düzenlendi: nakit harcama, gelir, ekstre, tasarruf, borç/alacak, portföy özeti.
+- Hızlı ekle menüsünde sıra günlük kullanıma göre düzenlendi: nakit harcama, gelir, portföy işlemi, ekstre, tasarruf, borç/alacak, portföy özeti. Menünün boyu küçük telefonda taşmaması için içerik kendi içinde kayar.
 - Menü takviminin hafta başlıkları kısa ve birbirinden ayırt edilir hâle getirildi; haftanın ilk günü Pazartesi.
 - Giriş ekranı, uygulamanın hane bütçesi + yatırım amacını açıklayan iki panelli masaüstü / tek sütun mobil görünüme geçti. Kimlik doğrulama, parola ve yönlendirme akışı aynı kaldı.
 - Kontroller: `npm run type-check`, değişen Vue/tema dosyalarında Oxlint ve ESLint, `npm run build-only` başarılı.
