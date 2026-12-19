@@ -116,7 +116,7 @@ export interface DuzenliGider {
   aciklama: string
   tutar: number
   tarih: string
-  /** Paranın çıktığı yer: ev nakdinden düşer; banka yalnız etiket; eski kayıtta null */
+  /** Paranın çıktığı yer: ev nakdinden ya da seçili portföy hesabının nakdinden düşer; eski kayıtta null */
   odeme_yeri?: 'ev' | 'banka' | null
   /** Banka harcamasında düşülen portföy hesabı */
   hesap_id?: number | null
