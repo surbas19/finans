@@ -12,11 +12,17 @@ import { isaretliTl, tl } from '@/utils/bicim'
 
 const hesaplar = ref<HesapOzeti[] | null>(null)
 const formAcik = ref(false)
+const yuklemeHatasi = ref(false)
 const sonIstek = useSonIstek()
 
 async function yukle(): Promise<void> {
-  const veri = await sonIstek(() => finansApi.hesaplar())
-  if (veri !== undefined) hesaplar.value = veri.hesaplar
+  yuklemeHatasi.value = false
+  try {
+    const veri = await sonIstek(() => finansApi.hesaplar())
+    if (veri !== undefined) hesaplar.value = veri.hesaplar
+  } catch {
+    yuklemeHatasi.value = true
+  }
 }
 
 onMounted(yukle)
@@ -36,7 +42,17 @@ const gunluk = computed(() => (hesaplar.value ?? []).reduce((t, h) => t + h.gunl
       </template>
     </SayfaBasligi>
 
-    <div v-if="hesaplar === null" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div
+      v-if="yuklemeHatasi"
+      class="kart flex flex-col items-start gap-3 p-4 text-sm text-surface-700"
+      role="alert"
+      aria-live="polite"
+      data-test="hesap-yukleme-hatasi"
+    >
+      <p>Hesaplar yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
+      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yukle" />
+    </div>
+    <div v-else-if="hesaplar === null" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <Skeleton v-for="n in 4" :key="n" height="6rem" border-radius="1.5rem" />
     </div>
     <BosDurum

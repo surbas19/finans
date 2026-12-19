@@ -33,13 +33,19 @@ const seri = ref<PerformansNoktasi[] | null>(null)
 const islemAcik = ref(false)
 /** İşlem kaydedilince performans grafiği yenilenir */
 const yenile = ref(0)
+const yuklemeHatasi = ref(false)
 const sonIstek = useSonIstek()
 const seriIstegi = useSonIstek()
 const varliklarBolumu = ref<HTMLElement | null>(null)
 
 async function yukle(): Promise<void> {
-  const veri = await sonIstek(() => finansApi.ozet(null))
-  if (veri !== undefined) ozet.value = veri
+  try {
+    const veri = await sonIstek(() => finansApi.ozet(null))
+    if (veri !== undefined) ozet.value = veri
+    yuklemeHatasi.value = false
+  } catch {
+    yuklemeHatasi.value = true
+  }
 }
 
 async function seriYukle(): Promise<void> {
@@ -98,7 +104,24 @@ function varliklaraGit(): void {
     <!-- Temettü şeridi: ödeme gününe 3 gün kala ya da günü geçip kaydedilmeyen planlı temettü -->
     <TemettuSeridi @degisti="yukle" />
 
-    <template v-if="!ozet">
+    <div
+      v-if="yuklemeHatasi"
+      class="kart flex flex-col items-start gap-3 p-4 text-sm text-surface-700"
+      role="alert"
+      aria-live="polite"
+      data-test="portfoy-yukleme-hatasi"
+    >
+      <p>Portföy özeti yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
+      <Button
+        label="Tekrar dene"
+        icon="pi pi-refresh"
+        severity="secondary"
+        outlined
+        :loading="yenileniyor"
+        @click="elleYenile"
+      />
+    </div>
+    <template v-else-if="!ozet">
       <Skeleton height="9rem" border-radius="1.5rem" />
       <div class="grid grid-cols-2 gap-2.5 md:grid-cols-4">
         <Skeleton v-for="n in 4" :key="n" height="5.5rem" border-radius="1.5rem" />
