@@ -381,14 +381,24 @@ function menudenGit(ad: string): void {
         </section>
         <section v-if="auth.yonetici" class="finans-mobil-menu-grup">
           <h2>YÖNETİM</h2>
-          <button type="button" @click="menudenGit('yonetim')">
+          <button
+            type="button"
+            :class="{ 'finans-nav-secili': bolum === 'yonetim' }"
+            :aria-current="bolum === 'yonetim' ? 'page' : undefined"
+            @click="menudenGit('yonetim')"
+          >
             <i class="pi pi-shield" /><span>Yönetim</span>
             <i class="pi pi-angle-right finans-menu-ok" aria-hidden="true" />
           </button>
         </section>
         <section class="finans-mobil-menu-grup">
           <h2>HESAP</h2>
-          <button type="button" @click="menudenGit('profil')">
+          <button
+            type="button"
+            :class="{ 'finans-nav-secili': bolum === 'profil' }"
+            :aria-current="bolum === 'profil' ? 'page' : undefined"
+            @click="menudenGit('profil')"
+          >
             <i class="pi pi-user" /><span>Profil ve görünüm</span>
             <i class="pi pi-angle-right finans-menu-ok" aria-hidden="true" />
           </button>
