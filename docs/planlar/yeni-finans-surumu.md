@@ -1,0 +1,82 @@
+# Yeni Finans sürümü
+
+## Amaç
+
+Mevcut Finans uygulamasını ev bütçesini birlikte yürüten iki kişinin günlük işlerine göre yeniden düzenle. Ekranları ve gezinmeyi değiştirebilirsin; bugün yapılabilen hiçbir işi, kaydı veya geçmiş bağlantısını kaybettirme. Bu çalışma `codex/yeni-finans-surumu` dalında ilerler. `main`, canlı sürüm ve veritabanı değişmeden kalır. Tamamlanan yeni sürüm GitHub'a bu ayrı dala gönderilir; canlıya yayın ancak kullanıcı ayrıca isterse yapılır.
+
+## Kullanıcı ve ürün modeli
+
+- Uygulamanın birincil kullanımı: hane gelirini, giderini, nakit durumunu ve yaklaşan ödemeleri birlikte anlamak; işlemi hızlıca kaydetmek; ay sonunda nereye para gittiğini görebilmek.
+- Eşler ayrı kullanıcılarla aynı haneyi kullanır. Hane toplamları ortaktır; işlemin kimin adına olduğu görünür kalır. Kişisel izleme listesi ve oturum ayarları hane kayıtlarından ayrı kalır.
+- Portföy değeri, bütçe geliri/gideri ve harcanabilir nakit farklı kavramlardır. Yatırım, BES, borç/alacak ve zekât toplamları mevcut hesap kurallarını ihlal edecek şekilde tek bir “bakiye”de birleştirilmez.
+- Mobil kullanım önceliklidir; büyük ekranda mevcut 1440 px içerik ölçüsü korunabilir. Açık/koyu tema, klavye erişimi ve `prefers-reduced-motion` sürer.
+
+## Mimari sınırlar
+
+- Mevcut Laravel modular monolith, Sanctum aynı-köken oturumu, JSON API, MySQL şeması ve yayın yöntemi korunur.
+- `PortfoyHesabi`, `ButceRaporu`, `ZekatHesabi`, `EkstreIceAktarici`, `HaneYonetimi` ve benzeri servisler kendi alanlarının tek hesaplama / yetki kaynağı olmaya devam eder. Ön yüzde hesaplama kopyası veya ikinci yazma yolu açılmaz.
+- Hane izolasyonu, PDF/AI onay akışı, veri saklama ve loglama kuralları değişmez. TC, IBAN, kart veya açık ekstre bilgisi istenmez ya da yeni kayda yazılmaz.
+- Mümkün olduğunca mevcut API'ler ve route adları korunur. Yeni veritabanı alanı veya API davranışı ancak görsel yenilemenin kabul kriteri gerçekten gerektirirse eklenir.
+- Özellik sayfaları, görünüm/etkileşimden ayrıştırılır; ağır sayfa bileşenleri işi anlaşılır alt bileşenlere bölünür. Tek seferlik genel bir component framework kurulmaz.
+
+## Bilgi mimarisi
+
+### Ana navigasyon
+
+- **Genel bakış:** ailenin bu ayki gelir, gider, tasarruf ve kalan durumu; yaklaşan fatura/kart yükü; ayrı bir portföy özeti.
+- **Bütçe:** gelir ve gider, kartlar ve ekstreler, taksitler, faturalar, borç/alacak, tasarruf, dönem grafikleri, mühürlü defter ve sonradan değişiklikler.
+- **Portföy:** hesaplar, pozisyonlar, işlem geçmişi, temettüler, izleme listesi ve varlık detayları.
+- **Hızlı ekle:** gelir, gider/nakit harcama, tasarruf, portföy işlemi ve ekstre akışlarına tek yerden geçiş. Eylem seçimi her zaman kullanıcıda kalır.
+- **Menü:** profil, hane üyeleri, uygulama görünümü, yönetim/zekât ve silinen kayıtlar; yetkisi olmayan kullanıcıya yönetim görünmez.
+
+Masaüstünde ana bölümler görünür bir kenar navigasyonunda, telefonda en sık kullanılan bölümler alt çubukta; daha seyrek sayfalar etiketli bir Menü listesinde olur. Bütçe ve Portföy alt ekranları başlık/sekme ile birbirine karışmayacak şekilde gruplanır. Her mevcut URL veya yönlendirme yeni yerinden ulaşılabilir olur.
+
+## Korunacak işlevler
+
+### Kimlik, hane ve güvenlik
+
+- E-posta/şifre girişi, çıkış, şifre sıfırlama (e-posta ve kurtarma kodu), kalıcı oturum, profil fotoğrafı, tema ve yönetici kullanıcı/hane yönetimi.
+- Eşlerin hane kayıtlarını birlikte görmesi; başka haneye erişememe; işlem sahibinin, hane üyesinin ve kişisel izleme listesinin doğru ayrılması.
+
+### Portföy
+
+- Hesap/konum yönetimi ve sıralaması; altın, döviz, BIST, kripto, fon, nakit ve BES pozisyonları.
+- İşlem ekleme/düzenleme/silme, toplu ekleme, dahil/hariç, pozisyon aktarımı, maliyet ve kâr/zarar, varlık fiyatı/geçmişi, performans, dağılım, günlük değişim, temettü/bedelsiz ve temettü planı.
+- Hesap/varlık detayları, kişisel izleme listesi ve hızlı portföy özeti.
+
+### Hane bütçesi
+
+- Aylık özet; kişi/tür/kaynak bazında gelir; beklenen gelir ve düzenli gider; kart/ekstre/işlem; fatura ve sağlayıcı geçmişi; taksit; nakit harcama ve ödeme yeri; ev nakdi; tasarruf ve tasarruf günleri; borç/alacak ve kısmi ödeme.
+- Ekstre PDF yükleme, elle ekstre, harici AI JSON yapıştırma, açık onaylı isteğe bağlı sunucu AI analizi, inceleme/onay/onayı kaldırma, eşleştirme ve hassas veri kuralları.
+- Kategori önerme, toplu kategori atama/geri alma, kart harcaması geçmişi, dönem grafikleri, tasarruf “o gün → bugün” özeti.
+- Defterin aylık mühürleme davranışı, temettü, borç/alacak ve sonradan değişiklik ekranları; silinen kayıt arşivi.
+
+### Yönetim ve zekât
+
+- Fiyat kaynakları ve güncelleme durumu; kullanıcı/hane yönetimi; yönetici zekât ayarları, anlık hesap, kesinleşmiş yıl ve ödeme geçmişi.
+
+## Aşamalar ve kabul koşulları
+
+1. **İşlev ve mimari haritası:** rota/API/domain sahiplerini ve kullanıcı akışlarını bu belgeye işle; korunacak davranışları koddan doğrula.
+2. **Tasarım sistemi ve uygulama kabuğu:** renk, tipografi, boşluk, başlık, yüzey, form ve durum bileşenlerini düzenle; masaüstü/telefon navigasyonunu kur; deep link, alt sekme ve hızlı ekle akışlarını koru.
+3. **Genel bakış ve Portföy:** aile bütçesini harcanabilir nakitten ayıran ana ekranı ve portföy ekranlarını yenile; mevcut API ve işlemler sürsün.
+4. **Bütçe akışları:** girişleri, giderleri, kart/ekstreleri, faturaları, taksitleri, borç/alacağı ve tasarrufu yeni navigasyona taşı; mevcut kullanıcı eylemlerini koru.
+5. **Kayıt/yardımcı sayfalar:** Defter, Silinenler, Zekât, yönetim, profil, giriş ve şifre sayfalarını yeni görsel dille tamamla.
+6. **Son denetim ve GitHub:** tüm route/eylem matrisini tamamla; tip denetimi, lint, üretim derlemesi ve görsel akış denetimi yap; plan/devam notlarını güncelle; commit'leri ve dalı GitHub'a gönder. Canlı `main`'e merge veya deploy etme.
+
+### Tamamlanma ölçütleri
+
+- Bu belgedeki her kullanıcı işi navigasyonda bulunur ve eski URL/deep link çalışır.
+- Portföy, bütçe, tasarruf, borç ve zekât toplamlarının tanımı değişmez; hane sınırları ve ekstre onay şartları korunur.
+- Gelir/gider ekleme, kart/ekstre inceleme, tasarruf ve portföy işlemi telefonda başparmakla tamamlanabilir.
+- Eşlerden hangisinin kaydı girdiği ve işlem kime ait olduğu gerektiği yerlerde nettir.
+- Telefon genişliğinde yatay taşma, gizli eylem ve hareket hassasiyeti hatası yoktur; büyük ekranda navigasyon ve içerik dengeli kalır.
+- Yeni sürüm `codex/yeni-finans-surumu` dalında commit edilmiştir; mevcut `main` ve canlı uygulama değişmemiştir.
+
+## İlk mimari tarama
+
+- Laravel 13 + Vue 3/TypeScript + Sanctum aynı kökenli SPA; arayüz aynı Laravel uygulamasında yayınlanıyor. Yeni dal aynı veri/oturum/yayın hattını kullanır.
+- API rotaları `api/v1` altında kimlik, Portföy, Aile/Bütçe ve Yönetim gruplarında; kontroller alan servislerine delegasyon yapıyor. Önemli hesap kuralları ayrı servislerde tekilleştirilmiş.
+- Ön yüzde Vue Router + Pinia; 30 ana görünüm (18'i Aile/Bütçe), 96 bileşen ve iki büyük API istemcisi var. `AileOzetView.vue`, `DefterView.vue`, `EkstreView.vue`, `AileAyarlarView.vue` gibi sayfalar 500–900 satır bandında; görünüm, veri yükleme ve çoklu etkileşim durumları aynı dosyada birikmiş. Yeni tasarım sırasında bu sayfalar ekran sınırlarına göre bölünecek; alan kuralları kopyalanmayacak.
+- Mobilde üst başlık, alt ana navigasyon, bölüm içi yatay sekmeler ve ay çarkı farklı seviyelerde üst üste geliyor. Bütçe'de sekme sayısı telefon ekranını aşıyor; Kartlar altında kart/ekstre/hesap ekstresi, ayarlar altında Defter/Silinenler gibi iç içe sayfalar var. Yeni bilgi mimarisi bu derinliği azaltmalı.
+- Başlangıç teknik riski: değişiklikte kullanılmayan bir özelliği eski görünürlük varsayımıyla silmek. Yukarıdaki işlev listesi ve route matrisi, taşımada kontrol listesi olacak.

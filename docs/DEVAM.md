@@ -5,6 +5,15 @@
 ## Yayın bekleyenler
 Yayın bekleyen yok. Canlı sürüm: `43df8ba` (işlem özeti kartı, 2026-12-19).
 
+## Yeni Finans sürümü ([plan](planlar/yeni-finans-surumu.md))
+
+- Dal: `codex/yeni-finans-surumu` (canlı `main`'den ayrı).
+- Durum: İşlev haritası ve ilk mimari tarama hazır; yeni bilgi mimarisi ve mobil navigasyon kapsamı belirlendi. Canlı giriş ekranına kadar ulaşıldı; kimlik doğrulamalı hane verisi incelenmedi.
+- Yapılanlar: `main` güncel tutuldu; yeni dal açıldı. API/domain servislerinin veri ve güvenlik kuralları korunacak; tüm hane, Portföy ve Bütçe işleri için kontrol listesi plana yazıldı.
+- Sıradaki adım: Sayfa, API ve etkileşim matrisini tamamla; yeni kabuk ve görsel sistemini uygula; fonksiyonları mevcut rotalarda koruyarak ekranları yenile.
+- Gerekli kontroller: `cd frontend && npm run type-check`; ilgili Vue dosyaları için Oxlint/ESLint; `npm run build-only`.
+- Yayın: yalnızca bu dala commit/push; `main`'e merge ve canlı deploy yok.
+
 ## Ekstre profilleri ([planlar/ekstre-profilleri.md](planlar/ekstre-profilleri.md))
 İstek: Garanti BBVA ve Yapı Kredi ekstreleri 0 satır okuyor (tarih ay adıyla, CP1254 karakterler, banka etiketleri). Plan: normalizasyon → banka tanıma → banka profilleri → mutabakat → teşhis; ayrıca fatura dönemi = kesim ayı, asgari = borç × kart oranı (varsayılan %40).
 
