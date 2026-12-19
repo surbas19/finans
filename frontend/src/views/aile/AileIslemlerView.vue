@@ -62,6 +62,7 @@ const tur = ref<KartIslemTuru | null>(
 
 const islemler = ref<KartIslemi[] | null>(null)
 const toplam = ref<KartIslemToplami | null>(null)
+const yuklemeHatasi = ref(false)
 const formAcik = ref(false)
 const duzenlenen = ref<KartIslemi | null>(null)
 const kategoriAcik = ref(false)
@@ -114,31 +115,40 @@ const gruplar = computed(() => {
 })
 
 async function yukle(): Promise<void> {
-  const veri = await sonIstek(() =>
-    aileApi.kartIslemleri({
-      ay: ay.value ?? donem.value,
-      donem_turu: ay.value === null && donem.value !== null ? 'ekstre' : null,
-      ara: ara.value.trim() || null,
-      uye_id: uyeId.value,
-      banka_id: bankaId.value,
-      kart_id: kartId.value,
-      kategori_id: kategoriId.value,
-      tur: tur.value,
-    }),
-  )
-  if (veri === undefined) return
-  islemler.value = veri.islemler
-  toplam.value = veri.toplam
-  // Süzgeç değişince / ilk yüklemede açık gruplar yeniden belirlenir; kategori vb. yenilemede kullanıcının seçimi korunur
-  if (acikSifirla) {
-    acikSifirla = false
-    const idler = gruplar.value.map((g) => String(g.kart))
-    acik.value = suzgecVar.value ? idler : idler.slice(0, 1)
+  yuklemeHatasi.value = false
+  try {
+    const veri = await sonIstek(() =>
+      aileApi.kartIslemleri({
+        ay: ay.value ?? donem.value,
+        donem_turu: ay.value === null && donem.value !== null ? 'ekstre' : null,
+        ara: ara.value.trim() || null,
+        uye_id: uyeId.value,
+        banka_id: bankaId.value,
+        kart_id: kartId.value,
+        kategori_id: kategoriId.value,
+        tur: tur.value,
+      }),
+    )
+    if (veri === undefined) return
+    islemler.value = veri.islemler
+    toplam.value = veri.toplam
+    // Süzgeç değişince / ilk yüklemede açık gruplar yeniden belirlenir; kategori vb. yenilemede kullanıcının seçimi korunur
+    if (acikSifirla) {
+      acikSifirla = false
+      const idler = gruplar.value.map((g) => String(g.kart))
+      acik.value = suzgecVar.value ? idler : idler.slice(0, 1)
+    }
+  } catch {
+    yuklemeHatasi.value = true
   }
 }
 
 onMounted(async () => {
-  await aile.yukle()
+  try {
+    await aile.yukle()
+  } catch {
+    // Kayıt listesi ayrıca yüklenip ekranda hata durumu gösterilecek.
+  }
   try {
     const ekstreler = await aileApi.ekstreler()
     const donemler = ekstreler
@@ -164,6 +174,15 @@ onMounted(async () => {
   await nextTick()
   hazir = true
 })
+
+async function yenidenYukle(): Promise<void> {
+  try {
+    await aile.yukle(true)
+    await yukle()
+  } catch {
+    yuklemeHatasi.value = true
+  }
+}
 
 let zamanlayici: ReturnType<typeof setTimeout> | undefined
 function adresVeYukle(): void {
@@ -329,7 +348,11 @@ function kategoriSec(i: KartIslemi): void {
       <i class="pi pi-tag text-xs" /> Kategori vermek için işleme basılı tutun
     </p>
 
-    <div v-if="islemler === null" class="kart flex flex-col gap-2 p-4">
+    <div v-if="yuklemeHatasi" class="kart flex flex-col items-start gap-3 p-4" role="alert">
+      <p>Kart işlemleri yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
+      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yenidenYukle" />
+    </div>
+    <div v-else-if="islemler === null" class="kart flex flex-col gap-2 p-4">
       <Skeleton v-for="n in 5" :key="n" height="3rem" />
     </div>
     <section v-else-if="!islemler.length" class="kart p-2 sm:p-4">
