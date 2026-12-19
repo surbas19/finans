@@ -56,8 +56,12 @@ const NAV_GRUPLARI = [
 const bolum = computed(() => route.meta.bolum)
 const detay = computed(() => !!route.meta.geri)
 const sayfaBasligiIceride = computed(() =>
-  route.meta.kendiBasligi ||
-  ['hesaplar', 'islemler', 'izleme', 'profil', 'yonetim', 'varlik'].includes(String(route.name ?? '')),
+  ['hesaplar', 'islemler', 'izleme', 'profil', 'yonetim'].includes(String(route.name ?? '')),
+)
+const sayfaOzelBasligi = computed(
+  () =>
+    route.meta.kendiBasligi ||
+    ['varlik', 'aile-kart', 'aile-hesap-ekstresi'].includes(String(route.name ?? '')),
 )
 const alanBasligi = computed(() => {
   const ad = String(route.name ?? '')
@@ -195,7 +199,11 @@ function menudenGit(ad: string): void {
           <span class="finans-marka-isaret"><i class="pi pi-chart-line" /></span>
           <span class="hidden sm:inline">Finans</span>
         </RouterLink>
-        <div v-if="!sayfaBasligiIceride" class="finans-sayfa-kimligi">
+        <div
+          v-if="!sayfaOzelBasligi"
+          class="finans-sayfa-kimligi"
+          :class="{ 'md:hidden': sayfaBasligiIceride }"
+        >
           <span>{{ alanBasligi }}</span>
           <h1 data-test="ust-baslik">{{ baslik }}</h1>
         </div>
