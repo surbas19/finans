@@ -22,6 +22,7 @@ use App\Http\Controllers\Api\V1\Aile\OdemeKaynaklariController;
 use App\Http\Controllers\Api\V1\Aile\OzetController as AileOzetController;
 use App\Http\Controllers\Api\V1\Aile\SaglayiciController;
 use App\Http\Controllers\Api\V1\Aile\SilinenController;
+use App\Http\Controllers\Api\V1\Aile\TaksitController;
 use App\Http\Controllers\Api\V1\Aile\TasarrufController;
 use App\Http\Controllers\Api\V1\Aile\TasarrufGunuController;
 use App\Http\Controllers\Api\V1\Aile\TasarrufOzetController;
@@ -128,6 +129,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
             Route::delete('borclar/{borc}/odemeleri/{odeme}', [BorcController::class, 'odemeSil'])->name('borclar.odemeler.destroy');
 
             Route::get('tasarruf-ozeti', TasarrufOzetController::class)->name('tasarruf.ozeti');
+            Route::get('taksitler', TaksitController::class)->name('taksitler');
             Route::get('grafikler', GrafikController::class)->name('grafikler');
             Route::get('tasarruflar', [TasarrufController::class, 'index'])->name('tasarruflar.index');
             Route::post('tasarruflar', [TasarrufController::class, 'store'])->name('tasarruflar.store');

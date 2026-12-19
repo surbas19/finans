@@ -1059,7 +1059,13 @@ export interface DefterKalemi {
   fiyat_son: number | null
   deger_ilk: number | null
   deger_son: number | null
-  islemler: { tarih: string; tur: 'alis' | 'satis' | 'deger'; adet: number; fiyat: number | null; yazan: string }[]
+  islemler: {
+    tarih: string
+    tur: 'alis' | 'satis' | 'deger'
+    adet: number
+    fiyat: number | null
+    yazan: string
+  }[]
   net_islem: number
   fiyat_etkisi: number | null
   temettu: number
@@ -1213,6 +1219,9 @@ export const aileApi = {
   gunGuncelle: (id: number, veri: TasarrufGunuGirdisi) =>
     http.put<{ gun: TasarrufGunu }>(`/aile/tasarruf-gunleri/${id}`, veri).then((r) => r.data),
   gunSil: (id: number) => http.delete(`/aile/tasarruf-gunleri/${id}`),
+  /** Ayın taksitleri (geçen aylardan kalan / bu ay yeni) ve gelecek ay */
+  taksitler: (ay: string) =>
+    http.get<TaksitTakibi>('/aile/taksitler', { params: { ay } }).then((r) => r.data),
   tasarrufOzeti: (yil: number) =>
     http.get<TasarrufOzeti>('/aile/tasarruf-ozeti', { params: { yil } }).then((r) => r.data),
   /** Tasarrufu düzeltir; bağlı portföy alışı da güncellenir */
@@ -1515,6 +1524,40 @@ export const aileApi = {
   saglayiciGecmisi: (id: number) =>
     http.get<SaglayiciGecmisi>(`/aile/saglayicilar/${id}/gecmis`).then((r) => r.data),
   faturaCoz: (id: number) => http.post<{ fatura: Fatura }>(`/aile/faturalar/${id}/coz`),
+}
+
+/** Bütçe → Taksitler: bir taksit kalemi (tahmini = ekstre yüklenmedi, önceki ekstreden ilerletildi) */
+export interface TaksitKalemi {
+  islem_id: number
+  kart_id: number
+  kart_ad: string
+  aciklama: string
+  taksit_no: number | null
+  taksit_sayisi: number
+  aya_dusen: number
+  kalan_adet: number | null
+  kalan_tutar: number | null
+  kalan_tahmini: boolean
+  toplam_borc: number
+  toplam_tahmini: boolean
+  son: boolean
+  tahmini: boolean
+}
+
+export interface TaksitBolumu {
+  toplam: number
+  adet: number
+  tahmini: boolean
+  kalemler: TaksitKalemi[]
+}
+
+export interface TaksitTakibi {
+  donem: string
+  etiket: string
+  bu_ay: TaksitBolumu & { biten_adet: number; kalan_borc: number; kalan_tahmini: boolean }
+  devreden: TaksitBolumu
+  yeni: TaksitBolumu
+  gelecek: TaksitBolumu & { donem: string; etiket: string }
 }
 
 export interface EkstreKontrolu {

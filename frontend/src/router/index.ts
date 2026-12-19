@@ -160,6 +160,13 @@ export const rotalar: RouteRecordRaw[] = [
             meta: { baslik: 'Ekstre', geri: 'aile-ekstreler' },
           },
           {
+            // Taksit takibi: geçen aydan kalan, bu ay yeni, gelecek ay
+            path: 'taksitler',
+            name: 'aile-taksitler',
+            component: () => import('@/views/aile/TaksitlerView.vue'),
+            meta: { baslik: 'Taksitler' },
+          },
+          {
             path: 'islemler',
             name: 'aile-islemler',
             component: () => import('@/views/aile/AileIslemlerView.vue'),

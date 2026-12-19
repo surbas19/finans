@@ -122,19 +122,7 @@ class ButceRaporu
             $kartEkstre[$ekstre->kart_id] = $ekstre;
         }
 
-        // Henüz ekstreye girmemiş elle kart satırları ay giderine eklenir (ilk sonraki ekstre 35 günden yakınsa ekstrededir)
-        $onayliEkstreler = Ekstre::where('hane_id', $haneId)->where('durum', EkstreDurumu::Onaylandi->value)->get(['kart_id', 'kesim_tarihi'])->groupBy('kart_id');
-        $elle = KartIslemi::where('hane_id', $haneId)->where('durum', KartIslemDurumu::Onayli->value)->whereNull('ekstre_id')
-            ->where('rapor_donemi', $donem)->with(['iadeEdilen:id,kategori_id'])->get()
-            ->filter(function (KartIslemi $islem) use ($onayliEkstreler): bool {
-                if ($islem->tur->giderYonu() === 0 || $islem->islem_tarihi === null) {
-                    return false;
-                }
-                $sonraki = ($onayliEkstreler[$islem->kart_id] ?? collect())
-                    ->filter(fn (Ekstre $e): bool => $e->kesim_tarihi->gte($islem->islem_tarihi))->min('kesim_tarihi');
-
-                return $sonraki === null || $islem->islem_tarihi->diffInDays($sonraki) > 35;
-            });
+        $elle = $this->ekstreyeGirmemisSatirlar($haneId, $donem);
         foreach ($elle as $islem) {
             $etki = $this->giderEtkisi($islem);
             $kategoriyeYaz($islem, $etki);
@@ -293,6 +281,29 @@ class ButceRaporu
                 'tahmini' => $k['tahmini'],
             ])->values(),
         ])->sortByDesc('toplam')->values();
+    }
+
+    /**
+     * Henüz ekstreye girmemiş onaylı elle kart satırları (gider yönlü): ilk sonraki onaylı ekstre 35 günden yakınsa satır o
+     * ekstrededir, sayılmaz. `$donem` verilirse yalnız rapor ayı o ay olanlar.
+     *
+     * @return Collection<int, KartIslemi>
+     */
+    public function ekstreyeGirmemisSatirlar(int $haneId, ?string $donem = null): Collection
+    {
+        $onayliEkstreler = Ekstre::where('hane_id', $haneId)->where('durum', EkstreDurumu::Onaylandi->value)->get(['kart_id', 'kesim_tarihi'])->groupBy('kart_id');
+
+        return KartIslemi::where('hane_id', $haneId)->where('durum', KartIslemDurumu::Onayli->value)->whereNull('ekstre_id')
+            ->when($donem !== null, fn ($q) => $q->where('rapor_donemi', $donem))->with(['iadeEdilen:id,kategori_id'])->get()
+            ->filter(function (KartIslemi $islem) use ($onayliEkstreler): bool {
+                if ($islem->tur->giderYonu() === 0 || $islem->islem_tarihi === null) {
+                    return false;
+                }
+                $sonraki = ($onayliEkstreler[$islem->kart_id] ?? collect())
+                    ->filter(fn (Ekstre $e): bool => $e->kesim_tarihi !== null && $e->kesim_tarihi->gte($islem->islem_tarihi))->min('kesim_tarihi');
+
+                return $sonraki === null || $islem->islem_tarihi->diffInDays($sonraki) > 35;
+            })->values();
     }
 
     /** Satırın gider toplamına etkisi (kuruş): harcama / ücret +, iade −, ödeme / transfer / nakit avans 0 */

@@ -647,6 +647,12 @@ const gunMetni = (gun: number | null | undefined) =>
             </AccordionContent>
           </AccordionPanel>
         </Accordion>
+        <RouterLink
+          :to="{ name: 'aile-taksitler' }"
+          class="block px-3 py-2 text-right text-sm font-semibold text-primary-600"
+          data-test="taksit-takibi-baglantisi"
+          >Taksit takibi</RouterLink
+        >
       </section>
 
       <!-- Faturalar (hizmet ayı) -->

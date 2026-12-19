@@ -3,7 +3,7 @@ import { useRoute } from 'vue-router'
 import AltSekmeler from '@/components/AltSekmeler.vue'
 
 /**
- * Bütçe bölümü: üstte yapışkan alt sekmeler (Özet · Gelir / Gider · Tasarruf · Kartlar · İşlemler · Faturalar), sağda
+ * Bütçe bölümü: üstte yapışkan alt sekmeler (Özet · Gelir / Gider · Tasarruf · Borç / Alacak · Kartlar · Taksitler · İşlemler · Faturalar), sağda
  * ⚙ Bütçe ayarları; altında sayfa. Sayfaların ay çarkı (AySecici) sekmelerin hemen altında yapışkan durur.
  */
 const route = useRoute()
@@ -14,6 +14,7 @@ const SEKMELER = [
   { ad: 'aile-tasarruf', etiket: 'Tasarruf' },
   { ad: 'aile-borclar', etiket: 'Borç / Alacak' },
   { ad: 'aile-kartlar', etiket: 'Kartlar' },
+  { ad: 'aile-taksitler', etiket: 'Taksitler' },
   { ad: 'aile-islemler', etiket: 'İşlemler' },
   { ad: 'aile-faturalar', etiket: 'Faturalar' },
 ] as const
