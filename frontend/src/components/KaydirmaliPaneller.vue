@@ -217,17 +217,16 @@ onBeforeUnmount(() => {
     <div
       v-if="noktalar && dar && ogeler.length > 1"
       class="mt-2 flex justify-center gap-1.5"
-      role="tablist"
-      aria-label="Paneller"
+      role="group"
+      aria-label="Gösterilen paneli seç"
     >
       <button
         v-for="(o, i) in ogeler"
         :key="`n-${anahtar ? anahtar(o, i) : i}`"
         type="button"
-        role="tab"
         class="h-2 rounded-full transition-all"
         :class="i === sira ? 'w-5 bg-primary-600' : 'w-2 bg-surface-300'"
-        :aria-selected="i === sira"
+        :aria-pressed="i === sira"
         :aria-label="etiket ? etiket(o, i) : `Panel ${i + 1}`"
         data-test="kaydirici-nokta"
         @click="sec(i)"

@@ -94,6 +94,21 @@ const SUZGECLER: { id: Suzgec; ad: string }[] = [
   { id: 'tasarruf', ad: 'Tasarruf' },
 ]
 
+function bolumTusla(event: KeyboardEvent, secili: Bolum): void {
+  let hedef: Bolum | null = null
+  if (event.key === 'ArrowRight' || event.key === 'ArrowDown')
+    hedef = secili === 'kalem' ? 'kayit' : 'kalem'
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowUp')
+    hedef = secili === 'kayit' ? 'kalem' : 'kayit'
+  if (event.key === 'Home') hedef = 'kalem'
+  if (event.key === 'End') hedef = 'kayit'
+  if (hedef === null) return
+
+  event.preventDefault()
+  bolum.value = hedef
+  document.getElementById(`defter-sekme-${hedef}`)?.focus()
+}
+
 const TUR_ETIKETI: Record<string, string> = {
   gelir: 'Gelir',
   gider: 'Gider',
@@ -231,24 +246,38 @@ function netHareketAdi(k: DefterKalemi): string {
         <button
           type="button"
           role="tab"
+          id="defter-sekme-kalem"
+          aria-controls="defter-icerik"
           :aria-selected="bolum === 'kalem'"
+          :tabindex="bolum === 'kalem' ? 0 : -1"
           data-test="defter-sekme-kalem"
           @click="bolum = 'kalem'"
+          @keydown="bolumTusla($event, 'kalem')"
         >
           Kalemler
         </button>
         <button
           type="button"
           role="tab"
+          id="defter-sekme-kayit"
+          aria-controls="defter-icerik"
           :aria-selected="bolum === 'kayit'"
+          :tabindex="bolum === 'kayit' ? 0 : -1"
           data-test="defter-sekme-kayit"
           @click="bolum = 'kayit'"
+          @keydown="bolumTusla($event, 'kayit')"
         >
           Kayıtlar
         </button>
       </div>
 
-      <div class="kagit sayfa" data-test="defter-sayfa">
+      <div
+        id="defter-icerik"
+        class="kagit sayfa"
+        role="tabpanel"
+        :aria-labelledby="`defter-sekme-${bolum}`"
+        data-test="defter-sayfa"
+      >
         <!-- Kalemler -->
         <template v-if="bolum === 'kalem'">
           <p v-if="kalemler.length" class="ay-ozeti" data-test="defter-ay-ozeti">
@@ -341,13 +370,12 @@ function netHareketAdi(k: DefterKalemi): string {
 
         <!-- Kayıtlar -->
         <template v-else>
-          <div class="cipler" role="tablist">
+          <div class="cipler" role="group" aria-label="Kayıt türüne göre filtrele">
             <button
               v-for="s in SUZGECLER"
               :key="s.id"
               type="button"
-              role="tab"
-              :aria-selected="suzgec === s.id"
+              :aria-pressed="suzgec === s.id"
               :data-test="`defter-filtre-${s.id}`"
               @click="suzgec = s.id"
             >

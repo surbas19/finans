@@ -106,17 +106,16 @@ function yuzdeMetni(d: number | null): string {
     </div>
     <div
       class="mt-3 grid grid-cols-4 gap-1 rounded-2xl bg-surface-50 p-1"
-      role="tablist"
-      aria-label="Performans dönemi"
+      role="group"
+      aria-label="Grafik dönemini seç"
     >
       <button
         v-for="k in kesitler"
         :key="k.deger"
         type="button"
-        role="tab"
         class="flex flex-col items-center rounded-xl px-1 py-1.5 transition-colors"
         :class="k.deger === donem ? 'secili-donem text-white' : 'hover:bg-surface-100'"
-        :aria-selected="k.deger === donem"
+        :aria-pressed="k.deger === donem"
         :data-test="`donem-${k.deger}`"
         @click="donem = k.deger"
       >
