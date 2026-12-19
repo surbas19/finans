@@ -97,5 +97,6 @@ Masaüstünde ana bölümler görünür bir kenar navigasyonunda, telefonda en s
 - Yeni sürümün varsayılan açılışı hane bütçesi oldu (`/aile`); Portföy özeti `/portfoy` altında erişilebilir. Eski `/?hesap=...` adresi Portföy özetine yönlenir ve sorgu parametresini taşır. PWA ana ekran kısayolu da Hane özetini açar.
 - Gelir / Gider mobil ekranında kaydırma korunurken üstte görünür Gelir / Gider seçicisi eklendi; seçili panel ve kaydırma artık yalnız ince renk çizgisine bağlı değil.
 - Kartlar ekranındaki ekstre giriş düğmeleri, yöntemleri açıkça anlatacak biçimde adlandırıldı: PDF yükle, JSON yapıştır, Elle gir. Aynı üç akış ve kayıt kuralları korunuyor.
+- Gider formunda ödeme yerinin gerçek etkisi açıklandı: Ev ev nakdinden, Banka seçili portföy hesabının nakdinden düşer; hesap listesinde her hesabın Nakit (TL) bakiyesi de görünür.
 - Kontroller: `npm run type-check`, değişen Vue/tema dosyalarında Oxlint ve ESLint, `npm run build-only` başarılı.
 - Kalan: ekran bazlı işlev matrisini rotalardaki eylemlerle doğrula; Hane ve Portföy özetlerini ve sık kullanılan bütçe/ekstre akışlarını yenile; responsive ve erişilebilirlik görsel incelemesi; tüm ana/alt rotaları son kontrolden geçir.

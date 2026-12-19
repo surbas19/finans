@@ -243,7 +243,7 @@ function sil(): void {
         etiket="Ödeme yeri"
         for="gider-odeme-yeri"
         :hata="hatalar.odeme_yeri"
-        ipucu="Ev seçilirse tutar ev nakdinden düşer; banka yalnızca etikettir"
+        ipucu="Ev seçilirse ev nakdinden, Banka seçilirse seçtiğiniz hesabın nakdinden düşer"
       >
         <SelectButton
           v-model="form.odeme_yeri"
@@ -271,7 +271,15 @@ function sil(): void {
           option-value="id"
           placeholder="Hesap seçin"
           data-test="gider-hesap"
-        />
+        >
+          <template #option="{ option }">
+            <span class="flex w-full items-center justify-between gap-3">
+              <span class="truncate">{{ option.ad }}</span>
+              <span class="text-xs text-surface-500 tabular-nums">{{ tl(option.nakit) }}</span>
+            </span>
+          </template>
+        </Select>
+        <p class="mt-1 text-xs text-surface-500">Harcama hesaba Nakit (TL) satışı olarak yazılır.</p>
       </FormAlani>
       <p
         v-else-if="form.odeme_yeri === 'ev'"
