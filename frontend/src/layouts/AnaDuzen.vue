@@ -331,28 +331,18 @@ function menudenGit(ad: string): void {
 
     <UygulamaPenceresi v-model:visible="menuAcik" baslik="Tüm bölümler" :genislik="30">
       <div class="finans-mobil-menu" data-test="menu-penceresi">
-        <section v-for="grup in NAV_GRUPLARI" :key="grup.etiket" class="finans-mobil-menu-grup">
-          <h2>{{ grup.etiket }}</h2>
-          <button
-            v-for="sayfa in grup.sayfalar"
-            :key="sayfa.ad"
-            type="button"
-            :class="{ 'finans-nav-secili': sayfaAktifMi(sayfa.ad) }"
-            @click="menudenGit(sayfa.ad)"
-          >
-            <i :class="sayfa.ikon" aria-hidden="true" /><span>{{ sayfa.etiket }}</span>
-            <i class="pi pi-angle-right finans-menu-ok" aria-hidden="true" />
-          </button>
-        </section>
         <section class="finans-takvim" aria-label="Takvim" data-test="menu-takvim">
           <header>
-            <button type="button" aria-label="Önceki ay" @click="ayiKaydir(-1)">
-              <i class="pi pi-angle-left" />
-            </button>
-            <h2>{{ ayBasligi }}</h2>
-            <button type="button" aria-label="Sonraki ay" @click="ayiKaydir(1)">
-              <i class="pi pi-angle-right" />
-            </button>
+            <h2>Takvim</h2>
+            <div class="flex items-center gap-1">
+              <button type="button" aria-label="Önceki ay" @click="ayiKaydir(-1)">
+                <i class="pi pi-angle-left" />
+              </button>
+              <p class="min-w-32 text-center text-sm font-bold text-surface-800">{{ ayBasligi }}</p>
+              <button type="button" aria-label="Sonraki ay" @click="ayiKaydir(1)">
+                <i class="pi pi-angle-right" />
+              </button>
+            </div>
           </header>
           <div class="grid grid-cols-7 text-center">
             <span v-for="(gun, i) in haftaGunleri" :key="i" class="pb-1.5 text-xs font-semibold text-surface-500">{{ gun }}</span>
@@ -367,6 +357,19 @@ function menudenGit(ad: string): void {
               @click="seciliTarih = gun.tarih"
             >{{ gun.gun }}</button>
           </div>
+        </section>
+        <section v-for="grup in NAV_GRUPLARI" :key="grup.etiket" class="finans-mobil-menu-grup">
+          <h2>{{ grup.etiket }}</h2>
+          <button
+            v-for="sayfa in grup.sayfalar"
+            :key="sayfa.ad"
+            type="button"
+            :class="{ 'finans-nav-secili': sayfaAktifMi(sayfa.ad) }"
+            @click="menudenGit(sayfa.ad)"
+          >
+            <i :class="sayfa.ikon" aria-hidden="true" /><span>{{ sayfa.etiket }}</span>
+            <i class="pi pi-angle-right finans-menu-ok" aria-hidden="true" />
+          </button>
         </section>
         <section v-if="auth.yonetici" class="finans-mobil-menu-grup">
           <h2>YÖNETİM</h2>
