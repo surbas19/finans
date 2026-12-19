@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { AxiosError } from 'axios'
 import { useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
@@ -41,6 +42,7 @@ const ekstreler = ref<Ekstre[]>([])
 const islemler = ref<KartIslemi[] | null>(null)
 const faturalar = ref<Fatura[]>([])
 const bulunamadi = ref(false)
+const yuklemeHatasi = ref(false)
 const kartFormuAcik = ref(false)
 const yukleAcik = ref(false)
 const yukleTuru = ref<'kart' | 'yapistir'>('kart')
@@ -54,6 +56,8 @@ const islemFormuAcik = ref(false)
 const duzenlenen = ref<KartIslemi | null>(null)
 
 async function yukle(): Promise<void> {
+  bulunamadi.value = false
+  yuklemeHatasi.value = false
   try {
     await aile.yukle()
     const [k, i, f] = await Promise.all([
@@ -65,8 +69,9 @@ async function yukle(): Promise<void> {
     ekstreler.value = k.ekstreler
     islemler.value = i.islemler.slice(0, 30)
     faturalar.value = f.faturalar
-  } catch {
-    bulunamadi.value = true
+  } catch (hata) {
+    if (hata instanceof AxiosError && hata.response?.status === 404) bulunamadi.value = true
+    else yuklemeHatasi.value = true
   }
 }
 onMounted(yukle)
@@ -143,6 +148,10 @@ function kartiSil(): void {
 <template>
   <div class="flex flex-col gap-4">
     <Message v-if="bulunamadi" severity="error">Kart bulunamadı.</Message>
+    <div v-else-if="yuklemeHatasi" class="kart flex flex-col items-start gap-3 p-4" role="alert">
+      <p>Kart bilgileri yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
+      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yukle" />
+    </div>
     <template v-else>
       <KartSeridi
         v-if="aile.siraliKartlar.length > 1"

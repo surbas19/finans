@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import KartEtiketi from '@/components/aile/KartEtiketi.vue'
 import { computed, onMounted, ref } from 'vue'
+import { AxiosError } from 'axios'
 import { useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import DatePicker from 'primevue/datepicker'
@@ -45,6 +46,7 @@ const ekstre = ref<Ekstre | null>(null)
 const kart = ref<Kart | null>(null)
 const satirlar = ref<KartIslemi[]>([])
 const bulunamadi = ref(false)
+const yuklemeHatasi = ref(false)
 const aiAcik = ref(false)
 const aiAktarim = ref(false)
 const aiCalisma = ref<AiCalisma | null>(null)
@@ -64,6 +66,8 @@ const alan = ref({
 })
 
 async function yukle(): Promise<void> {
+  bulunamadi.value = false
+  yuklemeHatasi.value = false
   try {
     await aile.yukle()
     const veri = await aileApi.ekstre(props.id)
@@ -75,8 +79,9 @@ async function yukle(): Promise<void> {
     aiSuruyor.value = veri.ai_calisma?.etkin ?? false
     satirlar.value = veri.satirlar
     alanlariDoldur(veri.ekstre)
-  } catch {
-    bulunamadi.value = true
+  } catch (hata) {
+    if (hata instanceof AxiosError && hata.response?.status === 404) bulunamadi.value = true
+    else yuklemeHatasi.value = true
   }
 }
 onMounted(yukle)
@@ -271,6 +276,10 @@ function sil(): void {
 <template>
   <div class="flex flex-col gap-4 pb-20 md:pb-0">
     <Message v-if="bulunamadi" severity="error">Ekstre bulunamadı.</Message>
+    <div v-else-if="yuklemeHatasi" class="kart flex flex-col items-start gap-3 p-4" role="alert">
+      <p>Ekstre yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
+      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yukle" />
+    </div>
     <Skeleton v-else-if="!ekstre" height="12rem" border-radius="1.5rem" />
     <template v-else>
       <!-- Fatura önerileri: sayfanın en üstünde (işaretliler ve güvenilirler önce) -->

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { AxiosError } from 'axios'
 import { useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
@@ -25,6 +26,7 @@ const toast = useToast()
 const hesap = ref<HesapEkstresi | null>(null)
 const cikti = ref<StandartEkstre | null>(null)
 const bulunamadi = ref(false)
+const yuklemeHatasi = ref(false)
 const jsonAcik = ref(false)
 
 async function getir(): Promise<AiCalisma | null> {
@@ -40,10 +42,22 @@ const { calisma, izle } = useAnalizTakibi(getir, () => undefined)
 onMounted(async () => {
   try {
     izle(await getir())
-  } catch {
-    bulunamadi.value = true
+  } catch (hata) {
+    if (hata instanceof AxiosError && hata.response?.status === 404) bulunamadi.value = true
+    else yuklemeHatasi.value = true
   }
 })
+
+async function tekrarYukle(): Promise<void> {
+  bulunamadi.value = false
+  yuklemeHatasi.value = false
+  try {
+    izle(await getir())
+  } catch (hata) {
+    if (hata instanceof AxiosError && hata.response?.status === 404) bulunamadi.value = true
+    else yuklemeHatasi.value = true
+  }
+}
 
 const ASAMA: Record<string, string> = {
   sirada: 'Sırada',
@@ -86,6 +100,10 @@ function sil(): void {
 <template>
   <div class="flex flex-col gap-4">
     <Message v-if="bulunamadi" severity="error">Ekstre bulunamadı.</Message>
+    <div v-else-if="yuklemeHatasi" class="kart flex flex-col items-start gap-3 p-4" role="alert">
+      <p>Ekstre yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
+      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="tekrarYukle" />
+    </div>
     <Skeleton v-else-if="!hesap" height="10rem" border-radius="1.5rem" />
     <template v-else>
       <section class="kart p-4 sm:p-5">
