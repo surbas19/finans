@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import AltSekmeler from '@/components/AltSekmeler.vue'
 import HizliIslemler from '@/components/HizliIslemler.vue'
 import KisiResmi from '@/components/KisiResmi.vue'
 import SayfaBasinaDon from '@/components/SayfaBasinaDon.vue'
@@ -9,48 +8,59 @@ import GeriAlBildirimi from '@/components/GeriAlBildirimi.vue'
 import UygulamaPenceresi from '@/components/UygulamaPenceresi.vue'
 import { gecisYonu } from '@/composables/useSayfaYonu'
 import { useOzelBaslik } from '@/composables/useSayfaBasligi'
-import type { Bolum } from '@/router'
 import { useAuthStore } from '@/stores/auth'
 
-/**
- * Ana düzen (mobile-first).
- * - Üst çubuk: telefonda bölümün adı; detay sayfasında ‹ geri + sayfanın adı (`useSayfaBasligi`). Masaüstünde logo,
- *   bölüm menüsü, ⚡ hızlı işlem ve kişi.
- * - Telefonda alt çubuk: Portföy · Bütçe · ( + hızlı işlem ) · İzleme · Menü (Profil, Yönetim, Çıkış).
- * - Portföy bölümünde (Özet, Hesaplar, İşlemler) üstte alt sekmeler; Bütçe'ninkiler AileDuzeni'nde.
- */
+/** Ev ve Portföy sayfaları için ortak kabuk. Alan navigasyonu masaüstü rayında, telefonda alt çubuk + sayfa menüsündedir. */
 const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
 const ozelBaslik = useOzelBaslik()
 
-const BOLUM_ADI: Record<Bolum, string> = {
-  portfoy: 'Portföy',
-  butce: 'Bütçe',
-  izleme: 'İzleme',
-  profil: 'Profil',
-  yonetim: 'Yönetim',
-}
-
-const menu = computed(() => [
-  { bolum: 'portfoy' as const, ad: 'ozet', etiket: 'Portföy', ikon: 'pi pi-chart-pie' },
-  { bolum: 'butce' as const, ad: 'aile', etiket: 'Bütçe', ikon: 'pi pi-calculator' },
-  { bolum: 'izleme' as const, ad: 'izleme', etiket: 'İzleme', ikon: 'pi pi-eye' },
-  ...(auth.yonetici
-    ? [{ bolum: 'yonetim' as const, ad: 'yonetim', etiket: 'Yönetim', ikon: 'pi pi-cog' }]
-    : []),
-])
+const NAV_GRUPLARI = [
+  {
+    etiket: 'HANE',
+    sayfalar: [{ ad: 'aile', etiket: 'Bu ayın özeti', ikon: 'pi pi-home' }],
+  },
+  {
+    etiket: 'BÜTÇE',
+    sayfalar: [
+      { ad: 'aile-gelir-gider', etiket: 'Gelir ve gider', ikon: 'pi pi-arrow-right-arrow-left' },
+      { ad: 'aile-kartlar', etiket: 'Kartlar ve ekstreler', ikon: 'pi pi-credit-card' },
+      { ad: 'aile-taksitler', etiket: 'Taksitler', ikon: 'pi pi-calendar-clock' },
+      { ad: 'aile-faturalar', etiket: 'Faturalar', ikon: 'pi pi-file-check' },
+      { ad: 'aile-borclar', etiket: 'Borç ve alacak', ikon: 'pi pi-users' },
+      { ad: 'aile-tasarruf', etiket: 'Tasarruf', ikon: 'pi pi-piggy-bank' },
+      { ad: 'aile-islemler', etiket: 'Kart hareketleri', ikon: 'pi pi-list' },
+    ],
+  },
+  {
+    etiket: 'PORTFÖY',
+    sayfalar: [
+      { ad: 'ozet', etiket: 'Portföy özeti', ikon: 'pi pi-chart-pie' },
+      { ad: 'hesaplar', etiket: 'Hesaplar', ikon: 'pi pi-wallet' },
+      { ad: 'islemler', etiket: 'Portföy işlemleri', ikon: 'pi pi-arrow-right-arrow-left' },
+      { ad: 'temettu', etiket: 'Temettü', ikon: 'pi pi-sparkles' },
+      { ad: 'izleme', etiket: 'İzleme listesi', ikon: 'pi pi-eye' },
+    ],
+  },
+  {
+    etiket: 'KAYITLAR',
+    sayfalar: [
+      { ad: 'aile-defter', etiket: 'Aylık defter', ikon: 'pi pi-book' },
+      { ad: 'aile-silinenler', etiket: 'Silinen kayıtlar', ikon: 'pi pi-history' },
+      { ad: 'aile-ayarlar', etiket: 'Bütçe ayarları', ikon: 'pi pi-sliders-h' },
+    ],
+  },
+] as const
 
 const bolum = computed(() => route.meta.bolum)
 const detay = computed(() => !!route.meta.geri)
-/** Kendi başlığı olan sayfa (hesap detayı): telefonda üst çubuk, masaüstünde ‹ geri bağlantısı yok */
-const kendiBasligi = computed(() => !!route.meta.kendiBasligi)
-/** Telefondaki üst çubuk başlığı: detayda sayfanın adı, değilse bölümün adı */
+/** Sayfa adı alanı; hane özeti ayrı bir kişisel portföy özetiyle karışmasın. */
 const baslik = computed(() =>
   detay.value
     ? (ozelBaslik.value ?? route.meta.baslik ?? '')
-    : bolum.value
-      ? BOLUM_ADI[bolum.value]
+    : route.name === 'aile'
+      ? 'Bu ayın özeti'
       : (route.meta.baslik ?? 'Finans'),
 )
 /** Masaüstünde detay sayfasının üstündeki "‹ Hesaplar" bağlantısının adı */
@@ -64,13 +74,19 @@ function geriGit(): void {
   else if (route.meta.geri) void router.push({ name: route.meta.geri })
 }
 
-const PORTFOY_SEKMELERI = [
-  { ad: 'ozet', etiket: 'Özet' },
-  { ad: 'hesaplar', etiket: 'Hesaplar' },
-  { ad: 'islemler', etiket: 'İşlemler' },
-  { ad: 'temettu', etiket: 'Temettü' },
-] as const
-const portfoySekmeleri = computed(() => bolum.value === 'portfoy' && !detay.value)
+function sayfaAktifMi(ad: string): boolean {
+  const simdiki = String(route.name ?? '')
+  if (ad === 'aile-kartlar') {
+    return ['aile-kartlar', 'aile-kart', 'aile-ekstre', 'aile-ekstreler', 'aile-hesap-ekstresi'].includes(simdiki)
+  }
+  if (ad === 'hesaplar') return ['hesaplar', 'hesap'].includes(simdiki)
+  if (ad === 'izleme') return ['izleme', 'varlik'].includes(simdiki)
+  if (ad === 'aile-defter') return simdiki === 'aile-defter'
+
+  return simdiki === ad
+}
+
+const menuBolumuAktif = computed(() => bolum.value === 'profil' || bolum.value === 'yonetim')
 
 /**
  * Sayfa geçişi yönü: alt sekme sırasında sağa giderken +1 (yeni sayfa sağdan kayar), sola giderken −1, detaya inerken +1,
@@ -149,257 +165,199 @@ function menudenGit(ad: string): void {
 </script>
 
 <template>
-  <div class="flex min-h-dvh flex-col">
-    <header
-      :class="{ 'max-md:hidden': kendiBasligi }"
-      class="sticky top-0 z-20 border-b border-surface-200/70 bg-surface-0/85 pt-[env(safe-area-inset-top)] backdrop-blur supports-[backdrop-filter]:bg-surface-0/70"
-    >
-      <div class="flex h-14 w-full items-center gap-2 px-4">
-        <!-- Telefon: geri + sayfa adı ya da bölüm adı -->
-        <div class="flex min-w-0 flex-1 items-center gap-1 md:hidden">
-          <button
-            v-if="detay"
-            type="button"
-            class="-ml-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-primary-700 hover:bg-surface-100"
-            aria-label="Geri"
-            data-test="ust-geri"
-            @click="geriGit"
-          >
-            <i class="pi pi-chevron-left text-lg" />
-          </button>
-          <h1
-            class="truncate font-bold text-surface-900"
-            :class="detay ? 'text-base' : 'text-xl tracking-tight'"
-            data-test="ust-baslik"
-          >
-            {{ baslik }}
-          </h1>
-        </div>
-
-        <!-- Masaüstü: logo ve bölüm menüsü -->
-        <RouterLink
-          :to="{ name: 'ozet' }"
-          class="hidden items-center gap-2 font-bold text-surface-900 md:flex"
+  <div class="finans-uygulama min-h-dvh">
+    <header class="finans-ustbar pt-[env(safe-area-inset-top)]">
+      <div class="finans-ustbar-ic">
+        <button
+          v-if="detay"
+          type="button"
+          class="finans-geri md:hidden"
+          aria-label="Geri"
+          data-test="ust-geri"
+          @click="geriGit"
         >
-          <img src="/favicon.svg" alt="" class="h-7 w-7" />
-          <span>Finans</span>
+          <i class="pi pi-arrow-left" />
+        </button>
+        <RouterLink :to="{ name: 'aile' }" class="finans-marka" aria-label="Finans, bütçe özeti">
+          <span class="finans-marka-isaret"><i class="pi pi-chart-line" /></span>
+          <span class="hidden sm:inline">Finans</span>
         </RouterLink>
-        <nav class="ml-4 hidden items-center gap-1 md:flex" aria-label="Ana menü">
-          <RouterLink
-            v-for="m in menu"
-            :key="m.ad"
-            :to="{ name: m.ad }"
-            class="rounded-full px-3 py-1.5 text-sm font-semibold transition-colors"
-            :class="
-              bolum === m.bolum
-                ? 'bg-primary-50 text-primary-700'
-                : 'text-surface-600 hover:bg-surface-100'
-            "
-            :aria-current="bolum === m.bolum ? 'page' : undefined"
-          >
-            <i :class="m.ikon" class="mr-1.5 text-xs" />{{ m.etiket }}
-          </RouterLink>
-        </nav>
-
-        <div class="ml-auto flex items-center gap-1">
+        <div class="finans-sayfa-kimligi">
+          <span>Hane finansı</span>
+          <h1 data-test="ust-baslik">{{ baslik }}</h1>
+        </div>
+        <div class="finans-ust-eylemler">
           <button
             type="button"
-            class="hidden h-9 items-center gap-1.5 rounded-full bg-primary-600 px-3.5 text-sm font-semibold text-white transition-colors hover:bg-primary-700 md:flex"
+            class="finans-hizli-ekle hidden md:inline-flex"
             aria-haspopup="true"
             data-test="ust-hizli"
             @click="hizli?.ac($event)"
           >
-            <i class="pi pi-bolt text-xs" /> Hızlı işlem
+            <i class="pi pi-plus" /> Yeni kayıt
           </button>
           <RouterLink
             :to="{ name: 'profil' }"
-            class="flex items-center gap-2 rounded-full p-1 text-sm text-surface-600 hover:bg-surface-100 md:py-1 md:pr-3 md:pl-1"
+            class="finans-profil-kisa"
             aria-label="Profil"
             data-test="ust-profil"
           >
             <KisiResmi :ad="auth.kullanici?.ad_soyad ?? ''" :resim="auth.kullanici?.resim" />
-            <span class="hidden max-w-40 truncate md:inline">{{ auth.kullanici?.ad_soyad }}</span>
+            <span class="hidden lg:inline">{{ auth.kullanici?.ad_soyad }}</span>
           </RouterLink>
         </div>
       </div>
     </header>
 
-    <!--
-      overflow-x-clip: içerik ekrandan genişse telefon tarayıcısı sayfayı genişletir, sabit alt çubuk ekranın altından
-      kayar. Clip kaydırma kutusu oluşturmaz (yapışkan katmanlar bozulmaz). Alt boşluk çentik payını da sayar.
-    -->
-    <main
-      class="mx-auto w-full max-w-[1440px] flex-1 overflow-x-clip px-4 pt-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pb-10"
-    >
-      <AltSekmeler
-        v-if="portfoySekmeleri"
-        :sekmeler="PORTFOY_SEKMELERI"
-        :secili-mi="(ad) => route.name === ad"
-        etiket="Portföy bölümleri"
-        class="mb-4"
-        data-test="portfoy-sekmeleri"
-      />
-      <!-- Masaüstünde detay sayfasının üstünde geri bağlantısı (telefonda üst çubukta) -->
-      <button
-        v-if="detay && !kendiBasligi"
-        type="button"
-        class="mb-3 hidden items-center gap-1 text-sm font-semibold text-primary-700 hover:text-primary-800 md:inline-flex"
-        @click="geriGit"
-      >
-        <i class="pi pi-chevron-left text-xs" /> {{ geriAdi }}
-      </button>
-      <!-- Yol (parametreler dahil) değişince sayfa yeniden kurulur; sorgu değişince kurulmaz (Özet'in ?hesap=) -->
-      <RouterView v-slot="{ Component, route: r }">
-        <component :is="Component" :key="`${r.path}:${yenileme}`" :class="girisSinifi" />
-      </RouterView>
-    </main>
+    <div class="finans-calisma-alani">
+      <aside class="finans-kenar-menu" aria-label="Uygulama bölümleri">
+        <nav class="finans-nav-listesi" data-test="portfoy-sekmeleri">
+          <section v-for="grup in NAV_GRUPLARI" :key="grup.etiket" class="finans-nav-grup">
+            <h2>{{ grup.etiket }}</h2>
+            <RouterLink
+              v-for="sayfa in grup.sayfalar"
+              :key="sayfa.ad"
+              :to="{ name: sayfa.ad }"
+              class="finans-nav-satiri"
+              :class="{ 'finans-nav-secili': sayfaAktifMi(sayfa.ad) }"
+              :aria-current="sayfaAktifMi(sayfa.ad) ? 'page' : undefined"
+              :title="sayfa.etiket"
+            >
+              <i :class="sayfa.ikon" aria-hidden="true" />
+              <span>{{ sayfa.etiket }}</span>
+            </RouterLink>
+          </section>
+          <RouterLink
+            v-if="auth.yonetici"
+            :to="{ name: 'yonetim' }"
+            class="finans-nav-satiri"
+            :class="{ 'finans-nav-secili': bolum === 'yonetim' }"
+            :aria-current="bolum === 'yonetim' ? 'page' : undefined"
+          >
+            <i class="pi pi-shield" aria-hidden="true" /><span>Yönetim</span>
+          </RouterLink>
+        </nav>
+        <RouterLink :to="{ name: 'profil' }" class="finans-kullanici-karti">
+          <KisiResmi :ad="auth.kullanici?.ad_soyad ?? ''" :resim="auth.kullanici?.resim" />
+          <span><b>{{ auth.kullanici?.ad_soyad }}</b><small>Profil ve görünüm</small></span>
+          <i class="pi pi-angle-right" aria-hidden="true" />
+        </RouterLink>
+      </aside>
+
+      <main class="finans-icerik">
+        <div class="finans-icerik-sinirli">
+          <button
+            v-if="detay"
+            type="button"
+            class="finans-detay-geri hidden md:inline-flex"
+            :aria-label="geriAdi"
+            @click="geriGit"
+          >
+            <i class="pi pi-arrow-left" /> {{ geriAdi }}
+          </button>
+          <RouterView v-slot="{ Component, route: r }">
+            <component :is="Component" :key="`${r.path}:${yenileme}`" :class="girisSinifi" />
+          </RouterView>
+        </div>
+      </main>
+    </div>
 
     <SayfaBasinaDon />
     <GeriAlBildirimi />
     <HizliIslemler v-if="auth.kullanici" ref="hizli" dugmesiz @kaydedildi="yenileme++" />
 
-    <!-- Telefon: alt sekme çubuğu; ortada hızlı işlem düğmesi -->
-    <nav
-      class="fixed inset-x-0 bottom-0 z-20 border-t border-surface-200 bg-surface-0/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
-      aria-label="Ana menü"
-      data-test="alt-menu"
-    >
-      <div class="mx-auto flex max-w-lg items-end">
-        <RouterLink
-          v-for="m in menu.slice(0, 2)"
-          :key="m.ad"
-          :to="{ name: m.ad }"
-          class="flex flex-1 flex-col items-center gap-0.5 pt-2 pb-1.5 text-xs font-semibold"
-          :class="bolum === m.bolum ? 'text-primary-600' : 'text-surface-500'"
-          :aria-current="bolum === m.bolum ? 'page' : undefined"
-        >
-          <i :class="m.ikon" class="text-xl" />
-          {{ m.etiket }}
-        </RouterLink>
-        <div class="flex flex-1 justify-center">
-          <button
-            type="button"
-            class="-mt-5 mb-1.5 flex h-14 w-14 items-center justify-center rounded-full border-4 border-surface-0 bg-primary-600 text-white shadow-lg shadow-primary-600/30 transition-transform active:scale-95"
-            aria-label="Hızlı işlemler"
-            aria-haspopup="true"
-            data-test="alt-hizli"
-            @click="hizli?.ac($event)"
-          >
-            <i class="pi pi-plus text-xl" />
-          </button>
-        </div>
-        <RouterLink
-          :to="{ name: 'izleme' }"
-          class="flex flex-1 flex-col items-center gap-0.5 pt-2 pb-1.5 text-xs font-semibold"
-          :class="bolum === 'izleme' ? 'text-primary-600' : 'text-surface-500'"
-          :aria-current="bolum === 'izleme' ? 'page' : undefined"
-        >
-          <i class="pi pi-eye text-xl" />
-          İzleme
-        </RouterLink>
-        <button
-          type="button"
-          class="flex flex-1 flex-col items-center gap-0.5 pt-2 pb-1.5 text-xs font-semibold"
-          :class="
-            bolum === 'profil' || bolum === 'yonetim' ? 'text-primary-600' : 'text-surface-500'
-          "
-          aria-haspopup="dialog"
-          data-test="alt-menu-ac"
-          @click="menuAcik = true"
-        >
-          <i class="pi pi-bars text-xl" />
-          Menü
-        </button>
-      </div>
+    <nav class="finans-mobil-alt-menu md:hidden" aria-label="Ana menü" data-test="alt-menu">
+      <RouterLink
+        :to="{ name: 'aile' }"
+        :class="{ 'finans-alt-secili': bolum === 'butce' }"
+        :aria-current="bolum === 'butce' ? 'page' : undefined"
+      >
+        <i class="pi pi-home" /><span>Bütçe</span>
+      </RouterLink>
+      <RouterLink
+        :to="{ name: 'ozet' }"
+        :class="{ 'finans-alt-secili': bolum === 'portfoy' || bolum === 'izleme' }"
+        :aria-current="bolum === 'portfoy' || bolum === 'izleme' ? 'page' : undefined"
+      >
+        <i class="pi pi-chart-line" /><span>Portföy</span>
+      </RouterLink>
+      <button
+        type="button"
+        class="finans-alt-arti"
+        aria-label="Hızlı işlem ekle"
+        aria-haspopup="true"
+        data-test="alt-hizli"
+        @click="hizli?.ac($event)"
+      >
+        <i class="pi pi-plus" />
+      </button>
+      <RouterLink
+        :to="{ name: 'hesaplar' }"
+        :class="{ 'finans-alt-secili': ['hesaplar', 'hesap'].includes(String(route.name)) }"
+        :aria-current="['hesaplar', 'hesap'].includes(String(route.name)) ? 'page' : undefined"
+      >
+        <i class="pi pi-wallet" /><span>Hesaplar</span>
+      </RouterLink>
+      <button
+        type="button"
+        :class="{ 'finans-alt-secili': menuBolumuAktif }"
+        aria-haspopup="dialog"
+        data-test="alt-menu-ac"
+        @click="menuAcik = true"
+      >
+        <i class="pi pi-ellipsis" /><span>Menü</span>
+      </button>
     </nav>
 
-    <UygulamaPenceresi v-model:visible="menuAcik" baslik="Menü" :genislik="22">
-      <div class="flex flex-col gap-1 pb-2" data-test="menu-penceresi">
-        <section
-          class="mb-3 rounded-2xl border border-surface-200 p-2.5"
-          aria-label="Takvim"
-          data-test="menu-takvim"
-        >
-          <header class="mb-2 flex items-center justify-between">
-            <button
-              type="button"
-              class="flex size-9 items-center justify-center rounded-xl bg-surface-100 text-surface-700 hover:bg-surface-200"
-              aria-label="Önceki ay"
-              @click="ayiKaydir(-1)"
-            >
+    <UygulamaPenceresi v-model:visible="menuAcik" baslik="Tüm bölümler" :genislik="30">
+      <div class="finans-mobil-menu" data-test="menu-penceresi">
+        <section v-for="grup in NAV_GRUPLARI" :key="grup.etiket" class="finans-mobil-menu-grup">
+          <h2>{{ grup.etiket }}</h2>
+          <button
+            v-for="sayfa in grup.sayfalar"
+            :key="sayfa.ad"
+            type="button"
+            :class="{ 'finans-nav-secili': sayfaAktifMi(sayfa.ad) }"
+            @click="menudenGit(sayfa.ad)"
+          >
+            <i :class="sayfa.ikon" aria-hidden="true" /><span>{{ sayfa.etiket }}</span>
+            <i class="pi pi-angle-right finans-menu-ok" aria-hidden="true" />
+          </button>
+        </section>
+        <section class="finans-takvim" aria-label="Takvim" data-test="menu-takvim">
+          <header>
+            <button type="button" aria-label="Önceki ay" @click="ayiKaydir(-1)">
               <i class="pi pi-angle-left" />
             </button>
-            <h2 class="text-base font-bold capitalize text-surface-900">{{ ayBasligi }}</h2>
-            <button
-              type="button"
-              class="flex size-9 items-center justify-center rounded-xl bg-surface-100 text-surface-700 hover:bg-surface-200"
-              aria-label="Sonraki ay"
-              @click="ayiKaydir(1)"
-            >
+            <h2>{{ ayBasligi }}</h2>
+            <button type="button" aria-label="Sonraki ay" @click="ayiKaydir(1)">
               <i class="pi pi-angle-right" />
             </button>
           </header>
           <div class="grid grid-cols-7 text-center">
-            <span
-              v-for="(gun, i) in haftaGunleri"
-              :key="i"
-              class="pb-1.5 text-xs font-semibold text-surface-500"
-              >{{ gun }}</span
-            >
+            <span v-for="(gun, i) in haftaGunleri" :key="i" class="pb-1.5 text-xs font-semibold text-surface-500">{{ gun }}</span>
             <button
               v-for="(gun, i) in takvimGunleri"
               :key="i"
               type="button"
-              class="mx-auto mb-0.5 flex size-8 items-center justify-center rounded-lg text-sm transition-colors"
-              :class="[
-                gun.buAy ? 'text-surface-800' : 'text-surface-400',
-                gun.secili ? 'bg-primary-600 font-bold text-white' : 'hover:bg-primary-50',
-                gun.bugun && !gun.secili ? 'ring-1 ring-primary-500' : '',
-              ]"
-              :aria-label="
-                new Intl.DateTimeFormat('tr-TR', { dateStyle: 'full' }).format(gun.tarih)
-              "
+              class="finans-takvim-gunu"
+              :class="{ 'finans-takvim-baska-ay': !gun.buAy, 'finans-takvim-secili': gun.secili, 'finans-takvim-bugun': gun.bugun && !gun.secili }"
+              :aria-label="new Intl.DateTimeFormat('tr-TR', { dateStyle: 'full' }).format(gun.tarih)"
               :aria-pressed="gun.secili"
               @click="seciliTarih = gun.tarih"
-            >
-              {{ gun.gun }}
-            </button>
+            >{{ gun.gun }}</button>
           </div>
         </section>
         <button
-          type="button"
-          class="flex min-h-14 items-center gap-3 rounded-2xl px-2 text-left hover:bg-surface-100"
-          @click="menudenGit('profil')"
-        >
-          <KisiResmi :ad="auth.kullanici?.ad_soyad ?? ''" :resim="auth.kullanici?.resim" />
-          <span class="min-w-0">
-            <span class="block truncate font-semibold text-surface-900">{{
-              auth.kullanici?.ad_soyad
-            }}</span>
-            <span class="block text-xs text-surface-500">Profil, şifre, görünüm</span>
-          </span>
-        </button>
-        <button
           v-if="auth.yonetici"
           type="button"
-          class="flex min-h-12 items-center gap-3 rounded-2xl px-2 text-left font-semibold text-surface-800 hover:bg-surface-100"
+          class="finans-mobil-menu-yonetim"
           @click="menudenGit('yonetim')"
         >
-          <span class="flex size-9 items-center justify-center rounded-xl bg-surface-100"
-            ><i class="pi pi-cog"
-          /></span>
-          Yönetim
+          <i class="pi pi-shield" /> Yönetim
         </button>
-        <button
-          type="button"
-          class="flex min-h-12 items-center gap-3 rounded-2xl px-2 text-left font-semibold text-red-600 hover:bg-red-50"
-          data-test="menu-cikis"
-          @click="cikis"
-        >
-          <span class="flex size-9 items-center justify-center rounded-xl bg-red-50"
-            ><i class="pi pi-sign-out"
-          /></span>
-          Çıkış
+        <button type="button" class="finans-menu-cikis" data-test="menu-cikis" @click="cikis">
+          <i class="pi pi-sign-out" /> Çıkış yap
         </button>
       </div>
     </UygulamaPenceresi>

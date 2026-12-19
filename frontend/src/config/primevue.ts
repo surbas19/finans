@@ -3,7 +3,7 @@ import { definePreset } from '@primeuix/themes'
 import type { PrimeVueConfiguration } from 'primevue/config'
 
 /**
- * Görünüm: turkuaz ana renk (okul sistemiyle aynı görünüm dili), yumuşak ve yuvarlak köşeler, hap biçimli sekme ve etiketler (okul sisteminin docs/TASARIM.md belgesi).
+ * Görünüm: hane finansına uygun orman yeşili ana renk, yumuşak yüzeyler ve ölçülü köşeler.
  */
 const FinansTemasi = definePreset(Aura, {
   primitive: {
@@ -11,21 +11,21 @@ const FinansTemasi = definePreset(Aura, {
   },
   semantic: {
     primary: {
-      50: '{teal.50}',
-      100: '{teal.100}',
-      200: '{teal.200}',
-      300: '{teal.300}',
-      400: '{teal.400}',
-      500: '{teal.500}',
-      600: '{teal.600}',
-      700: '{teal.700}',
-      800: '{teal.800}',
-      900: '{teal.900}',
-      950: '{teal.950}',
+      50: '{emerald.50}',
+      100: '{emerald.100}',
+      200: '{emerald.200}',
+      300: '{emerald.300}',
+      400: '{emerald.400}',
+      500: '{emerald.500}',
+      600: '{emerald.600}',
+      700: '{emerald.700}',
+      800: '{emerald.800}',
+      900: '{emerald.900}',
+      950: '{emerald.950}',
     },
     colorScheme: {
       light: {
-        // Ana eylemler bir ton koyu: beyaz yazı turkuaz üzerinde okunaklı kalsın.
+        // Ana eylemler bir ton koyu: beyaz metin yeşil üzerinde okunaklı kalsın.
         primary: {
           color: '{primary.600}',
           contrastColor: '#ffffff',

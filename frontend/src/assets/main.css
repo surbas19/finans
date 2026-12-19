@@ -17,8 +17,8 @@
 
 /* Yapışkan katmanların yüksekliği: üst çubuk (çentik payıyla) ve onun altındaki bölüm sekmeleri */
 :root {
-  --ust-yukseklik: calc(3.5rem + env(safe-area-inset-top));
-  --alt-sekme-yukseklik: 2.75rem;
+  --ust-yukseklik: calc(4rem + env(safe-area-inset-top));
+  --alt-sekme-yukseklik: 0rem;
 }
 
 html,
@@ -68,7 +68,7 @@ body {
 }
 
 /*
- * Zemin: açık gri üzerinde köşelerden gelen hafif turkuaz ışık; kartlar bunun üzerinde beyaz durur. Işık sabit bir
+ * Zemin: açık nötr üzerinde çok hafif yeşil ışık; kartlar bunun üzerinde sade durur. Işık sabit bir
  * katmanda (`background-attachment: fixed` iOS'ta çalışmaz, Android'de kaydırırken takılır).
  */
 body {
@@ -88,7 +88,7 @@ body::before {
     ),
     radial-gradient(
       50rem 40rem at 100% 100%,
-      color-mix(in srgb, var(--p-sky-100) 60%, transparent),
+      color-mix(in srgb, var(--p-emerald-50) 45%, transparent),
       transparent 70%
     ),
     var(--p-surface-50);
@@ -96,12 +96,10 @@ body::before {
 
 /* Ortak kart: bütün içerik kutuları. Yuvarlak köşe, ince çerçeve, çok hafif gölge. */
 @utility kart {
-  border-radius: 1.5rem;
+  border-radius: 1.25rem;
   background: var(--p-surface-0);
-  border: 1px solid color-mix(in srgb, var(--p-surface-200) 70%, transparent);
-  box-shadow:
-    0 1px 2px rgb(15 23 42 / 0.03),
-    0 12px 32px -16px rgb(15 23 42 / 0.1);
+  border: 1px solid color-mix(in srgb, var(--p-surface-200) 78%, transparent);
+  box-shadow: 0 2px 12px -8px rgb(15 23 42 / 0.16);
 }
 
 /*
@@ -116,15 +114,15 @@ body::before {
   background:
     radial-gradient(
       120% 140% at 100% 100%,
-      color-mix(in srgb, var(--p-teal-500) 45%, transparent),
+      color-mix(in srgb, var(--p-emerald-400) 26%, transparent),
       transparent 60%
     ),
     linear-gradient(
       135deg,
-      color-mix(in srgb, var(--p-teal-600) 62%, black) 0%,
-      color-mix(in srgb, var(--p-teal-600) 78%, black) 100%
+      color-mix(in srgb, var(--p-emerald-800) 70%, black) 0%,
+      color-mix(in srgb, var(--p-emerald-900) 78%, black) 100%
     );
-  box-shadow: 0 18px 36px -20px color-mix(in srgb, var(--p-teal-600) 70%, black);
+  box-shadow: 0 16px 32px -22px color-mix(in srgb, var(--p-emerald-800) 75%, black);
 }
 /* Koyu kart üstünde artı / eksi yazı rengi (açık tonlar) */
 @utility koyu-yesil {
@@ -149,7 +147,7 @@ body::before {
 
 /*
  * Hap sekme / çip: yuvarlak düğme, beyaz zemin, ince çerçeve. Seçili olan (`aria-current="page"`, `aria-pressed="true"`
- * ya da `.secili`) koyu turkuaz degrade ve gölgeyle dolar. Alt sekmeler, hesap detayı sekmeleri, hesap / kart şeritleri.
+ * ya da `.secili`) koyu yeşil zemine geçer. Hesap ve kart şeritleri gibi dar seçim gruplarında kullanılır.
  */
 @utility hap-sekme {
   display: flex;
@@ -184,10 +182,10 @@ body::before {
     border-color: transparent;
     background: linear-gradient(
       135deg,
-      color-mix(in srgb, var(--p-teal-600) 80%, black),
-      color-mix(in srgb, var(--p-teal-600) 62%, black)
+      color-mix(in srgb, var(--p-emerald-800) 80%, black),
+      color-mix(in srgb, var(--p-emerald-700) 72%, black)
     );
-    box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--p-teal-600) 80%, black);
+    box-shadow: 0 6px 14px -10px color-mix(in srgb, var(--p-emerald-700) 68%, black);
   }
 }
 
@@ -204,10 +202,10 @@ body::before {
   color: white;
   background: linear-gradient(
     135deg,
-    var(--ikon-renk, var(--p-teal-600)),
-    color-mix(in srgb, var(--ikon-renk, var(--p-teal-600)) 70%, black)
+    var(--ikon-renk, var(--p-emerald-700)),
+    color-mix(in srgb, var(--ikon-renk, var(--p-emerald-700)) 70%, black)
   );
-  box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--ikon-renk, var(--p-teal-600)) 80%, black);
+  box-shadow: 0 5px 12px -8px color-mix(in srgb, var(--ikon-renk, var(--p-emerald-700)) 74%, black);
 }
 
 /*
@@ -226,7 +224,7 @@ body::before {
 @utility ay-carki-yapiskan {
   /* !important: AySecici kökündeki `relative` ezmesin (relative + top çarkı aşağı iterdi) */
   position: sticky !important;
-  top: calc(var(--ust-yukseklik) + var(--alt-sekme-yukseklik));
+  top: var(--ust-yukseklik);
   z-index: 9;
 }
 
@@ -253,3 +251,77 @@ body::before {
 #app {
   min-height: 100dvh;
 }
+
+/* Yeni kabuk: masaüstünde alan menüsü, telefonda beş duraklı alt gezinme. */
+.finans-uygulama { background: var(--p-surface-50); color: var(--p-surface-900); }
+.finans-ustbar { position: sticky; top: 0; z-index: 30; border-bottom: 1px solid var(--p-surface-200); background: color-mix(in srgb,var(--p-surface-0) 92%,transparent); backdrop-filter: blur(18px); }
+.finans-ustbar-ic { display:flex; align-items:center; gap:1rem; width:100%; max-width:1600px; min-height:4.25rem; margin:auto; padding:0 1.5rem; }
+.finans-marka { display:inline-flex; align-items:center; gap:.65rem; flex:none; color:var(--p-surface-900); font-size:1.05rem; font-weight:800; letter-spacing:-.035em; }
+.finans-marka-isaret { display:grid; width:2.35rem; height:2.35rem; place-items:center; border-radius:.8rem; color:white; background:linear-gradient(145deg,#10b981,#047857); box-shadow:0 5px 14px #05966935; }
+.finans-sayfa-kimligi { min-width:0; padding-left:1rem; border-left:1px solid var(--p-surface-200); }
+.finans-sayfa-kimligi>span { display:block; color:var(--p-surface-500); font-size:.68rem; font-weight:650; letter-spacing:.07em; text-transform:uppercase; }
+.finans-sayfa-kimligi h1 { overflow:hidden; margin:0; color:var(--p-surface-900); font-size:1rem; font-weight:750; text-overflow:ellipsis; white-space:nowrap; }
+.finans-ust-eylemler { display:flex; align-items:center; gap:.65rem; margin-left:auto; }
+.finans-hizli-ekle { display:inline-flex; align-items:center; gap:.5rem; min-height:2.65rem; padding:0 1rem; border:0; border-radius:999px; color:white; background:#047857; font-size:.85rem; font-weight:700; box-shadow:0 5px 12px #04785725; }
+.finans-hizli-ekle:hover { background:#065f46; }
+.finans-profil-kisa { display:flex; align-items:center; gap:.55rem; max-width:15rem; min-height:2.75rem; padding:.25rem .7rem .25rem .25rem; border-radius:999px; color:var(--p-surface-700); font-size:.82rem; font-weight:650; }
+.finans-profil-kisa:hover,.finans-kullanici-karti:hover { background:var(--p-surface-100); }
+.finans-geri { display:grid; width:2.5rem; height:2.5rem; flex:none; place-items:center; border:0; border-radius:50%; color:var(--p-surface-700); background:var(--p-surface-100); }
+.finans-calisma-alani { display:grid; grid-template-columns:15.5rem minmax(0,1fr); max-width:1600px; min-height:calc(100dvh - 4.25rem); margin:auto; }
+.finans-kenar-menu { position:sticky; top:4.25rem; display:flex; height:calc(100dvh - 4.25rem); flex-direction:column; border-right:1px solid var(--p-surface-200); background:var(--p-surface-0); }
+.finans-nav-listesi { flex:1; overflow:auto; padding:1.1rem .8rem; }
+.finans-nav-grup { margin-bottom:1.3rem; }
+.finans-nav-grup h2,.finans-mobil-menu-grup h2 { margin:0 0 .45rem; padding:0 .7rem; color:var(--p-surface-500); font-size:.66rem; font-weight:750; letter-spacing:.11em; }
+.finans-nav-satiri { display:flex; align-items:center; gap:.7rem; min-height:2.55rem; margin:.12rem 0; padding:0 .75rem; border-radius:.7rem; color:var(--p-surface-600); font-size:.82rem; font-weight:570; transition:background .16s,color .16s; }
+.finans-nav-satiri>i { width:1.1rem; color:var(--p-surface-500); font-size:.95rem; text-align:center; }
+.finans-nav-satiri:hover { color:var(--p-surface-900); background:var(--p-surface-100); }
+.finans-nav-satiri.finans-nav-secili { color:#047857; background:#ecfdf5; font-weight:720; }
+.finans-nav-satiri.finans-nav-secili>i { color:#059669; }
+.finans-kullanici-karti { display:flex; align-items:center; gap:.65rem; min-width:0; margin:.65rem; padding:.65rem; border-radius:.8rem; color:var(--p-surface-700); }
+.finans-kullanici-karti>span { display:flex; min-width:0; flex:1; flex-direction:column; }
+.finans-kullanici-karti b { overflow:hidden; font-size:.78rem; text-overflow:ellipsis; white-space:nowrap; }
+.finans-kullanici-karti small { color:var(--p-surface-500); font-size:.68rem; }
+.finans-icerik { min-width:0; padding:1.5rem clamp(1rem,2.7vw,2.5rem) 3rem; }
+.finans-icerik-sinirli { width:100%; max-width:1220px; min-width:0; margin:auto; }
+.finans-detay-geri { align-items:center; gap:.4rem; margin:0 0 1rem; padding:.4rem .7rem; border:0; border-radius:.6rem; color:var(--p-surface-600); background:transparent; font-size:.8rem; font-weight:650; }
+.finans-detay-geri:hover { background:var(--p-surface-100); }
+.finans-mobil-alt-menu { position:fixed; z-index:40; right:0; bottom:0; left:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:end; padding:.35rem .35rem calc(.35rem + env(safe-area-inset-bottom)); border-top:1px solid var(--p-surface-200); background:color-mix(in srgb,var(--p-surface-0) 95%,transparent); backdrop-filter:blur(18px); }
+.finans-mobil-alt-menu>a,.finans-mobil-alt-menu>button:not(.finans-alt-arti) { display:flex; min-width:0; min-height:3.1rem; flex-direction:column; align-items:center; justify-content:center; gap:.2rem; border:0; border-radius:.75rem; color:var(--p-surface-500); background:transparent; font:inherit; font-size:.66rem; font-weight:650; }
+.finans-mobil-alt-menu>a>i,.finans-mobil-alt-menu>button>i { font-size:1.15rem; }
+.finans-mobil-alt-menu .finans-alt-secili { color:#047857!important; }
+.finans-alt-arti { display:grid; width:3.15rem; height:3.15rem; place-self:center; transform:translateY(-.5rem); place-items:center; border:4px solid var(--p-surface-0); border-radius:50%; color:white; background:linear-gradient(145deg,#10b981,#047857); box-shadow:0 5px 16px #04785740; }
+.finans-alt-arti i { font-size:1.2rem; }
+.finans-mobil-menu { display:flex; flex-direction:column; gap:1rem; padding-bottom:max(.5rem,env(safe-area-inset-bottom)); }
+.finans-mobil-menu-grup { display:flex; flex-direction:column; gap:.15rem; }
+.finans-mobil-menu-grup button,.finans-mobil-menu-yonetim,.finans-menu-cikis { display:flex; align-items:center; gap:.8rem; min-height:2.9rem; padding:0 .75rem; border:0; border-radius:.7rem; color:var(--p-surface-700); background:transparent; text-align:left; font-size:.87rem; font-weight:600; }
+.finans-mobil-menu-grup button>i:first-child,.finans-mobil-menu-yonetim>i,.finans-menu-cikis>i { width:1.1rem; color:var(--p-surface-500); text-align:center; }
+.finans-mobil-menu-grup button.finans-nav-secili { color:#047857; background:#ecfdf5; }
+.finans-mobil-menu-grup button .finans-menu-ok { margin-left:auto; color:var(--p-surface-400); }
+.finans-takvim { padding:.8rem; border:1px solid var(--p-surface-200); border-radius:1rem; background:var(--p-surface-50); }
+.finans-takvim>header { display:flex; align-items:center; justify-content:space-between; margin-bottom:.5rem; }
+.finans-takvim>header h2 { margin:0; color:var(--p-surface-800); font-size:.85rem; font-weight:700; text-transform:capitalize; }
+.finans-takvim>header button { display:grid; width:2rem; height:2rem; place-items:center; border:0; border-radius:.6rem; color:var(--p-surface-600); background:var(--p-surface-100); }
+.finans-takvim-gunu { display:grid; min-height:2rem; place-items:center; border:0; border-radius:.55rem; color:var(--p-surface-700); background:transparent; font-size:.76rem; }
+.finans-takvim-gunu:hover { background:var(--p-surface-200); }
+.finans-takvim-baska-ay { color:var(--p-surface-400); }
+.finans-takvim-secili { color:white; background:#047857; font-weight:750; }
+.finans-takvim-bugun { color:#047857; box-shadow:inset 0 0 0 1px #10b981; font-weight:750; }
+.finans-menu-cikis { color:#b91c1c; }
+@media (max-width:767px) {
+  .finans-ustbar-ic { min-height:3.65rem; gap:.55rem; padding:0 .8rem; }
+  .finans-marka { gap:0; }
+  .finans-marka-isaret { width:2.05rem; height:2.05rem; border-radius:.68rem; }
+  .finans-sayfa-kimligi { padding-left:.65rem; border-left:0; }
+  .finans-sayfa-kimligi>span { display:none; }
+  .finans-sayfa-kimligi h1 { font-size:.92rem; }
+  .finans-ust-eylemler { gap:.2rem; }
+  .finans-profil-kisa { padding:0; }
+  .finans-calisma-alani { display:block; min-height:calc(100dvh - 3.65rem); }
+  .finans-kenar-menu { display:none; }
+  .finans-icerik { padding:1rem .75rem calc(5.6rem + env(safe-area-inset-bottom)); }
+}
+@media (prefers-color-scheme: dark) {
+}
+html.koyu .finans-nav-satiri.finans-nav-secili,html.koyu .finans-mobil-menu-grup button.finans-nav-secili { color:#6ee7b7; background:#064e3b; }
+html.koyu .finans-nav-satiri.finans-nav-secili>i,html.koyu .finans-mobil-alt-menu .finans-alt-secili { color:#6ee7b7!important; }
+html.koyu .finans-takvim-bugun { color:#6ee7b7; box-shadow:inset 0 0 0 1px #34d399; }

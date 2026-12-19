@@ -8,9 +8,9 @@ Yayın bekleyen yok. Canlı sürüm: `43df8ba` (işlem özeti kartı, 2026-12-19
 ## Yeni Finans sürümü ([plan](planlar/yeni-finans-surumu.md))
 
 - Dal: `codex/yeni-finans-surumu` (canlı `main`'den ayrı).
-- Durum: İşlev haritası ve ilk mimari tarama hazır; yeni bilgi mimarisi ve mobil navigasyon kapsamı belirlendi. Canlı giriş ekranına kadar ulaşıldı; kimlik doğrulamalı hane verisi incelenmedi.
-- Yapılanlar: `main` güncel tutuldu; yeni dal açıldı. API/domain servislerinin veri ve güvenlik kuralları korunacak; tüm hane, Portföy ve Bütçe işleri için kontrol listesi plana yazıldı.
-- Sıradaki adım: Sayfa, API ve etkileşim matrisini tamamla; yeni kabuk ve görsel sistemini uygula; fonksiyonları mevcut rotalarda koruyarak ekranları yenile.
+- Durum: İlk navigasyon ve görsel temel uygulandı. Hane / Bütçe / Portföy / Kayıtlar gruplu masaüstü menüsü, mobil alt gezinme + menü takvimi, hızlı ekle ve bütçe iç sekmesiz düzen hazır. API/domain hesaplamaları değiştirilmedi. Canlı giriş ekranına kadar ulaşıldı; kimlik doğrulamalı hane verisi incelenmedi.
+- Yapılanlar: `main` güncel tutuldu; yeni dal açıldı. Tüm ana işlevler için koruma listesi plana yazıldı. Type-check, değişen Vue/tema dosyalarında Oxlint ve ESLint, üretim derlemesi başarılı.
+- Sıradaki adım: Sayfa, API ve etkileşim matrisini rota/eğri durumlarıyla doğrula; Hane ve Portföy özetlerini yeni kullanım akışına göre iyileştir; kart/ekstre, nakit ve gelir-gider işlemlerini gözden geçir; diğer sayfaları yeni görsel sisteme uyarla.
 - Gerekli kontroller: `cd frontend && npm run type-check`; ilgili Vue dosyaları için Oxlint/ESLint; `npm run build-only`.
 - Yayın: yalnızca bu dala commit/push; `main`'e merge ve canlı deploy yok.
 

@@ -80,3 +80,13 @@ Masaüstünde ana bölümler görünür bir kenar navigasyonunda, telefonda en s
 - Ön yüzde Vue Router + Pinia; 30 ana görünüm (18'i Aile/Bütçe), 96 bileşen ve iki büyük API istemcisi var. `AileOzetView.vue`, `DefterView.vue`, `EkstreView.vue`, `AileAyarlarView.vue` gibi sayfalar 500–900 satır bandında; görünüm, veri yükleme ve çoklu etkileşim durumları aynı dosyada birikmiş. Yeni tasarım sırasında bu sayfalar ekran sınırlarına göre bölünecek; alan kuralları kopyalanmayacak.
 - Mobilde üst başlık, alt ana navigasyon, bölüm içi yatay sekmeler ve ay çarkı farklı seviyelerde üst üste geliyor. Bütçe'de sekme sayısı telefon ekranını aşıyor; Kartlar altında kart/ekstre/hesap ekstresi, ayarlar altında Defter/Silinenler gibi iç içe sayfalar var. Yeni bilgi mimarisi bu derinliği azaltmalı.
 - Başlangıç teknik riski: değişiklikte kullanılmayan bir özelliği eski görünürlük varsayımıyla silmek. Yukarıdaki işlev listesi ve route matrisi, taşımada kontrol listesi olacak.
+
+## İlk uygulama — navigasyon ve tasarım temeli
+
+- Ortak kabuk: üst çubukta marka, güncel sayfa, hızlı kayıt ve profil; masaüstünde sabit sol navigasyon; telefonda Bütçe, Portföy, hızlı ekle, Hesaplar ve Menü alt çubuğu.
+- Menüler iş akışına göre Hane / Bütçe / Portföy / Kayıtlar şeklinde düzenlendi. Bütçe iç sekmeleri kaldırıldı; ay seçicisi doğrudan sayfa başlığının altına yapışır. Profil avatardan erişilir; Yönetim yalnızca yetkili kullanıcıda görünür.
+- Önceki mobil Menü takvimi yeni Menü penceresinde kaldı. Hızlı ekle formları, sayfa geçişi, geri dönüş ve aynı route adları korundu.
+- Rota grupları: `aile` → Hane; `aile-gelir-gider`, `aile-kartlar` ve kart/ekstre alt rotaları, `aile-taksitler`, `aile-faturalar`, `aile-borclar`, `aile-tasarruf`, `aile-islemler` → Bütçe; `ozet`, `hesaplar`/`hesap`, `islemler`, `temettu`, `izleme`/`varlik` → Portföy; `aile-defter`, `aile-silinenler`, `aile-ayarlar` → Kayıtlar; `yonetim` yönetici bağlantısı. Login ve parola rotaları misafir kabuğunda kalır.
+- İlk görsel temel orman yeşili palet, daha açık yüzeyler ve daha belirgin masaüstü içerik hiyerarşisi. API, veri modeli, toplamlar ve yazma davranışları değişmedi.
+- Kontroller: `npm run type-check`, değişen Vue/tema dosyalarında Oxlint ve ESLint, `npm run build-only` başarılı.
+- Kalan: ekran bazlı işlev matrisini rotalardaki eylemlerle doğrula; Hane ve Portföy özetlerini ve sık kullanılan bütçe/ekstre akışlarını yenile; responsive ve erişilebilirlik görsel incelemesi; tüm ana/alt rotaları son kontrolden geçir.
