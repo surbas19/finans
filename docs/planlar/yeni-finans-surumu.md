@@ -99,5 +99,6 @@ Masaüstünde ana bölümler görünür bir kenar navigasyonunda, telefonda en s
 - Kartlar ekranındaki ekstre giriş düğmeleri, yöntemleri açıkça anlatacak biçimde adlandırıldı: PDF yükle, JSON yapıştır, Elle gir. Aynı üç akış ve kayıt kuralları korunuyor.
 - Gider formunda ödeme yerinin gerçek etkisi açıklandı: Ev ev nakdinden, Banka seçili portföy hesabının nakdinden düşer; hesap listesinde her hesabın Nakit (TL) bakiyesi de görünür.
 - Nakit harcamalar ve düzenli gider listeleri Banka etiketinin yanında seçilen hesap adını da gösterir; ev nakdi bir portföy hesabına bağlıysa o hesabın adı gösterilir.
+- Portföy işlemleri listesinde istek hatası artık boş iskelet bırakmaz; hata ve yeniden deneme görünür. Hesap filtresi isteği başarısız olsa da tüm işlemler yüklenebilir.
 - Kontroller: `npm run type-check`, değişen Vue/tema dosyalarında Oxlint ve ESLint, `npm run build-only` başarılı.
 - Kalan: ekran bazlı işlev matrisini rotalardaki eylemlerle doğrula; Hane ve Portföy özetlerini ve sık kullanılan bütçe/ekstre akışlarını yenile; responsive ve erişilebilirlik görsel incelemesi; tüm ana/alt rotaları son kontrolden geçir.

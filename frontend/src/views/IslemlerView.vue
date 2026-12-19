@@ -20,18 +20,29 @@ const hesapId = ref<number | null>(null)
 const formAcik = ref(false)
 const topluAcik = ref(false)
 const duzenlenen = ref<Islem | null>(null)
+const yuklemeHatasi = ref(false)
 const sonIstek = useSonIstek()
 
 async function yukle(): Promise<void> {
-  const veri = await sonIstek(() =>
-    finansApi.islemler(hesapId.value ? { hesap_id: hesapId.value } : {}),
-  )
-  if (veri !== undefined) islemler.value = veri
+  yuklemeHatasi.value = false
+  try {
+    const veri = await sonIstek(() =>
+      finansApi.islemler(hesapId.value ? { hesap_id: hesapId.value } : {}),
+    )
+    if (veri !== undefined) islemler.value = veri
+  } catch {
+    yuklemeHatasi.value = true
+  }
 }
 
 onMounted(async () => {
   void yukle()
-  hesaplar.value = (await finansApi.hesaplar()).hesaplar
+  try {
+    hesaplar.value = (await finansApi.hesaplar()).hesaplar
+  } catch {
+    // Hesap filtresi yüklenemese de bütün portföy işlemleri görüntülenebilir.
+    hesaplar.value = []
+  }
 })
 
 function ekle(): void {
@@ -72,7 +83,17 @@ function duzenle(i: Islem): void {
       </template>
     </SayfaBasligi>
 
-    <div v-if="islemler === null" class="flex flex-col gap-2">
+    <div
+      v-if="yuklemeHatasi"
+      class="kart flex flex-col items-start gap-3 p-4 text-sm text-surface-700"
+      role="alert"
+      aria-live="polite"
+      data-test="islem-yukleme-hatasi"
+    >
+      <p>İşlemler yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
+      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yukle" />
+    </div>
+    <div v-else-if="islemler === null" class="flex flex-col gap-2">
       <Skeleton v-for="n in 6" :key="n" height="3rem" />
     </div>
     <BosDurum v-else-if="islemler.length === 0" baslik="Henüz işlem yok" ikon="pi pi-list">
