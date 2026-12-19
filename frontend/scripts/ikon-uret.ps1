@@ -5,7 +5,7 @@
 Add-Type -AssemblyName System.Drawing
 
 $hedef = Join-Path $PSScriptRoot '..\public'
-$zemin = [System.Drawing.ColorTranslator]::FromHtml('#0f766e')
+$zemin = [System.Drawing.ColorTranslator]::FromHtml('#047857')
 $nokta = [System.Drawing.ColorTranslator]::FromHtml('#fbbf24')
 
 # favicon.svg koordinatları (viewBox 0 0 64 64)
