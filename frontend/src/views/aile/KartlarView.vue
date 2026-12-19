@@ -259,7 +259,7 @@ function sonEkstre(kartId: number): Ekstre | undefined {
             <!-- Bu karta ekstre girişi -->
             <div class="grid grid-cols-3 gap-2">
               <Button
-                label="PDF"
+                label="PDF yükle"
                 aria-label="Bu karta PDF ekstre yükle"
                 icon="pi pi-upload"
                 size="small"
@@ -269,7 +269,7 @@ function sonEkstre(kartId: number): Ekstre | undefined {
                 @click="yukleAc('kart', k.id)"
               />
               <Button
-                label="JSON"
+                label="JSON yapıştır"
                 aria-label="Bu karta dış yapay zekâ (JSON) ile ekstre gir"
                 icon="pi pi-clipboard"
                 size="small"
@@ -279,7 +279,7 @@ function sonEkstre(kartId: number): Ekstre | undefined {
                 @click="yukleAc('yapistir', k.id)"
               />
               <Button
-                label="Tutar"
+                label="Elle gir"
                 aria-label="Bu karta ekstreyi yalnızca tutarla gir"
                 icon="pi pi-pencil"
                 size="small"
