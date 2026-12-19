@@ -28,6 +28,30 @@ watch(sira, (i) => {
   if (panel && route.query.panel !== panel)
     void router.replace({ query: { ...route.query, panel } })
 })
+
+/** Eski bağlantı / tarayıcı geçmişi panel sorgusunu değiştirirse görünür paneli de eşitle. */
+watch(
+  () => route.query.panel,
+  (panel) => {
+    const hedef = panel === 'gider' ? 1 : 0
+    if (sira.value !== hedef) sira.value = hedef
+  },
+)
+
+function sekmeTusla(event: KeyboardEvent, secili: number): void {
+  let hedef: number | null = null
+  if (event.key === 'ArrowRight' || event.key === 'ArrowDown') hedef = (secili + 1) % PANELLER.length
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowUp')
+    hedef = (secili - 1 + PANELLER.length) % PANELLER.length
+  if (event.key === 'Home') hedef = 0
+  if (event.key === 'End') hedef = PANELLER.length - 1
+  if (hedef === null) return
+
+  event.preventDefault()
+  sira.value = hedef
+  const anahtar = PANELLER[hedef]?.anahtar
+  if (anahtar) document.getElementById(`gelir-gider-sec-${anahtar}`)?.focus()
+}
 </script>
 
 <template>
@@ -58,8 +82,10 @@ watch(sira, (i) => {
         ]"
         :aria-selected="sira === i"
         :aria-controls="`panel-icerik-${panel.anahtar}`"
+        :tabindex="sira === i ? 0 : -1"
         :data-test="`gelir-gider-sec-${panel.anahtar}`"
         @click="sira = i"
+        @keydown="sekmeTusla($event, i)"
       >
         <i :class="panel.anahtar === 'gelir' ? 'pi pi-arrow-down-left' : 'pi pi-arrow-up-right'" aria-hidden="true" />
         {{ panel.etiket }}
