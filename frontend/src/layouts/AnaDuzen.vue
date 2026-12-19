@@ -178,7 +178,7 @@ function menudenGit(ad: string): void {
     <header class="finans-ustbar pt-[env(safe-area-inset-top)]">
       <div class="finans-ustbar-ic">
         <button
-          v-if="detay"
+          v-if="detay && !route.meta.kendiBasligi"
           type="button"
           class="finans-geri md:hidden"
           aria-label="Geri"
@@ -191,7 +191,7 @@ function menudenGit(ad: string): void {
           <span class="finans-marka-isaret"><i class="pi pi-chart-line" /></span>
           <span class="hidden sm:inline">Finans</span>
         </RouterLink>
-        <div class="finans-sayfa-kimligi">
+        <div v-if="!route.meta.kendiBasligi" class="finans-sayfa-kimligi">
           <span>{{ alanBasligi }}</span>
           <h1 data-test="ust-baslik">{{ baslik }}</h1>
         </div>
@@ -263,7 +263,7 @@ function menudenGit(ad: string): void {
       <main class="finans-icerik">
         <div class="finans-icerik-sinirli">
           <button
-            v-if="detay"
+            v-if="detay && !route.meta.kendiBasligi"
             type="button"
             class="finans-detay-geri hidden md:inline-flex"
             :aria-label="geriAdi"

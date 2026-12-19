@@ -255,7 +255,7 @@ body::before {
 /* Yeni kabuk: masaüstünde alan menüsü, telefonda beş duraklı alt gezinme. */
 .finans-uygulama { background: var(--p-surface-50); color: var(--p-surface-900); }
 .finans-ustbar { position: sticky; top: 0; z-index: 30; border-bottom: 1px solid var(--p-surface-200); background: color-mix(in srgb,var(--p-surface-0) 92%,transparent); backdrop-filter: blur(18px); }
-.finans-ustbar-ic { display:flex; align-items:center; gap:1rem; width:100%; max-width:1600px; min-height:4.25rem; margin:auto; padding:0 1.5rem; }
+.finans-ustbar-ic { display:flex; align-items:center; gap:1rem; width:100%; max-width:1760px; min-height:4.25rem; margin:auto; padding:0 1.5rem; }
 .finans-marka { display:inline-flex; align-items:center; gap:.65rem; flex:none; color:var(--p-surface-900); font-size:1.05rem; font-weight:800; letter-spacing:-.035em; }
 .finans-marka-isaret { display:grid; width:2.35rem; height:2.35rem; place-items:center; border-radius:.8rem; color:white; background:linear-gradient(145deg,#10b981,#047857); box-shadow:0 5px 14px #05966935; }
 .finans-sayfa-kimligi { min-width:0; padding-left:1rem; border-left:1px solid var(--p-surface-200); }
@@ -267,7 +267,7 @@ body::before {
 .finans-profil-kisa { display:flex; align-items:center; gap:.55rem; max-width:15rem; min-height:2.75rem; padding:.25rem .7rem .25rem .25rem; border-radius:999px; color:var(--p-surface-700); font-size:.82rem; font-weight:650; }
 .finans-profil-kisa:hover,.finans-kullanici-karti:hover { background:var(--p-surface-100); }
 .finans-geri { display:grid; width:2.5rem; height:2.5rem; flex:none; place-items:center; border:0; border-radius:50%; color:var(--p-surface-700); background:var(--p-surface-100); }
-.finans-calisma-alani { display:grid; grid-template-columns:15.5rem minmax(0,1fr); max-width:1600px; min-height:calc(100dvh - 4.25rem); margin:auto; }
+.finans-calisma-alani { display:grid; grid-template-columns:15.5rem minmax(0,1fr); max-width:1760px; min-height:calc(100dvh - 4.25rem); margin:auto; }
 .finans-kenar-menu { position:sticky; top:4.25rem; display:flex; height:calc(100dvh - 4.25rem); flex-direction:column; border-right:1px solid var(--p-surface-200); background:var(--p-surface-0); }
 .finans-nav-listesi { flex:1; overflow:auto; padding:1.1rem .8rem; }
 .finans-nav-grup { margin-bottom:1.3rem; }
@@ -283,7 +283,7 @@ body::before {
 .finans-kullanici-karti b { overflow:hidden; font-size:.78rem; text-overflow:ellipsis; white-space:nowrap; }
 .finans-kullanici-karti small { color:var(--p-surface-500); font-size:.68rem; }
 .finans-icerik { min-width:0; padding:1.5rem clamp(1rem,2.7vw,2.5rem) 3rem; }
-.finans-icerik-sinirli { width:100%; max-width:1220px; min-width:0; margin:auto; }
+.finans-icerik-sinirli { width:100%; max-width:1440px; min-width:0; margin:auto; }
 .finans-detay-geri { align-items:center; gap:.4rem; margin:0 0 1rem; padding:.4rem .7rem; border:0; border-radius:.6rem; color:var(--p-surface-600); background:transparent; font-size:.8rem; font-weight:650; }
 .finans-detay-geri:hover { background:var(--p-surface-100); }
 .finans-mobil-alt-menu { position:fixed; z-index:40; right:0; bottom:0; left:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:end; padding:.35rem .35rem calc(.35rem + env(safe-area-inset-bottom)); border-top:1px solid var(--p-surface-200); background:color-mix(in srgb,var(--p-surface-0) 95%,transparent); backdrop-filter:blur(18px); }
