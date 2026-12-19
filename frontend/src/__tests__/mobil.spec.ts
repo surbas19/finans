@@ -69,7 +69,7 @@ describe('UygulamaPenceresi', () => {
 })
 
 describe('IslemListesi', () => {
-  it('telefon kartına dokununca düzenleme istenir', async () => {
+  it('telefon kartına dokununca işlem özeti açılır; düzenleme özetten', async () => {
     matchMediaKur(true)
     const { default: IslemListesi } = await import('@/components/IslemListesi.vue')
     const islem: Islem = {
@@ -101,12 +101,21 @@ describe('IslemListesi', () => {
     }
     const w = mount(IslemListesi, {
       props: { islemler: [islem], hesapGoster: true },
-      global: { plugins: [PrimeVue, ConfirmationService, ToastService] },
+      global: {
+        plugins: [PrimeVue, ConfirmationService, ToastService],
+        stubs: { IslemOzetiDialog: true },
+      },
     })
     const kart = w.get('[data-test="islem-karti"]')
     expect(kart.text()).toContain('Gram altın')
     expect(kart.text()).toContain('Kasa')
+    // Dokununca düzenleme değil işlem özeti açılır (düzenleme özetteki ✎ ile)
     await kart.trigger('click')
+    expect(w.emitted('duzenle')).toBeUndefined()
+    const ozet = w.findComponent({ name: 'IslemOzetiDialog' })
+    expect(ozet.props('islem')).toEqual(islem)
+    expect(ozet.props('visible')).toBe(true)
+    ozet.vm.$emit('duzenle', islem)
     expect(w.emitted('duzenle')?.[0]).toEqual([islem])
   })
 })

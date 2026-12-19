@@ -172,6 +172,31 @@ export interface Ozet {
   son_guncelleme: string | null
 }
 
+/** İşlem özeti kartı (`GET islemler/{id}/ozet`): o gün → bugün farkı, satışta gerçekleşen K/Z */
+export interface IslemOzetiYaniti {
+  islem: Islem
+  /** Alış / elde olan / satış ve fiyatlı varlık (nakit, BES, temettü, bedelsiz: false) */
+  karsilastirilir: boolean
+  /** Güncel TL fiyatı (USD fiyatlıda kurla) */
+  guncel_fiyat: number | null
+  fiyat_zamani: string | null
+  /** Alışta maliyet (komisyon dahil), satışta eline geçen (komisyon düşülmüş); birim fiyat yoksa null */
+  o_gun: number | null
+  /** Aynı miktarın bugünkü değeri */
+  bugun: number | null
+  /** bugün − o gün (alışta kâr / zarar; satışta > 0: satıştan sonra fiyat yükseldi) */
+  fark: number | null
+  fark_yuzde: number | null
+  /** Yalnız satış: satıştan önceki ortalama maliyetle gerçekleşen K/Z */
+  gerceklesen: {
+    tutar: number | null
+    yuzde: number | null
+    ortalama_maliyet: number | null
+    /** Maliyeti bilinmeyen kısım vardı: tutar yalnız bilinen kısımdan ya da hiç yok */
+    eksik: boolean
+  } | null
+}
+
 export interface Islem {
   id: number
   hesap_id: number
@@ -189,7 +214,7 @@ export interface Islem {
   /** Eşleşik kayıtlar (aktarımda kaynak satışı + hedef alışı; temettüde hisse satırı + nakit) aynı kodu taşır */
   aktarim_kodu?: string | null
   /** Eşleşik kaydın ne olduğu */
-  bag_turu?: 'aktarim' | 'temettu' | null
+  bag_turu?: 'aktarim' | 'temettu' | 'harcama' | null
   /** Temettü: stopaj ve brüt (net = `tutar`) */
   stopaj?: number | null
   brut?: number | null
@@ -354,6 +379,8 @@ export const finansApi = {
   hesapGuncelle: (id: number, veri: HesapGirdisi) => http.put(`/hesaplar/${id}`, veri),
   hesapSil: (id: number) => http.delete(`/hesaplar/${id}`),
   hesapSirala: (ids: number[]) => http.put('/hesaplar/sira', { ids }),
+  islemOzeti: (id: number) =>
+    http.get<IslemOzetiYaniti>(`/islemler/${id}/ozet`).then((r) => r.data),
   islemDahil: (id: number, dahil: boolean) =>
     http
       .put<{ dahil: boolean; message: string }>(`/islemler/${id}/dahil`, { dahil })

@@ -5,15 +5,6 @@
 ## Yayın bekleyenler
 Yayın bekleyen yok. Canlı sürüm: `615368d` (tasarım bütünlüğü 3. aşama, 2026-12-19).
 
-## İşlem özeti kartı ([planlar/islem-ozeti.md](planlar/islem-ozeti.md))
-İstek: işleme dokununca "O gün → bugün" özet kartı (fark yeşil / kırmızı, not, ayrı ✎).
-
-- [x] 1. Arka uç `GET islemler/{islem}/ozet` (`IslemOzeti`) + testler (`IslemOzetiTest`)
-- [ ] 2. Ön yüz `IslemOzetiDialog` + `IslemListesi` + testler
-- [ ] 3. Tüm testler, CLAUDE.md, ILERLEME, yayın
-
-**Sıradaki adım:** 2. adım (ön yüz `IslemOzetiDialog`).
-
 ## Ekstre profilleri ([planlar/ekstre-profilleri.md](planlar/ekstre-profilleri.md))
 İstek: Garanti BBVA ve Yapı Kredi ekstreleri 0 satır okuyor (tarih ay adıyla, CP1254 karakterler, banka etiketleri). Plan: normalizasyon → banka tanıma → banka profilleri → mutabakat → teşhis; ayrıca fatura dönemi = kesim ayı, asgari = borç × kart oranı (varsayılan %40).
 
