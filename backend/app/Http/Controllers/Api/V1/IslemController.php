@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Hesap;
 use App\Models\Islem;
 use App\Models\Varlik;
+use App\Services\Portfoy\IslemOzeti;
 use App\Services\Portfoy\PortfoyHesabi;
 use App\Services\Portfoy\TemettuKaydi;
 use App\Services\Portfoy\YetersizMiktar;
@@ -178,6 +179,16 @@ class IslemController extends Controller
             'dahil' => $dahil,
             'message' => $dahil ? 'İşlem genel toplama eklendi.' : 'İşlem genel toplamdan ve zekâttan çıkarıldı.',
         ]);
+    }
+
+    /**
+     * İşlem özeti kartı: o gün → bugün farkı, satışta gerçekleşen K/Z (`IslemOzeti`). Hesaba erişemeyen göremez.
+     */
+    public function ozet(Islem $islem, IslemOzeti $ozeti): JsonResponse
+    {
+        Gate::authorize('view', $islem);
+
+        return response()->json($ozeti->hesapla($islem));
     }
 
     public function destroy(Islem $islem): JsonResponse

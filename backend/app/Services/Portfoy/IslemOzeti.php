@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Services\Portfoy;
+
+use App\Enums\IslemTuru;
+use App\Models\Islem;
+
+/**
+ * Tek bir alım / satım işleminin "o gün → bugün" özeti (işlem listesinde dokununca açılan kart).
+ *
+ * - Alış / elde olan: o gün = miktar × birim + komisyon (maliyet), bugün = miktar × güncel TL fiyatı, fark = bugün − o gün.
+ * - Satış: o gün = miktar × birim − komisyon (eline geçen), bugün = satılan miktarın bugünkü değeri; fark > 0 ise satıştan
+ *   sonra fiyat yükselmiştir. Gerçekleşen K/Z, aynı hesap + varlığın dahil işlemleri `Pozisyon` ile bu satışa kadar
+ *   oynatılarak bulunur (portföy hesabıyla aynı ağırlıklı ortalama maliyet).
+ * - Birim fiyatı ya da güncel fiyatı bilinmeyen, sabit fiyatlı (nakit, BES), temettü ve bedelsiz kayıtta fark yoktur (null);
+ *   bilinmeyen sıfır sayılmaz.
+ */
+class IslemOzeti
+{
+    public function __construct(private PortfoyHesabi $portfoy) {}
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function hesapla(Islem $islem): array
+    {
+        $islem->loadMissing('varlik.fiyat', 'hesap');
+        $varlik = $islem->varlik;
+        $karsilastirilir = in_array($islem->tur, [IslemTuru::Alis, IslemTuru::Mevcut, IslemTuru::Satis], true)
+            && ! $varlik->tur->sabitFiyatli();
+        $guncel = $karsilastirilir ? PortfoyHesabi::tlFiyat($varlik, $this->portfoy->usdKuru()) : null;
+
+        $miktar = (float) $islem->miktar;
+        $komisyon = (float) $islem->komisyon;
+        $satis = $islem->tur === IslemTuru::Satis;
+        $oGun = $karsilastirilir && $islem->birim_fiyat !== null
+            ? $miktar * (float) $islem->birim_fiyat + ($satis ? -$komisyon : $komisyon)
+            : null;
+        $bugun = $guncel !== null ? $miktar * $guncel : null;
+        $fark = $oGun !== null && $bugun !== null ? $bugun - $oGun : null;
+
+        return [
+            'islem' => [
+                ...$islem->ozet(),
+                'varlik' => $varlik->ozet(),
+                'hesap_ad' => $islem->hesap->ad,
+            ],
+            'karsilastirilir' => $karsilastirilir,
+            'guncel_fiyat' => self::yuvarla($guncel, 4),
+            'fiyat_zamani' => $karsilastirilir ? $varlik->fiyat?->zaman?->toIso8601String() : null,
+            'o_gun' => self::yuvarla($oGun, 2),
+            'bugun' => self::yuvarla($bugun, 2),
+            'fark' => self::yuvarla($fark, 2),
+            'fark_yuzde' => $fark !== null && $oGun > 0 ? round($fark / $oGun * 100, 2) : null,
+            'gerceklesen' => $satis && $karsilastirilir ? $this->gerceklesen($islem) : null,
+        ];
+    }
+
+    /**
+     * Satışın gerçekleşen K/Z'si: satıştan önceki ortalama maliyet ve bu satışın getirdiği artış.
+     *
+     * @return array{tutar: float|null, yuzde: float|null, ortalama_maliyet: float|null, eksik: bool}
+     */
+    private function gerceklesen(Islem $satis): array
+    {
+        $islemler = Islem::where('hesap_id', $satis->hesap_id)->where('varlik_id', $satis->varlik_id)
+            ->where(fn ($q) => $q->where('dahil', true)->orWhere('id', $satis->id))
+            ->get();
+        $pozisyon = new Pozisyon($satis->hesap_id, $satis->varlik_id);
+        foreach (PortfoyHesabi::sirala($islemler) as $islem) {
+            if ($islem->id === $satis->id) {
+                $ortalama = $pozisyon->ortalamaMaliyet();
+                $oncekiGerceklesen = $pozisyon->gerceklesen;
+                $oncekiEksik = $pozisyon->gerceklesenEksik;
+                $dusenMaliyet = $pozisyon->miktar() > Pozisyon::EPS
+                    ? $pozisyon->maliyetBilinen * min(1.0, (float) $satis->miktar / $pozisyon->miktar())
+                    : 0.0;
+                try {
+                    $pozisyon->uygula($islem);
+                } catch (YetersizMiktar) {
+                    return ['tutar' => null, 'yuzde' => null, 'ortalama_maliyet' => null, 'eksik' => true];
+                }
+                // Bu satışta maliyeti bilinmeyen kısım varsa tutar yalnız bilinen kısımdandır
+                $eksik = $pozisyon->gerceklesenEksik && ! $oncekiEksik;
+                $tutar = $satis->birim_fiyat !== null ? $pozisyon->gerceklesen - $oncekiGerceklesen : null;
+
+                return [
+                    'tutar' => self::yuvarla($tutar, 2),
+                    'yuzde' => $tutar !== null && $dusenMaliyet > 0 ? round($tutar / $dusenMaliyet * 100, 2) : null,
+                    'ortalama_maliyet' => self::yuvarla($ortalama, 4),
+                    'eksik' => $eksik || $tutar === null,
+                ];
+            }
+            try {
+                $pozisyon->uygula($islem);
+            } catch (YetersizMiktar) {
+                // Kayıtlar girişte doğrulanır; bozuk satır atlanır (portföy hesabıyla aynı)
+            }
+        }
+
+        return ['tutar' => null, 'yuzde' => null, 'ortalama_maliyet' => null, 'eksik' => true];
+    }
+
+    private static function yuvarla(?float $deger, int $hane): ?float
+    {
+        return $deger === null ? null : round($deger, $hane);
+    }
+}

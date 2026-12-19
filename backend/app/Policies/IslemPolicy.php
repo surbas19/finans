@@ -11,6 +11,11 @@ use App\Models\User;
  */
 class IslemPolicy
 {
+    public function view(User $user, Islem $islem): bool
+    {
+        return $user->ayniHanede((int) $islem->hesap->user_id);
+    }
+
     public function update(User $user, Islem $islem): bool
     {
         return $user->ayniHanede((int) $islem->hesap->user_id);
