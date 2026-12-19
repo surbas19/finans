@@ -11,6 +11,8 @@ declare module 'vue-router' {
     bolum?: Bolum
     /** Detay sayfası: üst çubukta ‹ geri düğmesi; tarayıcı geçmişi yoksa bu rotaya gider */
     geri?: string
+    /** Sayfanın kendi başlığı var: telefonda genel üst çubuk, masaüstünde ‹ geri bağlantısı gizlenir */
+    kendiBasligi?: boolean
     /** Giriş yapmadan açılır */
     misafir?: boolean
     yonetici?: boolean
@@ -57,7 +59,7 @@ export const rotalar: RouteRecordRaw[] = [
         name: 'hesap',
         component: () => import('@/views/HesapDetayView.vue'),
         props: (r) => ({ id: Number(r.params.id) }),
-        meta: { baslik: 'Hesap', bolum: 'portfoy', geri: 'hesaplar' },
+        meta: { baslik: 'Hesap', bolum: 'portfoy', geri: 'hesaplar', kendiBasligi: true },
       },
       {
         path: 'izleme',

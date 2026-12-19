@@ -43,6 +43,8 @@ const menu = computed(() => [
 
 const bolum = computed(() => route.meta.bolum)
 const detay = computed(() => !!route.meta.geri)
+/** Kendi başlığı olan sayfa (hesap detayı): telefonda üst çubuk, masaüstünde ‹ geri bağlantısı yok */
+const kendiBasligi = computed(() => !!route.meta.kendiBasligi)
 /** Telefondaki üst çubuk başlığı: detayda sayfanın adı, değilse bölümün adı */
 const baslik = computed(() =>
   detay.value
@@ -106,7 +108,11 @@ const takvimGunleri = computed(() => {
   const baslangic = new Date(ilkGun.getFullYear(), ilkGun.getMonth(), 1 - pazartesiOfseti)
 
   return Array.from({ length: 42 }, (_, sira) => {
-    const tarih = new Date(baslangic.getFullYear(), baslangic.getMonth(), baslangic.getDate() + sira)
+    const tarih = new Date(
+      baslangic.getFullYear(),
+      baslangic.getMonth(),
+      baslangic.getDate() + sira,
+    )
 
     return {
       tarih,
@@ -119,7 +125,11 @@ const takvimGunleri = computed(() => {
 })
 
 function ayniGun(a: Date, b: Date): boolean {
-  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  )
 }
 
 function ayiKaydir(adim: number): void {
@@ -141,6 +151,7 @@ function menudenGit(ad: string): void {
 <template>
   <div class="flex min-h-dvh flex-col">
     <header
+      :class="{ 'max-md:hidden': kendiBasligi }"
       class="sticky top-0 z-20 border-b border-surface-200/70 bg-surface-0/85 pt-[env(safe-area-inset-top)] backdrop-blur supports-[backdrop-filter]:bg-surface-0/70"
     >
       <div class="flex h-14 w-full items-center gap-2 px-4">
@@ -230,7 +241,7 @@ function menudenGit(ad: string): void {
       />
       <!-- Masaüstünde detay sayfasının üstünde geri bağlantısı (telefonda üst çubukta) -->
       <button
-        v-if="detay"
+        v-if="detay && !kendiBasligi"
         type="button"
         class="mb-3 hidden items-center gap-1 text-sm font-semibold text-primary-700 hover:text-primary-800 md:inline-flex"
         @click="geriGit"
@@ -304,18 +315,37 @@ function menudenGit(ad: string): void {
 
     <UygulamaPenceresi v-model:visible="menuAcik" baslik="Menü" :genislik="22">
       <div class="flex flex-col gap-1 pb-2" data-test="menu-penceresi">
-        <section class="mb-3 rounded-2xl border border-surface-200 p-2.5" aria-label="Takvim" data-test="menu-takvim">
+        <section
+          class="mb-3 rounded-2xl border border-surface-200 p-2.5"
+          aria-label="Takvim"
+          data-test="menu-takvim"
+        >
           <header class="mb-2 flex items-center justify-between">
-            <button type="button" class="flex size-9 items-center justify-center rounded-xl bg-surface-100 text-surface-700 hover:bg-surface-200" aria-label="Önceki ay" @click="ayiKaydir(-1)">
+            <button
+              type="button"
+              class="flex size-9 items-center justify-center rounded-xl bg-surface-100 text-surface-700 hover:bg-surface-200"
+              aria-label="Önceki ay"
+              @click="ayiKaydir(-1)"
+            >
               <i class="pi pi-angle-left" />
             </button>
             <h2 class="text-base font-bold capitalize text-surface-900">{{ ayBasligi }}</h2>
-            <button type="button" class="flex size-9 items-center justify-center rounded-xl bg-surface-100 text-surface-700 hover:bg-surface-200" aria-label="Sonraki ay" @click="ayiKaydir(1)">
+            <button
+              type="button"
+              class="flex size-9 items-center justify-center rounded-xl bg-surface-100 text-surface-700 hover:bg-surface-200"
+              aria-label="Sonraki ay"
+              @click="ayiKaydir(1)"
+            >
               <i class="pi pi-angle-right" />
             </button>
           </header>
           <div class="grid grid-cols-7 text-center">
-            <span v-for="(gun, i) in haftaGunleri" :key="i" class="pb-1.5 text-xs font-semibold text-surface-500">{{ gun }}</span>
+            <span
+              v-for="(gun, i) in haftaGunleri"
+              :key="i"
+              class="pb-1.5 text-xs font-semibold text-surface-500"
+              >{{ gun }}</span
+            >
             <button
               v-for="(gun, i) in takvimGunleri"
               :key="i"
@@ -326,7 +356,9 @@ function menudenGit(ad: string): void {
                 gun.secili ? 'bg-primary-600 font-bold text-white' : 'hover:bg-primary-50',
                 gun.bugun && !gun.secili ? 'ring-1 ring-primary-500' : '',
               ]"
-              :aria-label="new Intl.DateTimeFormat('tr-TR', { dateStyle: 'full' }).format(gun.tarih)"
+              :aria-label="
+                new Intl.DateTimeFormat('tr-TR', { dateStyle: 'full' }).format(gun.tarih)
+              "
               :aria-pressed="gun.secili"
               @click="seciliTarih = gun.tarih"
             >
