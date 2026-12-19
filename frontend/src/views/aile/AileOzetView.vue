@@ -301,8 +301,9 @@ const gunMetni = (gun: number | null | undefined) =>
         </p>
       </section>
 
+      <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
       <!-- Giderler -->
-      <section class="kart p-4 sm:p-5">
+      <section class="kart p-4 sm:p-5 lg:col-span-2">
         <div class="mb-2 flex items-baseline justify-between">
           <h2 class="bolum-etiketi">Kategorilere göre gider</h2>
           <RouterLink
@@ -552,7 +553,7 @@ const gunMetni = (gun: number | null | undefined) =>
 
       <section
         v-if="ozet.gider.taksitler.length || ozet.gider.sonraki_taksitler.length"
-        class="kart p-2"
+        class="kart p-2 lg:col-span-2"
         data-test="taksit-akordiyon"
       >
         <Accordion
@@ -703,6 +704,7 @@ const gunMetni = (gun: number | null | undefined) =>
         </p>
       </section>
 
+      </div>
       <details class="kart p-4 text-sm text-surface-600">
         <summary class="cursor-pointer font-semibold text-surface-800">
           Toplamlar nasıl hesaplanıyor?
