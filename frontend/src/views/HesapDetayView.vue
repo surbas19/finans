@@ -3,7 +3,6 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import Menu from 'primevue/menu'
-import Message from 'primevue/message'
 import Skeleton from 'primevue/skeleton'
 import { useConfirm } from 'primevue/useconfirm'
 import { useToast } from 'primevue/usetoast'
@@ -68,7 +67,7 @@ const temettuPlanlari = ref<TemettuPlani[]>([])
 const hesaplar = ref<HesapOzeti[]>([])
 /** İşlem eklenince / silinince performans grafiği yenilenir */
 const yenile = ref(0)
-const bulunamadi = ref(false)
+const yuklemeHatasi = ref(false)
 const hesapFormuAcik = ref(false)
 const islemFormuAcik = ref(false)
 const topluAcik = ref(false)
@@ -106,6 +105,7 @@ watch(
 )
 
 async function yukle(): Promise<void> {
+  yuklemeHatasi.value = false
   try {
     const veri = await sonIstek(() => finansApi.hesap(props.id))
     if (veri === undefined) return
@@ -114,7 +114,7 @@ async function yukle(): Promise<void> {
     dagilim.value = veri.dagilim
     islemler.value = veri.islemler
   } catch {
-    bulunamadi.value = true
+    yuklemeHatasi.value = true
   }
 }
 
@@ -275,6 +275,7 @@ const temettuSayfasi = () => router.push({ name: 'temettu' })
 
 <template>
   <div class="hesap-detay flex flex-col gap-3">
+    <template v-if="!yuklemeHatasi">
     <!-- Hesaplar arası şerit (birden çok hesap varsa) -->
     <HesapSeridi
       v-if="hesaplar.length > 1"
@@ -340,14 +341,11 @@ const temettuSayfasi = () => router.push({ name: 'temettu' })
         <Menu ref="menu" :model="menuOgeleri" popup />
       </header>
 
-      <template v-if="!bulunamadi">
-        <HesapDegerKarti v-if="hesap" :hesap="hesap" :seri="seri" />
-        <Skeleton v-else height="10rem" border-radius="1.5rem" />
-      </template>
+      <HesapDegerKarti v-if="hesap" :hesap="hesap" :seri="seri" />
+      <Skeleton v-else height="10rem" border-radius="1.5rem" />
     </div>
 
-    <Message v-if="bulunamadi" severity="error">Hesap bulunamadı.</Message>
-    <template v-else>
+    <template>
       <!-- Hap sekmeler; dar ekranda yana kayar -->
       <nav
         class="-mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]"
@@ -549,6 +547,17 @@ const temettuSayfasi = () => router.push({ name: 'temettu' })
       :pozisyon="aktarPozisyon"
       @aktarildi="islemDegisti"
     />
+    </template>
+    <div
+      v-else
+      class="kart flex flex-col items-start gap-3 p-4 text-sm text-surface-700"
+      role="alert"
+      aria-live="polite"
+      data-test="hesap-yukleme-hatasi"
+    >
+      <p>Hesap detayı yüklenemedi. Hesap olmayabilir veya bağlantı sorunu yaşanıyor.</p>
+      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yukle" />
+    </div>
   </div>
 </template>
 
