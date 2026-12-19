@@ -9,7 +9,7 @@ Yayın bekleyen yok. Canlı sürüm: `43df8ba` (işlem özeti kartı, 2026-12-19
 
 - Dal: `codex/yeni-finans-surumu` (canlı `main`'den ayrı).
 - Durum: Navigasyon/görsel temel, giriş ekranı ve Hane özetinin ilk geniş ekran düzenlemesi uygulandı. Hane / Bütçe / Portföy / Kayıtlar masaüstü menüsü, mobil alt gezinme + Menü takvimi, günlük kayıtlara öncelik veren hızlı ekle sırası ve bütçe iç sekmesiz düzen hazır. Hane özetinde yardımcı kartlar masaüstünde iki sütun, telefonda tek sütun. API/domain hesaplamaları değiştirilmedi; hane verisi incelenmedi.
-- Yapılanlar: `main` güncel tutuldu; yeni dal açıldı. Tüm ana işlevler için koruma listesi plana yazıldı. Type-check, değişen dosyalarda Oxlint ve ESLint, üretim derlemesi başarılı. Gezinme ve Hane özeti commitleri GitHub'a gönderildi; son kod commit'i `ef69e1d`.
+- Yapılanlar: `main` güncel tutuldu; yeni dal açıldı. Tüm ana işlevler için koruma listesi plana yazıldı. Type-check, değişen dosyalarda Oxlint ve ESLint, üretim derlemesi başarılı. Gezinme, Hane özeti ve giriş ekranı commitleri GitHub'a gönderildi; son kod commit'i `6bb3f9c`. Giriş ekranı masaüstü ve 390 px mobil görünümde açılarak kontrol edildi.
 - Sıradaki adım: Hane ve Portföy özetlerinin görsel/iş akışı incelemesini sürdür; kart/ekstre, nakit ve gelir-gider akışlarını rota/eğri durumlarıyla doğrula; diğer sayfaları yeni görsel sisteme uyarla.
 - Gerekli kontroller: `cd frontend && npm run type-check`; ilgili Vue dosyaları için Oxlint/ESLint; `npm run build-only`.
 - Yayın: yalnızca bu dala commit/push; `main`'e merge ve canlı deploy yok.
