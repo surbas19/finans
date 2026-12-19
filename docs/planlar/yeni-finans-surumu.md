@@ -108,5 +108,6 @@ Masaüstünde ana bölümler görünür bir kenar navigasyonunda, telefonda en s
 - Ekstre aktarım merkezinde API / bağlantı hatası olduğunda sonsuz yükleme iskeleti yerine tekrar deneme sunulur.
 - Kart, kart ekstresi ve banka ekstresi detaylarında 404 ile geçici API hatası ayrılır; geçici hatada tekrar deneme gösterilir.
 - Bütçe ayarları ve Silinenler listesinin yükleme hataları da kullanıcıya gösterilir ve tekrar denenebilir.
+- Kart işlemleri listesi; arama, dönem ve filtrelerle yüklenirken bağlantı hatası oluşursa yeniden yükleme sunar.
 - Kontroller: `npm run type-check`, değişen Vue/tema dosyalarında Oxlint ve ESLint, `npm run build-only` başarılı.
 - Kalan: ekran bazlı işlev matrisini rotalardaki eylemlerle doğrula; Hane ve Portföy özetlerini ve sık kullanılan bütçe/ekstre akışlarını yenile; responsive ve erişilebilirlik görsel incelemesi; tüm ana/alt rotaları son kontrolden geçir.
