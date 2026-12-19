@@ -259,7 +259,7 @@ body::before {
 .finans-marka { display:inline-flex; align-items:center; gap:.65rem; flex:none; color:var(--p-surface-900); font-size:1.05rem; font-weight:800; letter-spacing:-.035em; }
 .finans-marka-isaret { display:grid; width:2.35rem; height:2.35rem; place-items:center; border-radius:.8rem; color:white; background:linear-gradient(145deg,#10b981,#047857); box-shadow:0 5px 14px #05966935; }
 .finans-sayfa-kimligi { min-width:0; padding-left:1rem; border-left:1px solid var(--p-surface-200); }
-.finans-sayfa-kimligi>span { display:block; color:var(--p-surface-500); font-size:.68rem; font-weight:650; letter-spacing:.07em; text-transform:uppercase; }
+.finans-sayfa-kimligi>span { display:block; color:var(--p-surface-500); font-size:.75rem; font-weight:650; letter-spacing:.07em; text-transform:uppercase; }
 .finans-sayfa-kimligi h1 { overflow:hidden; margin:0; color:var(--p-surface-900); font-size:1rem; font-weight:750; text-overflow:ellipsis; white-space:nowrap; }
 .finans-ust-eylemler { display:flex; align-items:center; gap:.65rem; margin-left:auto; }
 .finans-hizli-ekle { display:inline-flex; align-items:center; gap:.5rem; min-height:2.65rem; padding:0 1rem; border:0; border-radius:999px; color:white; background:#047857; font-size:.85rem; font-weight:700; box-shadow:0 5px 12px #04785725; }
@@ -271,8 +271,8 @@ body::before {
 .finans-kenar-menu { position:sticky; top:4.25rem; display:flex; height:calc(100dvh - 4.25rem); flex-direction:column; border-right:1px solid var(--p-surface-200); background:var(--p-surface-0); }
 .finans-nav-listesi { flex:1; overflow:auto; padding:1.1rem .8rem; }
 .finans-nav-grup { margin-bottom:1.3rem; }
-.finans-nav-grup h2,.finans-mobil-menu-grup h2 { margin:0 0 .45rem; padding:0 .7rem; color:var(--p-surface-500); font-size:.66rem; font-weight:750; letter-spacing:.11em; }
-.finans-nav-satiri { display:flex; align-items:center; gap:.7rem; min-height:2.55rem; margin:.12rem 0; padding:0 .75rem; border-radius:.7rem; color:var(--p-surface-600); font-size:.82rem; font-weight:570; transition:background .16s,color .16s; }
+.finans-nav-grup h2,.finans-mobil-menu-grup h2 { margin:0 0 .45rem; padding:0 .7rem; color:var(--p-surface-500); font-size:.75rem; font-weight:750; letter-spacing:.11em; }
+.finans-nav-satiri { display:flex; align-items:center; gap:.7rem; min-height:2.75rem; margin:.12rem 0; padding:0 .75rem; border-radius:.7rem; color:var(--p-surface-600); font-size:.82rem; font-weight:570; transition:background .16s,color .16s; }
 .finans-nav-satiri>i { width:1.1rem; color:var(--p-surface-500); font-size:.95rem; text-align:center; }
 .finans-nav-satiri:hover { color:var(--p-surface-900); background:var(--p-surface-100); }
 .finans-nav-satiri.finans-nav-secili { color:#047857; background:#ecfdf5; font-weight:720; }
@@ -281,13 +281,13 @@ body::before {
 .finans-kullanici-karti.finans-kullanici-secili { background:#ecfdf5; color:#047857; }
 .finans-kullanici-karti>span { display:flex; min-width:0; flex:1; flex-direction:column; }
 .finans-kullanici-karti b { overflow:hidden; font-size:.78rem; text-overflow:ellipsis; white-space:nowrap; }
-.finans-kullanici-karti small { color:var(--p-surface-500); font-size:.68rem; }
+.finans-kullanici-karti small { color:var(--p-surface-500); font-size:.75rem; }
 .finans-icerik { min-width:0; padding:1.5rem clamp(1rem,2.7vw,2.5rem) 3rem; }
 .finans-icerik-sinirli { width:100%; max-width:1440px; min-width:0; margin:auto; }
 .finans-detay-geri { align-items:center; gap:.4rem; margin:0 0 1rem; padding:.4rem .7rem; border:0; border-radius:.6rem; color:var(--p-surface-600); background:transparent; font-size:.8rem; font-weight:650; }
 .finans-detay-geri:hover { background:var(--p-surface-100); }
 .finans-mobil-alt-menu { position:fixed; z-index:40; right:0; bottom:0; left:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:end; padding:.35rem .35rem calc(.35rem + env(safe-area-inset-bottom)); border-top:1px solid var(--p-surface-200); background:color-mix(in srgb,var(--p-surface-0) 95%,transparent); backdrop-filter:blur(18px); }
-.finans-mobil-alt-menu>a,.finans-mobil-alt-menu>button:not(.finans-alt-arti) { display:flex; min-width:0; min-height:3.1rem; flex-direction:column; align-items:center; justify-content:center; gap:.2rem; border:0; border-radius:.75rem; color:var(--p-surface-500); background:transparent; font:inherit; font-size:.66rem; font-weight:650; }
+.finans-mobil-alt-menu>a,.finans-mobil-alt-menu>button:not(.finans-alt-arti) { display:flex; min-width:0; min-height:3.1rem; flex-direction:column; align-items:center; justify-content:center; gap:.2rem; border:0; border-radius:.75rem; color:var(--p-surface-500); background:transparent; font:inherit; font-size:.75rem; font-weight:650; }
 .finans-mobil-alt-menu>a>i,.finans-mobil-alt-menu>button>i { font-size:1.15rem; }
 .finans-mobil-alt-menu .finans-alt-secili { color:#047857!important; }
 .finans-alt-arti { display:grid; width:3.15rem; height:3.15rem; place-self:center; transform:translateY(-.5rem); place-items:center; border:4px solid var(--p-surface-0); border-radius:50%; color:white; background:linear-gradient(145deg,#10b981,#047857); box-shadow:0 5px 16px #04785740; }
@@ -301,13 +301,14 @@ body::before {
 .finans-takvim { padding:.8rem; border:1px solid var(--p-surface-200); border-radius:1rem; background:var(--p-surface-50); }
 .finans-takvim>header { display:flex; align-items:center; justify-content:space-between; margin-bottom:.5rem; }
 .finans-takvim>header h2 { margin:0; color:var(--p-surface-800); font-size:.85rem; font-weight:700; text-transform:capitalize; }
-.finans-takvim>header button { display:grid; width:2rem; height:2rem; place-items:center; border:0; border-radius:.6rem; color:var(--p-surface-600); background:var(--p-surface-100); }
-.finans-takvim-gunu { display:grid; min-height:2rem; place-items:center; border:0; border-radius:.55rem; color:var(--p-surface-700); background:transparent; font-size:.76rem; }
+.finans-takvim>header button { display:grid; width:2.75rem; height:2.75rem; place-items:center; border:0; border-radius:.6rem; color:var(--p-surface-600); background:var(--p-surface-100); }
+.finans-takvim-gunu { display:grid; min-height:2.75rem; place-items:center; border:0; border-radius:.55rem; color:var(--p-surface-700); background:transparent; font-size:.76rem; }
 .finans-takvim-gunu:hover { background:var(--p-surface-200); }
 .finans-takvim-baska-ay { color:var(--p-surface-400); }
 .finans-takvim-secili { color:white; background:#047857; font-weight:750; }
 .finans-takvim-bugun { color:#047857; box-shadow:inset 0 0 0 1px #10b981; font-weight:750; }
 .finans-menu-cikis { color:#b91c1c; }
+.finans-nav-satiri:focus-visible,.finans-kullanici-karti:focus-visible,.finans-mobil-alt-menu>a:focus-visible,.finans-mobil-alt-menu>button:focus-visible,.finans-mobil-menu button:focus-visible,.finans-takvim button:focus-visible { outline:2px solid var(--p-primary-500); outline-offset:2px; }
 @media (max-width:767px) {
   :root { --ust-yukseklik: calc(3.65rem + env(safe-area-inset-top)); }
   .finans-ustbar-ic { min-height:3.65rem; gap:.55rem; padding:0 .8rem; }
@@ -343,7 +344,7 @@ html.koyu .finans-takvim-bugun { color:#6ee7b7; box-shadow:inset 0 0 0 1px #34d3
 .finans-giris-tanitim { position:relative; display:flex; min-height:17rem; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; padding:2rem 1.5rem; color:white; background:radial-gradient(24rem 18rem at 85% 10%,#34d39955,transparent 70%),linear-gradient(145deg,#064e3b,#022c22); text-align:center; }
 .finans-giris-logo { display:grid; width:3.25rem; height:3.25rem; place-items:center; border:1px solid #ffffff40; border-radius:1rem; background:#ffffff18; box-shadow:0 8px 24px #022c2233; }
 .finans-giris-logo img { width:2.25rem; height:2.25rem; }
-.finans-giris-ust-yazi { margin:.9rem 0 .1rem; color:#a7f3d0; font-size:.68rem; font-weight:750; letter-spacing:.16em; }
+.finans-giris-ust-yazi { margin:.9rem 0 .1rem; color:#a7f3d0; font-size:.75rem; font-weight:750; letter-spacing:.16em; }
 .finans-giris-tanitim h1 { margin:0; font-size:2rem; font-weight:850; letter-spacing:-.04em; }
 .finans-giris-aciklama { max-width:21rem; margin:.45rem 0 0; color:#d1fae5; font-size:.92rem; line-height:1.55; }
 .finans-giris-ozellikler { display:flex; flex-wrap:wrap; justify-content:center; gap:.5rem; margin-top:1.15rem; }
