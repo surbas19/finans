@@ -126,7 +126,7 @@ const gorunenAy = ref(new Date(bugun.getFullYear(), bugun.getMonth(), 1))
 const ayBasligi = computed(() =>
   new Intl.DateTimeFormat('tr-TR', { month: 'long', year: 'numeric' }).format(gorunenAy.value),
 )
-const haftaGunleri = ['P', 'S', 'Ç', 'P', 'C', 'C', 'P']
+const haftaGunleri = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz']
 const takvimGunleri = computed(() => {
   const ilkGun = new Date(gorunenAy.value.getFullYear(), gorunenAy.value.getMonth(), 1)
   const pazartesiOfseti = (ilkGun.getDay() + 6) % 7
@@ -236,17 +236,24 @@ function menudenGit(ad: string): void {
               <span>{{ sayfa.etiket }}</span>
             </RouterLink>
           </section>
-          <RouterLink
-            v-if="auth.yonetici"
-            :to="{ name: 'yonetim' }"
-            class="finans-nav-satiri"
-            :class="{ 'finans-nav-secili': bolum === 'yonetim' }"
-            :aria-current="bolum === 'yonetim' ? 'page' : undefined"
-          >
-            <i class="pi pi-shield" aria-hidden="true" /><span>Yönetim</span>
-          </RouterLink>
+          <section v-if="auth.yonetici" class="finans-nav-grup">
+            <h2>YÖNETİM</h2>
+            <RouterLink
+              :to="{ name: 'yonetim' }"
+              class="finans-nav-satiri"
+              :class="{ 'finans-nav-secili': bolum === 'yonetim' }"
+              :aria-current="bolum === 'yonetim' ? 'page' : undefined"
+            >
+              <i class="pi pi-shield" aria-hidden="true" /><span>Yönetim</span>
+            </RouterLink>
+          </section>
         </nav>
-        <RouterLink :to="{ name: 'profil' }" class="finans-kullanici-karti">
+        <RouterLink
+          :to="{ name: 'profil' }"
+          class="finans-kullanici-karti"
+          :class="{ 'finans-kullanici-secili': bolum === 'profil' }"
+          :aria-current="bolum === 'profil' ? 'page' : undefined"
+        >
           <KisiResmi :ad="auth.kullanici?.ad_soyad ?? ''" :resim="auth.kullanici?.resim" />
           <span><b>{{ auth.kullanici?.ad_soyad }}</b><small>Profil ve görünüm</small></span>
           <i class="pi pi-angle-right" aria-hidden="true" />
@@ -357,14 +364,20 @@ function menudenGit(ad: string): void {
             >{{ gun.gun }}</button>
           </div>
         </section>
-        <button
-          v-if="auth.yonetici"
-          type="button"
-          class="finans-mobil-menu-yonetim"
-          @click="menudenGit('yonetim')"
-        >
-          <i class="pi pi-shield" /> Yönetim
-        </button>
+        <section v-if="auth.yonetici" class="finans-mobil-menu-grup">
+          <h2>YÖNETİM</h2>
+          <button type="button" @click="menudenGit('yonetim')">
+            <i class="pi pi-shield" /><span>Yönetim</span>
+            <i class="pi pi-angle-right finans-menu-ok" aria-hidden="true" />
+          </button>
+        </section>
+        <section class="finans-mobil-menu-grup">
+          <h2>HESAP</h2>
+          <button type="button" @click="menudenGit('profil')">
+            <i class="pi pi-user" /><span>Profil ve görünüm</span>
+            <i class="pi pi-angle-right finans-menu-ok" aria-hidden="true" />
+          </button>
+        </section>
         <button type="button" class="finans-menu-cikis" data-test="menu-cikis" @click="cikis">
           <i class="pi pi-sign-out" /> Çıkış yap
         </button>
