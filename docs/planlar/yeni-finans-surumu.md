@@ -110,4 +110,27 @@ Masaüstünde ana bölümler görünür bir kenar navigasyonunda, telefonda en s
 - Bütçe ayarları ve Silinenler listesinin yükleme hataları da kullanıcıya gösterilir ve tekrar denenebilir.
 - Kart işlemleri listesi; arama, dönem ve filtrelerle yüklenirken bağlantı hatası oluşursa yeniden yükleme sunar.
 - Kontroller: `npm run type-check`, değişen Vue/tema dosyalarında Oxlint ve ESLint, `npm run build-only` başarılı.
-- Kalan: ekran bazlı işlev matrisini rotalardaki eylemlerle doğrula; Hane ve Portföy özetlerini ve sık kullanılan bütçe/ekstre akışlarını yenile; responsive ve erişilebilirlik görsel incelemesi; tüm ana/alt rotaları son kontrolden geçir.
+- Kalan: oturumlu örnek/test verisiyle ana etkileşim akışları, Hane/Portföy özetleri ve yardımcı sayfaların görsel kontrolü; responsive taşma ve klavye erişimi; son rota/derleme kontrolü. Mevcut oturum gerçek finans verilerinden arındırılmış bir test hesabı sağlamadığı için runtime görsel doğrulama yapılmadı.
+
+## Rota ve eylem kapsamı
+
+Bu tablo, yeni kabuktaki statik rota ve erişim noktası incelemesidir. İşlemlerin runtime'da oturum açmış hane verisiyle uçtan uca denenmiş olduğu anlamına gelmez.
+
+| Alan | Rota / erişim | Korunan ana işler |
+|---|---|---|
+| Misafir | `/giris`, `/sifre-unuttum`, `/sifre-sifirla` | Oturum açma, e-posta/kurtarma koduyla parola sıfırlama |
+| Hane | `/` → `/aile` | Hane bütçe özeti, yaklaşan ödemeler, ev nakdi, altın/döviz günü; hızlı ekle |
+| Bütçe | `/aile/gelir-gider` | Gelir ve gider ekleme/düzeltme, düzenli ve beklenen kayıtlar, nakit harcamalar/ödeme yeri |
+| Bütçe | `/aile/kartlar`, `/aile/kartlar/:id` | Kartlar, ekstre/son ödeme, kart hareketi, kartla ödenen faturalar |
+| Bütçe | `/aile/ekstreler`, `/aile/ekstreler/:id`, `/aile/hesap-ekstreleri/:id` | PDF, harici JSON ve elle ekstre; inceleme/onay/onayı kaldırma; banka ekstresi önizleme |
+| Bütçe | `/aile/taksitler`, `/aile/faturalar`, `/aile/islemler` | Taksit dönemi; fatura/sağlayıcı; kart hareketi arama, dönem ve kategori işlemleri |
+| Bütçe | `/aile/borclar`, `/aile/tasarruf` | Borç/alacak ve kısmi ödeme; tasarruf, düzeltme ve tasarruf günleri |
+| Kayıtlar | `/aile/defter`, `/aile/silinenler`, `/aile/ayarlar` | Mühürlü aylık defter ve sonradan değişiklikler; silinen kayıt arşivi; hane tanımları |
+| Portföy | `/portfoy`, `/hesaplar`, `/hesaplar/:id`, `/islemler` | Özet, hesap/pozisyon, işlem ekle-düzelt-sil, toplu ekle, aktarım ve dahil/hariç |
+| Portföy | `/temettu`, `/izleme`, `/varliklar/:id` | Temettü/bedelsiz ve plan; kişisel izleme listesi; varlık fiyat/geçmişi |
+| Hesap | `/profil`, `/yonetim` | Profil/tema; yönetici kullanıcı-hane, fiyat kaynakları ve zekât (yönetici koruması) |
+| Hızlı ekle | Üst çubuk, mobil alt çubuk `+` | Nakit harcama, gelir, portföy işlemi, ekstre, tasarruf, borç/alacak, portföy özeti |
+
+Eski `/aile/gelirler` ve `/aile/giderler` adresleri tek Gelir/Gider ekranındaki ilgili panele yönlenir; eski kök `/?hesap=...` portföy özetine yönlenir; eski `/aile/zekat` yönetimdeki zekât sekmesine gider. Diğer bilinmeyen adresler Hane özetine yönlenir. Masaüstü menüsü ve mobil Menü tüm ana bölüm rotalarını sunar; mobil alt çubuk Hane, Portföy, hızlı ekle ve Hesaplar kısayollarını taşır.
+
+Statik rota eşlemesi tamamlandı. Kalan doğrulama: oturumlu uygulamada her ana akışın etkileşim/boş/hata durumlarını görsel olarak kontrol et ve mobil/masaüstü taşma ile klavye erişimini son turda incele. Gerçek aile hesaplarına ve finansal kayıtlara bakmadan bu kontrol tamamlanmış sayılmayacak; erişim olmadan yalnızca yerel derleme ve kod incelemesi raporlanır.
