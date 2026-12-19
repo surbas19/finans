@@ -25,6 +25,7 @@ import { kartDegradesi } from '@/utils/kartRengi'
  */
 const aile = useAileStore()
 const ekstreler = ref<Ekstre[] | null>(null)
+const yuklemeHatasi = ref(false)
 const kartFormuAcik = ref(false)
 const yukleAcik = ref(false)
 const elleAcik = ref(false)
@@ -48,10 +49,26 @@ function elleAc(kartId: number | null = null): void {
 const bankaAdi = (k: Kart): string => aile.bankaAdi(k.banka_id)
 
 async function yukle(): Promise<void> {
-  await aile.yukle()
-  ekstreler.value = await aileApi.ekstreler()
+  yuklemeHatasi.value = false
+  try {
+    await aile.yukle()
+    ekstreler.value = await aileApi.ekstreler()
+  } catch {
+    yuklemeHatasi.value = true
+  }
 }
-onMounted(yukle)
+
+async function yenidenYukle(): Promise<void> {
+  yuklemeHatasi.value = false
+  try {
+    await aile.yukle(true)
+    ekstreler.value = await aileApi.ekstreler()
+  } catch {
+    yuklemeHatasi.value = true
+  }
+}
+
+onMounted(() => void yukle())
 
 const bekleyenler = computed(() => (ekstreler.value ?? []).filter((e) => e.durum === 'taslak'))
 
@@ -194,7 +211,17 @@ function sonEkstre(kartId: number): Ekstre | undefined {
       </ul>
     </section>
 
-    <div v-if="ekstreler === null" class="flex flex-col gap-3">
+    <div
+      v-if="yuklemeHatasi"
+      class="kart flex flex-col items-start gap-3 p-4 text-sm text-surface-700"
+      role="alert"
+      aria-live="polite"
+      data-test="kartlar-yukleme-hatasi"
+    >
+      <p>Kartlar ve ekstreler yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
+      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yenidenYukle" />
+    </div>
+    <div v-else-if="ekstreler === null" class="flex flex-col gap-3">
       <Skeleton v-for="n in 3" :key="n" height="5rem" border-radius="1.5rem" />
     </div>
     <BosDurum

@@ -50,6 +50,7 @@ const router = useRouter()
 const sonIstek = useSonIstek()
 const donem = ref(buAy())
 const ozet = ref<AylikOzet | null>(null)
+const yuklemeHatasi = ref(false)
 const kaynaklar = ref<GelirKaynagi[]>([])
 const gelirFormuAcik = ref(false)
 const varsayilan = ref<Partial<GelirGirdisi> | undefined>()
@@ -81,18 +82,31 @@ function tasarrufAc(): void {
 }
 
 async function yukle(): Promise<void> {
-  const veri = await sonIstek(() =>
-    Promise.all([aileApi.ozet(donem.value), aileApi.kaynaklar(), aileApi.giderKaynaklari()]),
-  )
-  if (veri === undefined) return
-  ozet.value = veri[0]
-  kaynaklar.value = veri[1]
-  giderKaynaklari.value = veri[2]
+  try {
+    const veri = await sonIstek(() =>
+      Promise.all([aileApi.ozet(donem.value), aileApi.kaynaklar(), aileApi.giderKaynaklari()]),
+    )
+    if (veri === undefined) return
+    ozet.value = veri[0]
+    kaynaklar.value = veri[1]
+    giderKaynaklari.value = veri[2]
+    yuklemeHatasi.value = false
+  } catch {
+    yuklemeHatasi.value = true
+  }
 }
-onMounted(async () => {
-  await aile.yukle()
-  await yukle()
-})
+
+async function yenidenYukle(): Promise<void> {
+  yuklemeHatasi.value = false
+  try {
+    await aile.yukle(true)
+    await yukle()
+  } catch {
+    yuklemeHatasi.value = true
+  }
+}
+
+onMounted(() => void yenidenYukle())
 watch(donem, () => {
   ozet.value = null
   void yukle()
@@ -201,7 +215,17 @@ const gunMetni = (gun: number | null | undefined) =>
 <template>
   <div class="flex flex-col gap-4">
     <AySecici v-model="donem" :ileri-sinir="null" class="ay-carki-yapiskan" />
-    <Skeleton v-if="!ozet" height="10rem" border-radius="1.5rem" />
+    <div
+      v-if="yuklemeHatasi"
+      class="kart flex flex-col items-start gap-3 p-4 text-sm text-surface-700"
+      role="alert"
+      aria-live="polite"
+      data-test="butce-ozeti-yukleme-hatasi"
+    >
+      <p>Hane özeti yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
+      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yenidenYukle" />
+    </div>
+    <Skeleton v-else-if="!ozet" height="10rem" border-radius="1.5rem" />
     <template v-else>
       <!-- Uyarılar: tek satırda sayaçlar; dokununca liste -->
       <button

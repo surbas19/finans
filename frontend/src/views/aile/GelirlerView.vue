@@ -31,6 +31,7 @@ const aile = useAileStore()
 const props = defineProps<{ donem: string }>()
 const gelirler = ref<Gelir[] | null>(null)
 const ozet = ref<GelirOzeti | null>(null)
+const yuklemeHatasi = ref(false)
 const kaynaklar = ref<GelirKaynagi[]>([])
 const sonIstek = useSonIstek()
 
@@ -41,19 +42,31 @@ const kaynakFormuAcik = ref(false)
 const duzenlenenKaynak = ref<GelirKaynagi | null>(null)
 
 async function yukle(): Promise<void> {
-  const veri = await sonIstek(() =>
-    Promise.all([aileApi.gelirler({ donem: props.donem }), aileApi.kaynaklar()]),
-  )
-  if (veri === undefined) return
-  gelirler.value = veri[0].gelirler
-  ozet.value = veri[0].ozet
-  kaynaklar.value = veri[1]
+  try {
+    const veri = await sonIstek(() =>
+      Promise.all([aileApi.gelirler({ donem: props.donem }), aileApi.kaynaklar()]),
+    )
+    if (veri === undefined) return
+    gelirler.value = veri[0].gelirler
+    ozet.value = veri[0].ozet
+    kaynaklar.value = veri[1]
+    yuklemeHatasi.value = false
+  } catch {
+    yuklemeHatasi.value = true
+  }
 }
 
-onMounted(async () => {
-  await aile.yukle()
-  await yukle()
-})
+async function yenidenYukle(): Promise<void> {
+  yuklemeHatasi.value = false
+  try {
+    await aile.yukle(true)
+    await yukle()
+  } catch {
+    yuklemeHatasi.value = true
+  }
+}
+
+onMounted(() => void yenidenYukle())
 watch(
   () => props.donem,
   () => {
@@ -148,7 +161,17 @@ function kaynakAdi(id: number | null): string {
       </div>
     </section>
 
-    <div v-if="gelirler === null" class="flex flex-col gap-3">
+    <div
+      v-if="yuklemeHatasi"
+      class="kart flex flex-col items-start gap-3 p-4 text-sm text-surface-700"
+      role="alert"
+      aria-live="polite"
+      data-test="gelir-yukleme-hatasi"
+    >
+      <p>Gelirler yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
+      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yenidenYukle" />
+    </div>
+    <div v-else-if="gelirler === null" class="flex flex-col gap-3">
       <Skeleton v-for="n in 3" :key="n" height="5rem" border-radius="1.5rem" />
     </div>
     <template v-else>

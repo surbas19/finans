@@ -34,6 +34,7 @@ import { donemEtiketi } from '@/utils/donem'
 const aile = useAileStore()
 const props = defineProps<{ donem: string }>()
 const ozet = ref<AylikOzet | null>(null)
+const yuklemeHatasi = ref(false)
 const kaynaklar = ref<GiderKaynagi[]>([])
 const sonIstek = useSonIstek()
 const odemeKaynaklari = ref<OdemeKaynaklari | null>(null)
@@ -46,25 +47,37 @@ const duzenlenenKaynak = ref<GiderKaynagi | null>(null)
 const elleAcik = ref(false)
 
 async function yukle(): Promise<void> {
-  const veri = await sonIstek(() =>
-    Promise.all([
-      aileApi.ozet(props.donem),
-      aileApi.giderKaynaklari(),
-      odemeKaynaklari.value
-        ? Promise.resolve(odemeKaynaklari.value)
-        : aileApi.odemeKaynaklari().catch(() => null),
-    ]),
-  )
-  if (veri === undefined) return
-  ozet.value = veri[0]
-  kaynaklar.value = veri[1]
-  odemeKaynaklari.value = veri[2]
+  try {
+    const veri = await sonIstek(() =>
+      Promise.all([
+        aileApi.ozet(props.donem),
+        aileApi.giderKaynaklari(),
+        odemeKaynaklari.value
+          ? Promise.resolve(odemeKaynaklari.value)
+          : aileApi.odemeKaynaklari().catch(() => null),
+      ]),
+    )
+    if (veri === undefined) return
+    ozet.value = veri[0]
+    kaynaklar.value = veri[1]
+    odemeKaynaklari.value = veri[2]
+    yuklemeHatasi.value = false
+  } catch {
+    yuklemeHatasi.value = true
+  }
 }
 
-onMounted(async () => {
-  await aile.yukle()
-  await yukle()
-})
+async function yenidenYukle(): Promise<void> {
+  yuklemeHatasi.value = false
+  try {
+    await aile.yukle(true)
+    await yukle()
+  } catch {
+    yuklemeHatasi.value = true
+  }
+}
+
+onMounted(() => void yenidenYukle())
 watch(
   () => props.donem,
   () => {
@@ -156,7 +169,17 @@ function odemeYeriAdi(g: DuzenliGider): string {
       </div>
     </div>
 
-    <Skeleton v-if="!ozet" height="10rem" border-radius="1.5rem" />
+    <div
+      v-if="yuklemeHatasi"
+      class="kart flex flex-col items-start gap-3 p-4 text-sm text-surface-700"
+      role="alert"
+      aria-live="polite"
+      data-test="gider-yukleme-hatasi"
+    >
+      <p>Giderler yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
+      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yenidenYukle" />
+    </div>
+    <Skeleton v-else-if="!ozet" height="10rem" border-radius="1.5rem" />
     <template v-else>
       <section class="koyu-kart grid grid-cols-2 gap-2 p-4 sm:grid-cols-3 sm:p-5">
         <div class="col-span-2 sm:col-span-1">

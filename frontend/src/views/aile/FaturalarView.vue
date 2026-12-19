@@ -35,6 +35,7 @@ const sonIstek = useSonIstek()
 const donem = ref(buAy())
 const ozet = ref<FaturaAyOzeti | null>(null)
 const faturalar = ref<Fatura[] | null>(null)
+const yuklemeHatasi = ref(false)
 const turId = ref<number | null>(null)
 
 const formAcik = ref(false)
@@ -50,18 +51,30 @@ const baglanan = ref<Fatura | null>(null)
 const tumBagliIslemler = ref<number[]>([])
 
 async function yukle(): Promise<void> {
-  const veri = await sonIstek(() =>
-    Promise.all([aileApi.faturaOzeti(donem.value), aileApi.faturalar({ donem: donem.value })]),
-  )
-  if (veri === undefined) return
-  ozet.value = veri[0]
-  faturalar.value = veri[1].faturalar
+  try {
+    const veri = await sonIstek(() =>
+      Promise.all([aileApi.faturaOzeti(donem.value), aileApi.faturalar({ donem: donem.value })]),
+    )
+    if (veri === undefined) return
+    ozet.value = veri[0]
+    faturalar.value = veri[1].faturalar
+    yuklemeHatasi.value = false
+  } catch {
+    yuklemeHatasi.value = true
+  }
 }
 
-onMounted(async () => {
-  await aile.yukle()
-  await yukle()
-})
+async function yenidenYukle(): Promise<void> {
+  yuklemeHatasi.value = false
+  try {
+    await aile.yukle(true)
+    await yukle()
+  } catch {
+    yuklemeHatasi.value = true
+  }
+}
+
+onMounted(() => void yenidenYukle())
 watch(donem, () => {
   ozet.value = null
   faturalar.value = null
@@ -188,6 +201,19 @@ async function odendi(f: Fatura): Promise<void> {
 <template>
   <div class="flex flex-col gap-3">
     <AySecici v-model="donem" class="ay-carki-yapiskan" />
+
+    <div
+      v-if="yuklemeHatasi"
+      class="kart flex flex-col items-start gap-3 p-4 text-sm text-surface-700"
+      role="alert"
+      aria-live="polite"
+      data-test="faturalar-yukleme-hatasi"
+    >
+      <p>Faturalar yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
+      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yenidenYukle" />
+    </div>
+
+    <template v-else>
 
     <p v-if="!aile.saglayicilar.length" class="kart p-4 text-sm text-surface-600">
       Önce Ayarlar'dan fatura sağlayıcılarınızı (ör. Enerjisa, İSKİ, İGDAŞ) ve ekstrede görünen
@@ -471,5 +497,6 @@ async function odendi(f: Fatura): Promise<void> {
       :bagli-islemler="tumBagliIslemler"
       @baglandi="yukle"
     />
+    </template>
   </div>
 </template>
