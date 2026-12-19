@@ -17,7 +17,7 @@
 - [ ] TCMB döviz yedeği
 
 ## Son tamamlananlar
-- (2026-12-19) Bütçe → Taksitler sekmesi: ayın taksitleri geçen aydan kalan / bu ay yeni başlayan diye ayrı, altında gelecek ay ödenecekler; ekstresi yüklenmemiş kartın taksitleri önceki ekstreden tahmin edilir ("tahmini"), son taksit rozeti, kalan borç. Migration yok. Testler: arka uç 333, ön yüz 228.
+- (2026-12-19) Bütçe → Taksitler sekmesi: ayın taksitleri geçen aydan kalan / bu ay yeni başlayan diye ayrı, altında gelecek ay ödenecekler; ekstresi yüklenmemiş kartın taksitleri önceki ekstreden tahmin edilir ("tahmini"), son taksit rozeti, kalan borç. Migration yok. Testler: arka uç 333, ön yüz 228. Canlıda `5cdc777`.
 - (2026-12-06) Defter varlık adları belirgin yeşil başlık, kod ikincil bilgi oldu; portföy hesapları mobilde aynı yönden kayan Slide geçişi kullanıyor. Tip denetimi ve iki dosyada lint başarılı; canlıda `eb310a3`.
 - (2026-12-06) Defter Bento görünümü: ayrı aylık gelir / gider / tasarruf / kalan kutuları; portföy özeti vurgusu ve iki sütunlu yatırım kalemleri. Salt okunur kayıtlar ve alt sayfalar korundu. Canlıda `0412d1c`.
 - (2026-12-06) Masaüstü ana içerik 1440 px ile sınırlandı ve ortalandı; üst başlık çubuğu tam genişlikte, mobil düzen aynı kaldı. Ön yüz tip denetimi ve lint başarılı.
