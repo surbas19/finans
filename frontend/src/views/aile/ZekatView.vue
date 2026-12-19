@@ -23,7 +23,7 @@ import {
   type ZekatYiliDetayi,
 } from '@/api/aile'
 import { dogrulamaHatalari, hataMesaji } from '@/api/http'
-import { sayi, tarih, tl } from '@/utils/bicim'
+import { miktar, sayi, tarih, tl } from '@/utils/bicim'
 
 /**
  * Zekât: portföydeki hesapların toplam değeri üzerinden hesap ve takip. Ekran açılınca anlık hesap otomatik yapılır
@@ -245,33 +245,33 @@ const gunMetni = computed(() => {
     <Skeleton v-if="!ayar && !hata" height="8rem" border-radius="1.5rem" />
     <Message v-else-if="!ayar" severity="error" :closable="false">{{ hata }}</Message>
     <template v-else>
-      <section class="kart flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
+      <section class="koyu-kart flex flex-wrap items-center justify-between gap-3 p-5">
         <div>
-          <p class="text-xs text-surface-500">
+          <p class="text-sm text-white/80">
             Zekât günü<template v-if="ayar.zekat_gunu.tahmini"> (tahminî)</template>
           </p>
-          <p class="text-lg font-bold text-surface-900" data-test="zekat-gunu">
+          <p class="text-[1.75rem] leading-tight font-extrabold" data-test="zekat-gunu">
             {{ tarih(ayar.zekat_gunu.tarih) }}
-            <span class="text-sm font-medium text-surface-500">· {{ gunMetni }}</span>
           </p>
-          <p class="text-xs text-surface-500">
+          <p class="mt-1 text-sm font-semibold koyu-yesil">{{ gunMetni }}</p>
+          <p class="mt-1 text-xs text-white/75">
             {{ ayar.ayar.zekat_gunu_turu === 'hicri' ? 'Hicrî' : 'Miladî' }} takvim ·
             {{
               ayar.ayar.nisab_olcutu === 'gumus'
-                ? `gümüş nisabı ${ayar.ayar.nisab_gumus_gram} gr`
-                : `altın nisabı ${ayar.ayar.nisab_altin_gram} gr`
+                ? `gümüş nisabı ${miktar(Number(ayar.ayar.nisab_gumus_gram))} gr`
+                : `altın nisabı ${miktar(Number(ayar.ayar.nisab_altin_gram))} gr`
             }}
             · %{{ sayi(ayar.ayar.oran_binde / 10) }}
           </p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <Button
-            label="Ayarlar"
-            icon="pi pi-sliders-h"
-            severity="secondary"
-            outlined
+          <button
+            type="button"
+            class="koyu-kutu flex items-center gap-2 px-3 py-2 text-sm font-semibold transition-colors hover:bg-white/10"
             @click="ayarAcik = true"
-          />
+          >
+            <i class="pi pi-sliders-h" aria-hidden="true" /> Ayarlar
+          </button>
         </div>
       </section>
 

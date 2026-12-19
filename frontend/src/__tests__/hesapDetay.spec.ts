@@ -11,6 +11,7 @@ import VarlikLogosu from '@/components/hesap/VarlikLogosu.vue'
 import DegisimHapi from '@/components/hesap/DegisimHapi.vue'
 import HesapListesi from '@/components/hesap/HesapListesi.vue'
 import HesapSeridi from '@/components/hesap/HesapSeridi.vue'
+import BolumBasligi from '@/components/BolumBasligi.vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { useYanaKaydirma } from '@/composables/useYanaKaydirma'
 import {
@@ -318,5 +319,16 @@ describe('Tasarım bütünlüğü: hesaplar arası gezinme ve ortak parçalar', 
     expect(hap(-0.4).classes()).toContain('text-red-600')
     expect(hap(-0.4).text()).toContain('-%0,4')
     expect(hap(null).text()).toBe('—')
+  })
+
+  it('bölüm başlığı: ikon kutusu rengi, başlık ve sağ yuva', () => {
+    const w = mount(BolumBasligi, {
+      props: { ikon: 'pi pi-key', baslik: 'Kurtarma kodları', renk: 'var(--p-amber-500)' },
+      slots: { default: '<a>Tümü</a>' },
+    })
+    expect(w.get('h2').text()).toBe('Kurtarma kodları')
+    expect(w.get('.ikon-kutusu').attributes('style')).toContain('--ikon-renk: var(--p-amber-500)')
+    expect(w.get('.ikon-kutusu i').classes()).toContain('pi-key')
+    expect(w.text()).toContain('Tümü')
   })
 })

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BolumBasligi from '@/components/BolumBasligi.vue'
 import { onMounted, ref } from 'vue'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
@@ -66,7 +67,7 @@ function kapat(): void {
 
 <template>
   <section class="kart flex flex-col gap-3 p-5" data-test="kurtarma-karti">
-    <h2 class="bolum-etiketi">Kurtarma kodları</h2>
+    <BolumBasligi ikon="pi pi-key" baslik="Kurtarma kodları" renk="var(--p-amber-500)" />
     <p class="text-sm text-surface-600">
       Şifrenizi unutursanız e-posta olmadan sıfırlamak için kullanılır. 8 tek kullanımlık kod
       üretilir; bir yere yazın.

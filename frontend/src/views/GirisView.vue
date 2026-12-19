@@ -38,11 +38,15 @@ async function giris(): Promise<void> {
 
 <template>
   <div class="flex min-h-dvh items-center justify-center px-4 py-10">
-    <div class="kart w-full max-w-sm p-6 sm:p-8">
-      <div class="mb-6 flex flex-col items-center gap-2 text-center">
-        <img src="/favicon.svg" alt="" class="h-14 w-14" />
-        <h1 class="text-xl font-bold text-surface-900">Finans</h1>
-        <p class="text-sm text-surface-500">Altın, döviz, hisse ve kripto takibi</p>
+    <div class="kart w-full max-w-sm overflow-hidden p-6 sm:p-8">
+      <div
+        class="koyu-kart !rounded-none -mx-6 -mt-6 mb-6 flex flex-col items-center gap-2 px-6 py-7 text-center sm:-mx-8 sm:-mt-8"
+      >
+        <span class="rounded-2xl bg-white/15 p-2 ring-1 ring-white/25"
+          ><img src="/favicon.svg" alt="" class="h-12 w-12"
+        /></span>
+        <h1 class="text-2xl font-extrabold">Finans</h1>
+        <p class="text-sm text-white/80">Altın, döviz, hisse ve kripto takibi</p>
       </div>
       <form class="flex flex-col gap-4" @submit.prevent="giris">
         <FormAlani etiket="E-posta" for="email">

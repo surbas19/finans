@@ -3,16 +3,7 @@
 > Kural: CLAUDE.md → "Kaldığın yeri kaydet". Oturum başında `git pull`'dan sonra burayı oku; dolu bir iş varsa oradan devam et.
 
 ## Yayın bekleyenler
-Yayın bekleyen yok. Canlı sürüm: `e10516e` (Portföy tasarım bütünlüğü, 2026-12-19); 2. aşama + sayı biçimi yayında olunca güncellenir.
-
-## Tasarım bütünlüğü ([planlar/tasarim-butunlugu.md](planlar/tasarim-butunlugu.md))
-İstek: Özet'te hesaba dokununca yeni hesap detayı; detayda kaydırarak hesaplar arası gezinme; hesap detayı tasarım dili tüm uygulamaya (yalnız ön yüz).
-
-- [x] 1. Ortak parçalar + Portföy (AltSekmeler hap, Özet, hesap şeridi + kaydırma, Hesaplar, İşlemler, Varlık detayı, Temettü, İzleme) → yayın
-- [x] 2. Bütçe ana ekranları (üst özet kartları `koyu-kart`) + sayı biçimi (TL / yüzde en çok 1 hane, kullanıcı isteği) → yayın
-- [ ] 3. Kalanlar (Profil, Yönetim, Ayarlar, Ekstre, Zekât, Silinenler, giriş) → yayın
-
-**Sıradaki adım:** 3. aşama (Profil, Yönetim, Bütçe Ayarlar, Ekstreler / ekstre, Zekât, Silinenler, giriş); ortak parçalar `main.css` (`koyu-kart`, `hap-sekme`, `ikon-kutusu`) ve `components/hesap/*` (`HesapListesi`, `DegisimHapi`, `VarlikLogosu`). Ekran görüntüsü: scratchpad `pw/ekran.mjs` (playwright-core + Edge); yerelde MySQL (Laragon mysqld --standalone), `php artisan serve --port=8001`, `npm run dev -- --port 5174`.
+Yayın bekleyen yok. Canlı sürüm: `da1efb6` (Bütçe tasarımı + sayı biçimi, 2026-12-19); tasarım bütünlüğü 3. aşama yayında olunca güncellenir.
 
 ## Ekstre profilleri ([planlar/ekstre-profilleri.md](planlar/ekstre-profilleri.md))
 İstek: Garanti BBVA ve Yapı Kredi ekstreleri 0 satır okuyor (tarih ay adıyla, CP1254 karakterler, banka etiketleri). Plan: normalizasyon → banka tanıma → banka profilleri → mutabakat → teşhis; ayrıca fatura dönemi = kesim ayı, asgari = borç × kart oranı (varsayılan %40).

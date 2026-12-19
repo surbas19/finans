@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BolumBasligi from '@/components/BolumBasligi.vue'
 import { onMounted, ref } from 'vue'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
@@ -140,7 +141,9 @@ async function desenEkle(s: Saglayici): Promise<void> {
       class="kart flex items-center gap-3 p-4 sm:p-5"
       data-test="defter-baglanti"
     >
-      <i class="pi pi-book text-lg text-surface-500" />
+      <span class="ikon-kutusu size-11 shrink-0" style="--ikon-renk: var(--p-indigo-500)"
+        ><i class="pi pi-book" aria-hidden="true"
+      /></span>
       <span class="min-w-0 flex-1">
         <span class="block font-semibold text-surface-900">Defter</span>
         <span class="block text-xs text-surface-500"
@@ -156,7 +159,9 @@ async function desenEkle(s: Saglayici): Promise<void> {
       class="kart flex items-center gap-3 p-4 sm:p-5"
       data-test="silinenler-baglanti"
     >
-      <i class="pi pi-trash text-lg text-surface-500" />
+      <span class="ikon-kutusu size-11 shrink-0" style="--ikon-renk: var(--p-surface-500)"
+        ><i class="pi pi-trash" aria-hidden="true"
+      /></span>
       <span class="min-w-0 flex-1">
         <span class="block font-semibold text-surface-900">Silinenler</span>
         <span class="block text-xs text-surface-500"
@@ -168,7 +173,7 @@ async function desenEkle(s: Saglayici): Promise<void> {
 
     <!-- Hane ve üyeler -->
     <section class="kart p-4 sm:p-5">
-      <h2 class="bolum-etiketi mb-3">Hane</h2>
+      <BolumBasligi ikon="pi pi-home" baslik="Hane" class="mb-3" />
       <form
         class="flex gap-2"
         @submit.prevent="yap(() => aileApi.haneAdi(haneAdi.trim()), 'Hane adı kaydedildi')"
@@ -235,7 +240,12 @@ async function desenEkle(s: Saglayici): Promise<void> {
     <!-- Fatura sağlayıcıları -->
     <!-- Gelir türleri -->
     <section class="kart p-4 sm:p-5" data-test="gelir-turleri">
-      <h2 class="bolum-etiketi mb-1">Gelir türleri</h2>
+      <BolumBasligi
+        ikon="pi pi-arrow-down-left"
+        baslik="Gelir türleri"
+        renk="var(--p-emerald-500)"
+        class="mb-2"
+      />
       <p class="mb-2 text-xs text-surface-500">
         Gelir girerken de "+ Yeni tür" ile eklenebilir. Gelirde kullanılan tür silinmez.
       </p>
@@ -276,7 +286,12 @@ async function desenEkle(s: Saglayici): Promise<void> {
     </section>
 
     <section class="kart p-4 sm:p-5">
-      <h2 class="bolum-etiketi mb-1">Fatura sağlayıcıları</h2>
+      <BolumBasligi
+        ikon="pi pi-bolt"
+        baslik="Fatura sağlayıcıları"
+        renk="var(--p-amber-500)"
+        class="mb-2"
+      />
       <p class="mb-3 text-xs text-surface-500">
         Ekstrede fatura ödemesi bu adlarla ve yazımlarla aranır (ör. "IGDAS", "ISKI SU"). Otomatik
         kayıt açıksa güvenilir eşleşme onay beklemeden faturaya yazılır; belirsizler her zaman size
@@ -383,7 +398,12 @@ async function desenEkle(s: Saglayici): Promise<void> {
 
     <!-- Fatura türleri -->
     <section class="kart p-4 sm:p-5">
-      <h2 class="bolum-etiketi mb-2">Fatura türleri</h2>
+      <BolumBasligi
+        ikon="pi pi-tags"
+        baslik="Fatura türleri"
+        renk="var(--p-orange-500)"
+        class="mb-3"
+      />
       <div class="flex flex-wrap gap-1.5">
         <span
           v-for="t in aile.turler"
@@ -423,7 +443,12 @@ async function desenEkle(s: Saglayici): Promise<void> {
 
     <!-- Kategoriler -->
     <section class="kart p-4 sm:p-5">
-      <h2 class="bolum-etiketi mb-1">Harcama kategorileri</h2>
+      <BolumBasligi
+        ikon="pi pi-th-large"
+        baslik="Harcama kategorileri"
+        renk="var(--p-pink-500)"
+        class="mb-2"
+      />
       <p class="mb-3 text-xs text-surface-500">
         Açıklamada kelime geçen kart satırı o kategoriye girer (ör. "MIGROS" → Market).
       </p>
@@ -503,7 +528,12 @@ async function desenEkle(s: Saglayici): Promise<void> {
 
     <!-- Bankalar -->
     <section class="kart p-4 sm:p-5">
-      <h2 class="bolum-etiketi mb-2">Bankalar</h2>
+      <BolumBasligi
+        ikon="pi pi-building-columns"
+        baslik="Bankalar"
+        renk="var(--p-sky-500)"
+        class="mb-3"
+      />
       <p v-if="!aile.bankalar.length" class="text-sm text-surface-500">
         Banka, kart eklerken eklenir.
       </p>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BolumBasligi from '@/components/BolumBasligi.vue'
 import KartEtiketi from '@/components/aile/KartEtiketi.vue'
 import { computed, onMounted, ref } from 'vue'
 import Button from 'primevue/button'
@@ -81,48 +82,59 @@ function hesapDurumu(h: HesapEkstresi & { ai_calisma: AiCalisma | null }): {
 
 <template>
   <div class="flex flex-col gap-4">
-    <div class="flex flex-wrap justify-end gap-2">
-      <Button
-        label="Kart ekstresi yükle"
-        icon="pi pi-upload"
-        :disabled="!aile.kartlar.length"
-        @click="ac('kart')"
-      />
-      <!-- Dış yapay zekâ: sunucuda OpenAI anahtarı gerekmez -->
-      <Button
-        label="Dış yapay zekâ (JSON)"
-        icon="pi pi-clipboard"
-        severity="secondary"
-        outlined
-        :disabled="!aile.kartlar.length"
-        data-test="dis-ai-ekstre"
-        @click="ac('yapistir')"
-      />
-      <Button
-        label="Tutarla ekstre gir"
-        icon="pi pi-pencil"
-        severity="secondary"
-        outlined
-        :disabled="!aile.kartlar.length"
-        data-test="elle-ekstre"
-        @click="elleAcik = true"
-      />
-      <Button
-        v-if="aiAcik"
-        label="Banka hesabı ekstresi"
-        icon="pi pi-building-columns"
-        severity="secondary"
-        outlined
-        @click="ac('banka')"
-      />
-    </div>
+    <!-- Ekstre ekle: koyu kart (tasarım dili), üç yol -->
+    <section class="koyu-kart flex flex-col gap-3 p-5" data-test="ekstre-ekle">
+      <div>
+        <h2 class="text-lg font-extrabold">Ekstre ekle</h2>
+        <p class="text-sm text-white/75">
+          PDF yükleyin, dış yapay zekâdan JSON yapıştırın ya da yalnız tutarı girin.
+        </p>
+      </div>
+      <div class="grid gap-2 sm:grid-cols-2">
+        <button
+          type="button"
+          class="koyu-kutu flex items-center gap-2 px-3 py-2.5 text-left text-sm font-semibold transition-colors hover:bg-white/10 disabled:opacity-50 !border-primary-400 !bg-primary-500 hover:!bg-primary-600"
+          :disabled="!aile.kartlar.length"
+          @click="ac('kart')"
+        >
+          <i class="pi pi-upload" aria-hidden="true" /> Kart ekstresi yükle
+        </button>
+        <!-- Dış yapay zekâ: sunucuda OpenAI anahtarı gerekmez -->
+        <button
+          type="button"
+          class="koyu-kutu flex items-center gap-2 px-3 py-2.5 text-left text-sm font-semibold transition-colors hover:bg-white/10 disabled:opacity-50"
+          :disabled="!aile.kartlar.length"
+          data-test="dis-ai-ekstre"
+          @click="ac('yapistir')"
+        >
+          <i class="pi pi-clipboard" aria-hidden="true" /> Dış yapay zekâ (JSON)
+        </button>
+        <button
+          type="button"
+          class="koyu-kutu flex items-center gap-2 px-3 py-2.5 text-left text-sm font-semibold transition-colors hover:bg-white/10 disabled:opacity-50"
+          :disabled="!aile.kartlar.length"
+          data-test="elle-ekstre"
+          @click="elleAcik = true"
+        >
+          <i class="pi pi-pencil" aria-hidden="true" /> Tutarla ekstre gir
+        </button>
+        <button
+          v-if="aiAcik"
+          type="button"
+          class="koyu-kutu flex items-center gap-2 px-3 py-2.5 text-left text-sm font-semibold transition-colors hover:bg-white/10 disabled:opacity-50"
+          @click="ac('banka')"
+        >
+          <i class="pi pi-building-columns" aria-hidden="true" /> Banka hesabı ekstresi
+        </button>
+      </div>
+    </section>
 
     <div v-if="ekstreler === null" class="flex flex-col gap-3">
       <Skeleton v-for="n in 3" :key="n" height="4.5rem" border-radius="1.5rem" />
     </div>
     <template v-else>
       <section class="kart p-4 sm:p-5" data-test="kart-ekstreleri">
-        <h2 class="bolum-etiketi mb-2">Kart ekstreleri</h2>
+        <BolumBasligi ikon="pi pi-credit-card" baslik="Kart ekstreleri" class="mb-2" />
         <BosDurum
           v-if="!ekstreler.length"
           kucuk
@@ -174,7 +186,12 @@ function hesapDurumu(h: HesapEkstresi & { ai_calisma: AiCalisma | null }): {
         class="kart p-4 sm:p-5"
         data-test="hesap-ekstreleri"
       >
-        <h2 class="bolum-etiketi mb-1">Banka hesabı ekstreleri</h2>
+        <BolumBasligi
+          ikon="pi pi-building-columns"
+          baslik="Banka hesabı ekstreleri"
+          renk="var(--p-sky-500)"
+          class="mb-2"
+        />
         <p class="mb-2 text-xs text-surface-500">
           Yalnızca önizleme: işlemler ve bakiye denetimi görünür, Bütçe'ye aktarılmaz.
         </p>

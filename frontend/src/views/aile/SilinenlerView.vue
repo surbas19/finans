@@ -96,17 +96,12 @@ function altSatir(a: Record<string, unknown>): string {
         v-for="c in cipler"
         :key="c.tur ?? 'hepsi'"
         type="button"
-        class="shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold ring-1 transition-all active:scale-95"
-        :class="
-          secili === c.tur
-            ? 'bg-primary-50 text-primary-800 ring-primary-400'
-            : 'bg-surface-0 text-surface-700 ring-surface-200'
-        "
+        class="hap-sekme shrink-0 !px-3 !py-1.5 !text-xs"
         :aria-pressed="secili === c.tur"
         data-test="silinen-cip"
         @click="sec(c.tur)"
       >
-        {{ c.ad }} <span class="text-surface-500">{{ c.sayi }}</span>
+        {{ c.ad }} <span class="opacity-70">{{ c.sayi }}</span>
       </button>
     </div>
 

@@ -6,8 +6,6 @@ import Checkbox from 'primevue/checkbox'
 import InputText from 'primevue/inputtext'
 import Password from 'primevue/password'
 import Select from 'primevue/select'
-import Tab from 'primevue/tab'
-import TabList from 'primevue/tablist'
 import TabPanel from 'primevue/tabpanel'
 import TabPanels from 'primevue/tabpanels'
 import Tabs from 'primevue/tabs'
@@ -39,7 +37,12 @@ const auth = useAuthStore()
 const toast = useToast()
 const route = useRoute()
 /** `?sekme=zekat` ile zekât sekmesi açık başlar (eski zekât adresi ve Bütçe uyarısı buraya gelir) */
-const SEKMELER = ['kaynaklar', 'kullanicilar', 'zekat']
+const SEKME_ADLARI = [
+  { deger: 'kaynaklar', ad: 'Fiyat kaynakları', ikon: 'pi pi-sync' },
+  { deger: 'kullanicilar', ad: 'Kullanıcılar', ikon: 'pi pi-users' },
+  { deger: 'zekat', ad: 'Zekât', ikon: 'pi pi-moon' },
+]
+const SEKMELER = SEKME_ADLARI.map((s) => s.deger)
 const sekme = ref(
   SEKMELER.includes(String(route.query.sekme)) ? String(route.query.sekme) : 'kaynaklar',
 )
@@ -47,9 +50,9 @@ const sekmeListesi = ref<HTMLElement | null>(null)
 
 async function seciliSekmeyiGoster(): Promise<void> {
   await nextTick()
-  sekmeListesi.value?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.scrollIntoView({
+  sekmeListesi.value?.querySelector<HTMLElement>('[aria-pressed="true"]')?.scrollIntoView({
     block: 'nearest',
-    inline: 'nearest',
+    inline: 'center',
     behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
   })
 }
@@ -164,124 +167,136 @@ async function sifreKaydet(): Promise<void> {
       <Skeleton height="3rem" border-radius="1rem" />
       <Skeleton v-for="n in 3" :key="n" height="4.5rem" border-radius="1.25rem" />
     </div>
-    <section v-else class="kart p-2 sm:p-4">
-      <Tabs v-model:value="sekme">
-        <div
-          ref="sekmeListesi"
-          class="max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    <template v-else>
+      <!-- Sekmeler: hap düğmeler (Portföy / Bütçe alt sekmeleriyle aynı) -->
+      <nav
+        ref="sekmeListesi"
+        class="-mx-1 mb-3 flex items-center gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        aria-label="Yönetim bölümleri"
+      >
+        <button
+          v-for="s in SEKME_ADLARI"
+          :key="s.deger"
+          type="button"
+          class="hap-sekme shrink-0 !px-3.5 !py-1.5"
+          :aria-pressed="sekme === s.deger"
+          :data-test="`sekme-${s.deger}`"
+          @click="sekme = s.deger"
         >
-          <TabList class="min-w-max">
-            <Tab value="kaynaklar">Fiyat kaynakları</Tab>
-            <Tab value="kullanicilar">Kullanıcılar</Tab>
-            <Tab value="zekat" data-test="sekme-zekat">Zekât</Tab>
-          </TabList>
-        </div>
-        <TabPanels>
-          <TabPanel value="kaynaklar">
-            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <p class="text-sm text-surface-500">Fiyatlar 15 dakikada bir otomatik güncellenir.</p>
-              <Button
-                label="Şimdi güncelle"
-                icon="pi pi-refresh"
-                size="small"
-                :loading="guncelleniyor"
-                @click="simdiGuncelle"
-              />
-            </div>
-            <ul class="divide-y divide-surface-100">
-              <li v-for="k in kaynaklar" :key="k.kaynak" class="flex flex-col gap-1 py-3">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="font-semibold text-surface-900">{{ k.ad }}</span>
-                  <Tag :value="`${k.varlik_sayisi} varlık`" severity="secondary" />
-                  <Tag
-                    v-if="k.kaynak !== 'elle' && k.art_arda_hata > 0"
-                    :value="`${k.art_arda_hata} kez hata`"
-                    severity="danger"
-                  />
-                  <Tag
-                    v-else-if="k.kaynak !== 'elle' && k.son_basari"
-                    value="çalışıyor"
-                    severity="success"
-                  />
-                </div>
-                <p v-if="k.kaynak !== 'elle'" class="text-xs text-surface-500">
-                  Son başarılı:
-                  {{
-                    k.son_basari
-                      ? `${tarihSaat(k.son_basari)} (${neZaman(k.son_basari)})`
-                      : 'henüz yok'
-                  }}
-                  <template v-if="k.son_basari"> · {{ k.guncellenen }} fiyat</template>
+          <i :class="s.ikon" aria-hidden="true" /> {{ s.ad }}
+        </button>
+      </nav>
+      <section class="kart p-2 sm:p-4">
+        <Tabs v-model:value="sekme">
+          <TabPanels>
+            <TabPanel value="kaynaklar">
+              <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <p class="text-sm text-surface-500">
+                  Fiyatlar 15 dakikada bir otomatik güncellenir.
                 </p>
-                <p v-if="k.son_hata" class="text-xs text-amber-700">
-                  {{ k.son_hata }}
-                  <span class="text-surface-400">({{ neZaman(k.son_hata_zamani) }})</span>
-                </p>
-              </li>
-            </ul>
-          </TabPanel>
-          <TabPanel value="kullanicilar">
-            <div class="mb-3 flex justify-end">
-              <Button
-                label="Kullanıcı ekle"
-                icon="pi pi-user-plus"
-                size="small"
-                @click="ekleAcik = true"
-              />
-            </div>
-            <ul class="divide-y divide-surface-100">
-              <li
-                v-for="k in kullanicilar"
-                :key="k.id"
-                class="flex flex-wrap items-center gap-3 py-3"
-              >
-                <KisiResmi :ad="k.ad_soyad" :resim="k.resim" boyut="md" />
-                <div class="min-w-0 flex-1">
-                  <p class="flex items-center gap-2 font-semibold text-surface-900">
-                    {{ k.ad_soyad }}
-                    <Tag v-if="k.yonetici" value="yönetici" severity="info" />
-                  </p>
-                  <p class="truncate text-xs text-surface-500">
-                    {{ k.email }} · son giriş {{ k.son_giris ? neZaman(k.son_giris) : 'yok'
-                    }}<template v-if="k.kurtarma_kullanildi_at">
-                      · kurtarma kodu kullandı {{ neZaman(k.kurtarma_kullanildi_at) }}</template
-                    >
-                  </p>
-                </div>
-                <!-- Telefonda adın altında ayrı satır, masaüstünde aynı satırda -->
-                <div
-                  class="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end"
-                >
-                  <Select
-                    :model-value="k.hane?.id ?? null"
-                    :options="haneSecenekleri"
-                    option-label="etiket"
-                    option-value="deger"
-                    placeholder="Hane yok"
-                    size="small"
-                    class="min-w-0 flex-1 sm:w-56 sm:flex-none"
-                    :aria-label="`${k.ad_soyad} hanesi`"
-                    @update:model-value="(h: number | 'yeni') => haneDegistir(k, h)"
-                  />
-                  <Button label="Şifre" icon="pi pi-key" text size="small" @click="sifreAc(k)" />
-                  <label class="flex items-center gap-2 text-sm text-surface-600">
-                    <ToggleSwitch
-                      :model-value="k.aktif"
-                      :disabled="k.id === auth.kullanici?.id"
-                      @update:model-value="(v: boolean) => aktifDegistir(k, v)"
+                <Button
+                  label="Şimdi güncelle"
+                  icon="pi pi-refresh"
+                  size="small"
+                  :loading="guncelleniyor"
+                  @click="simdiGuncelle"
+                />
+              </div>
+              <ul class="divide-y divide-surface-100">
+                <li v-for="k in kaynaklar" :key="k.kaynak" class="flex flex-col gap-1 py-3">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-semibold text-surface-900">{{ k.ad }}</span>
+                    <Tag :value="`${k.varlik_sayisi} varlık`" severity="secondary" />
+                    <Tag
+                      v-if="k.kaynak !== 'elle' && k.art_arda_hata > 0"
+                      :value="`${k.art_arda_hata} kez hata`"
+                      severity="danger"
                     />
-                    {{ k.aktif ? 'Açık' : 'Kapalı' }}
-                  </label>
-                </div>
-              </li>
-            </ul>
-          </TabPanel>
-          <TabPanel value="zekat">
-            <ZekatView />
-          </TabPanel>
-        </TabPanels>
-      </Tabs>
-    </section>
+                    <Tag
+                      v-else-if="k.kaynak !== 'elle' && k.son_basari"
+                      value="çalışıyor"
+                      severity="success"
+                    />
+                  </div>
+                  <p v-if="k.kaynak !== 'elle'" class="text-xs text-surface-500">
+                    Son başarılı:
+                    {{
+                      k.son_basari
+                        ? `${tarihSaat(k.son_basari)} (${neZaman(k.son_basari)})`
+                        : 'henüz yok'
+                    }}
+                    <template v-if="k.son_basari"> · {{ k.guncellenen }} fiyat</template>
+                  </p>
+                  <p v-if="k.son_hata" class="text-xs text-amber-700">
+                    {{ k.son_hata }}
+                    <span class="text-surface-400">({{ neZaman(k.son_hata_zamani) }})</span>
+                  </p>
+                </li>
+              </ul>
+            </TabPanel>
+            <TabPanel value="kullanicilar">
+              <div class="mb-3 flex justify-end">
+                <Button
+                  label="Kullanıcı ekle"
+                  icon="pi pi-user-plus"
+                  size="small"
+                  @click="ekleAcik = true"
+                />
+              </div>
+              <ul class="divide-y divide-surface-100">
+                <li
+                  v-for="k in kullanicilar"
+                  :key="k.id"
+                  class="flex flex-wrap items-center gap-3 py-3"
+                >
+                  <KisiResmi :ad="k.ad_soyad" :resim="k.resim" boyut="md" />
+                  <div class="min-w-0 flex-1">
+                    <p class="flex items-center gap-2 font-semibold text-surface-900">
+                      {{ k.ad_soyad }}
+                      <Tag v-if="k.yonetici" value="yönetici" severity="info" />
+                    </p>
+                    <p class="truncate text-xs text-surface-500">
+                      {{ k.email }} · son giriş {{ k.son_giris ? neZaman(k.son_giris) : 'yok'
+                      }}<template v-if="k.kurtarma_kullanildi_at">
+                        · kurtarma kodu kullandı {{ neZaman(k.kurtarma_kullanildi_at) }}</template
+                      >
+                    </p>
+                  </div>
+                  <!-- Telefonda adın altında ayrı satır, masaüstünde aynı satırda -->
+                  <div
+                    class="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end"
+                  >
+                    <Select
+                      :model-value="k.hane?.id ?? null"
+                      :options="haneSecenekleri"
+                      option-label="etiket"
+                      option-value="deger"
+                      placeholder="Hane yok"
+                      size="small"
+                      class="min-w-0 flex-1 sm:w-56 sm:flex-none"
+                      :aria-label="`${k.ad_soyad} hanesi`"
+                      @update:model-value="(h: number | 'yeni') => haneDegistir(k, h)"
+                    />
+                    <Button label="Şifre" icon="pi pi-key" text size="small" @click="sifreAc(k)" />
+                    <label class="flex items-center gap-2 text-sm text-surface-600">
+                      <ToggleSwitch
+                        :model-value="k.aktif"
+                        :disabled="k.id === auth.kullanici?.id"
+                        @update:model-value="(v: boolean) => aktifDegistir(k, v)"
+                      />
+                      {{ k.aktif ? 'Açık' : 'Kapalı' }}
+                    </label>
+                  </div>
+                </li>
+              </ul>
+            </TabPanel>
+            <TabPanel value="zekat">
+              <ZekatView />
+            </TabPanel>
+          </TabPanels>
+        </Tabs>
+      </section>
+    </template>
 
     <UygulamaPenceresi v-model:visible="ekleAcik" baslik="Kullanıcı ekle" :genislik="28">
       <form class="flex flex-col gap-4" @submit.prevent="ekle">

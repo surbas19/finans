@@ -63,10 +63,14 @@ async function gonder(): Promise<void> {
 
 <template>
   <div class="flex min-h-dvh items-center justify-center px-4 py-10">
-    <div class="kart w-full max-w-sm p-6 sm:p-8">
-      <div class="mb-5 flex flex-col items-center gap-2 text-center">
-        <img :src="logo" alt="" class="h-12 w-12" />
-        <h1 class="text-xl font-bold text-surface-900">Şifremi unuttum</h1>
+    <div class="kart w-full max-w-sm overflow-hidden p-6 sm:p-8">
+      <div
+        class="koyu-kart !rounded-none -mx-6 -mt-6 mb-6 flex flex-col items-center gap-2 px-6 py-7 text-center sm:-mx-8 sm:-mt-8"
+      >
+        <span class="rounded-2xl bg-white/15 p-2 ring-1 ring-white/25"
+          ><img :src="logo" alt="" class="h-12 w-12"
+        /></span>
+        <h1 class="text-xl font-extrabold">Şifremi unuttum</h1>
       </div>
       <SelectButton
         v-model="yol"

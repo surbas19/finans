@@ -4,9 +4,9 @@ import { useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
 import Password from 'primevue/password'
-import SelectButton from 'primevue/selectbutton'
 import { useConfirm } from 'primevue/useconfirm'
 import { useToast } from 'primevue/usetoast'
+import BolumBasligi from '@/components/BolumBasligi.vue'
 import FormAlani from '@/components/FormAlani.vue'
 import KisiResmi from '@/components/KisiResmi.vue'
 import KurtarmaKodlariKarti from '@/components/KurtarmaKodlariKarti.vue'
@@ -22,10 +22,10 @@ import { kareKucult } from '@/utils/profilResmi'
 const auth = useAuthStore()
 const router = useRouter()
 const { tema, temaSec } = useTema()
-const TEMALAR: { deger: Tema; etiket: string }[] = [
-  { deger: 'sistem', etiket: 'Sistem' },
-  { deger: 'acik', etiket: 'Açık' },
-  { deger: 'koyu', etiket: 'Koyu' },
+const TEMALAR: { deger: Tema; etiket: string; ikon: string }[] = [
+  { deger: 'sistem', etiket: 'Sistem', ikon: 'pi pi-desktop' },
+  { deger: 'acik', etiket: 'Açık', ikon: 'pi pi-sun' },
+  { deger: 'koyu', etiket: 'Koyu', ikon: 'pi pi-moon' },
 ]
 const confirm = useConfirm()
 const toast = useToast()
@@ -109,17 +109,20 @@ async function cikis(): Promise<void> {
 <template>
   <div class="flex max-w-xl flex-col gap-4">
     <SayfaBasligi baslik="Profil" />
-    <section class="kart flex flex-col gap-4 p-5">
+    <section class="koyu-kart flex flex-col gap-4 p-5" data-test="profil-karti">
       <div class="flex items-center gap-4">
-        <KisiResmi
-          :ad="auth.kullanici?.ad_soyad ?? ''"
-          :resim="auth.kullanici?.resim"
-          boyut="lg"
-          data-test="profil-resmi"
-        />
+        <span class="rounded-full ring-4 ring-white/20">
+          <KisiResmi
+            :ad="auth.kullanici?.ad_soyad ?? ''"
+            :resim="auth.kullanici?.resim"
+            boyut="lg"
+            data-test="profil-resmi"
+          />
+        </span>
         <div class="min-w-0 flex-1">
-          <p class="truncate font-semibold text-surface-900">{{ auth.kullanici?.ad_soyad }}</p>
-          <p class="truncate text-sm text-surface-500">{{ auth.kullanici?.email }}</p>
+          <p class="truncate text-xl font-extrabold">{{ auth.kullanici?.ad_soyad }}</p>
+          <p class="truncate text-sm text-white/75">{{ auth.kullanici?.email }}</p>
+          <p v-if="auth.yonetici" class="mt-1 text-xs font-semibold koyu-yesil">Yönetici</p>
         </div>
       </div>
       <div class="flex flex-wrap gap-2">
@@ -132,52 +135,53 @@ async function cikis(): Promise<void> {
           data-test="resim-girdisi"
           @change="resimSecildi"
         />
-        <Button
-          label="Resmi değiştir"
-          icon="pi pi-camera"
-          severity="secondary"
-          outlined
-          :loading="hazirlaniyor"
+        <button
+          type="button"
+          class="koyu-kutu flex items-center gap-2 px-3 py-2 text-sm font-semibold transition-colors hover:bg-white/10 disabled:opacity-60"
+          :disabled="hazirlaniyor"
           @click="dosyaGirdisi?.click()"
-        />
-        <Button
+        >
+          <i :class="hazirlaniyor ? 'pi pi-spin pi-spinner' : 'pi pi-camera'" aria-hidden="true" />
+          Resmi değiştir
+        </button>
+        <button
           v-if="auth.kullanici?.resim"
-          label="Kaldır"
-          icon="pi pi-trash"
-          severity="danger"
-          text
+          type="button"
+          class="koyu-kutu flex items-center gap-2 px-3 py-2 text-sm font-semibold koyu-kirmizi transition-colors hover:bg-white/10"
           @click="resmiKaldir"
-        />
-        <Button
-          label="Çıkış"
-          icon="pi pi-sign-out"
-          severity="secondary"
-          outlined
-          class="ml-auto"
+        >
+          <i class="pi pi-trash" aria-hidden="true" /> Kaldır
+        </button>
+        <button
+          type="button"
+          class="koyu-kutu ml-auto flex items-center gap-2 px-3 py-2 text-sm font-semibold transition-colors hover:bg-white/10"
           @click="cikis"
-        />
+        >
+          <i class="pi pi-sign-out" aria-hidden="true" /> Çıkış
+        </button>
       </div>
     </section>
 
     <!-- Görünüm: açık / koyu / cihazın ayarı (bu tarayıcıda saklanır) -->
     <section class="kart flex flex-col gap-3 p-5" data-test="gorunum">
       <div>
-        <h2 class="bolum-etiketi">Görünüm</h2>
-        <p class="text-sm text-surface-500">
+        <BolumBasligi ikon="pi pi-palette" baslik="Görünüm" renk="var(--p-violet-500)" />
+        <p class="mt-2 text-sm text-surface-500">
           "Sistem" telefonun ya da bilgisayarın gece / gündüz ayarını izler.
         </p>
       </div>
-      <SelectButton
-        :model-value="tema"
-        :options="TEMALAR"
-        option-label="etiket"
-        option-value="deger"
-        :allow-empty="false"
-        aria-label="Görünüm"
-        class="self-start"
-        data-test="tema-secimi"
-        @update:model-value="temaSec"
-      />
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Görünüm" data-test="tema-secimi">
+        <button
+          v-for="t in TEMALAR"
+          :key="t.deger"
+          type="button"
+          class="hap-sekme !px-4 !py-1.5"
+          :aria-pressed="tema === t.deger"
+          @click="temaSec(t.deger)"
+        >
+          <i :class="t.ikon" aria-hidden="true" /> {{ t.etiket }}
+        </button>
+      </div>
     </section>
 
     <UygulamaPenceresi v-model:visible="onizlemeAcik" baslik="Profil resmi" :genislik="24">
@@ -212,7 +216,7 @@ async function cikis(): Promise<void> {
     <KurtarmaKodlariKarti v-if="auth.yonetici" />
 
     <section class="kart p-5">
-      <h2 class="bolum-etiketi mb-3">Şifre değiştir</h2>
+      <BolumBasligi ikon="pi pi-lock" baslik="Şifre değiştir" class="mb-3" />
       <p class="mb-3 text-xs text-surface-500">
         Bu cihazda oturum açık kalır; ortak bir bilgisayardaysanız işiniz bitince Çıkış yapın.
         Şifrenizi değiştirince diğer cihazlardaki oturumlar kapanır.
