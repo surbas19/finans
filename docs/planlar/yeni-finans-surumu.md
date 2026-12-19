@@ -104,5 +104,6 @@ Masaüstünde ana bölümler görünür bir kenar navigasyonunda, telefonda en s
 - Hesap detayında veri isteği başarısızsa boş iskelet yerine bağlantı/not-found ayrımını açıklayan hata ve yeniden deneme görünür.
 - İzleme, Temettü ve Varlık detayı sayfalarında da istek hatası anlaşılır mesaj ve tekrar deneme düğmesiyle gösterilir.
 - Hane özeti, Gelir, Gider, Kartlar ve Faturalar ekranlarında da hata durumunda tekrar deneme vardır; hata durumunda boş yükleme iskeleti kalmaz.
+- Borç / Alacak, Tasarruf, Taksitler ve mühürlü Defter ekranlarında da yükleme hatası açıkça gösterilir ve tekrar denenebilir.
 - Kontroller: `npm run type-check`, değişen Vue/tema dosyalarında Oxlint ve ESLint, `npm run build-only` başarılı.
 - Kalan: ekran bazlı işlev matrisini rotalardaki eylemlerle doğrula; Hane ve Portföy özetlerini ve sık kullanılan bütçe/ekstre akışlarını yenile; responsive ve erişilebilirlik görsel incelemesi; tüm ana/alt rotaları son kontrolden geçir.

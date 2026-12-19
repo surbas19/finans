@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import Button from 'primevue/button'
 import Skeleton from 'primevue/skeleton'
 import BosDurum from '@/components/BosDurum.vue'
 import UygulamaPenceresi from '@/components/UygulamaPenceresi.vue'
@@ -166,8 +167,15 @@ function netHareketAdi(k: DefterKalemi): string {
   <div class="flex flex-col gap-3" data-test="defter">
     <AySecici v-model="donem" class="ay-carki-yapiskan" />
 
-    <div v-if="hata" class="kart p-4 text-sm text-red-600">
-      Defter yüklenemedi. Sayfayı yenileyin.
+    <div
+      v-if="hata"
+      class="kart flex flex-col items-start gap-3 p-4 text-sm text-surface-700"
+      role="alert"
+      aria-live="polite"
+      data-test="defter-yukleme-hatasi"
+    >
+      <p>Defter yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
+      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yukle" />
     </div>
     <div v-else-if="!yanit || !defter" class="flex flex-col gap-3">
       <Skeleton height="4rem" border-radius="1rem" />

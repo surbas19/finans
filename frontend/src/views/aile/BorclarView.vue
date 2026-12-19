@@ -19,6 +19,7 @@ import { tarih, tl } from '@/utils/bicim'
 const confirm = useConfirm()
 const toast = useToast()
 const borclar = ref<Borc[] | null>(null)
+const yuklemeHatasi = ref(false)
 const toplamBorc = ref(0)
 const toplamAlacak = ref(0)
 const formAcik = ref(false)
@@ -28,10 +29,15 @@ const odemeAcik = ref(false)
 const odemeBorcu = ref<Borc | null>(null)
 
 async function yukle(): Promise<void> {
-  const r = await aileApi.borclar()
-  borclar.value = r.borclar
-  toplamBorc.value = r.toplam_borc
-  toplamAlacak.value = r.toplam_alacak
+  yuklemeHatasi.value = false
+  try {
+    const r = await aileApi.borclar()
+    borclar.value = r.borclar
+    toplamBorc.value = r.toplam_borc
+    toplamAlacak.value = r.toplam_alacak
+  } catch {
+    yuklemeHatasi.value = true
+  }
 }
 onMounted(yukle)
 
@@ -90,7 +96,17 @@ function oran(b: Borc): number {
       />
     </div>
 
-    <Skeleton v-if="borclar === null" height="8rem" border-radius="1.5rem" />
+    <div
+      v-if="yuklemeHatasi"
+      class="kart flex flex-col items-start gap-3 p-4 text-sm text-surface-700"
+      role="alert"
+      aria-live="polite"
+      data-test="borclar-yukleme-hatasi"
+    >
+      <p>Borç ve alacak kayıtları yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
+      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yukle" />
+    </div>
+    <Skeleton v-else-if="borclar === null" height="8rem" border-radius="1.5rem" />
     <template v-else>
       <section class="koyu-kart grid grid-cols-3 gap-2 p-4 sm:p-5" data-test="borc-ozet">
         <div class="koyu-kutu p-3">

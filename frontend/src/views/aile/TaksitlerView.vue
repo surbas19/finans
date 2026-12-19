@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import Button from 'primevue/button'
 import Skeleton from 'primevue/skeleton'
 import BosDurum from '@/components/BosDurum.vue'
 import AySecici from '@/components/aile/AySecici.vue'
@@ -51,7 +52,16 @@ const fark = computed(() => (veri.value ? veri.value.gelecek.toplam - veri.value
   <div class="flex flex-col gap-4">
     <AySecici v-model="donem" :ileri-sinir="null" class="ay-carki-yapiskan" />
 
-    <p v-if="hata" class="kart p-4 text-sm text-red-600">Taksitler yüklenemedi.</p>
+    <div
+      v-if="hata"
+      class="kart flex flex-col items-start gap-3 p-4 text-sm text-surface-700"
+      role="alert"
+      aria-live="polite"
+      data-test="taksit-yukleme-hatasi"
+    >
+      <p>Taksitler yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
+      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yukle" />
+    </div>
     <template v-else-if="!veri">
       <Skeleton height="9rem" border-radius="1rem" />
       <Skeleton height="12rem" border-radius="1rem" />

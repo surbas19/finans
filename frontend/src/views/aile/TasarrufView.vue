@@ -20,12 +20,18 @@ import { tl } from '@/utils/bicim'
  */
 const yil = ref(new Date().getFullYear())
 const veri = ref<TasarrufOzeti | null>(null)
+const yuklemeHatasi = ref(false)
 const formAcik = ref(false)
 const sonIstek = useSonIstek()
 
 async function yukle(): Promise<void> {
-  const v = await sonIstek(() => aileApi.tasarrufOzeti(yil.value))
-  if (v !== undefined) veri.value = v
+  try {
+    const v = await sonIstek(() => aileApi.tasarrufOzeti(yil.value))
+    if (v !== undefined) veri.value = v
+    yuklemeHatasi.value = false
+  } catch {
+    yuklemeHatasi.value = true
+  }
 }
 onMounted(yukle)
 watch(yil, () => {
@@ -102,7 +108,17 @@ function cubuk(a: Pick<TasarrufAyi, 'gider_orani' | 'tasarruf_orani' | 'kalan_or
       />
     </div>
 
-    <Skeleton v-if="!veri" height="10rem" border-radius="1.5rem" />
+    <div
+      v-if="yuklemeHatasi"
+      class="kart flex flex-col items-start gap-3 p-4 text-sm text-surface-700"
+      role="alert"
+      aria-live="polite"
+      data-test="tasarruf-yukleme-hatasi"
+    >
+      <p>Tasarruf özeti yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
+      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yukle" />
+    </div>
+    <Skeleton v-else-if="!veri" height="10rem" border-radius="1.5rem" />
     <template v-else>
       <!-- Yıl özeti -->
       <section class="koyu-kart p-4 sm:p-5" data-test="yil-ozeti">
