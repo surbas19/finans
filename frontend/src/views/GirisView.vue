@@ -37,53 +37,76 @@ async function giris(): Promise<void> {
 </script>
 
 <template>
-  <div class="flex min-h-dvh items-center justify-center px-4 py-10">
-    <div class="kart w-full max-w-sm overflow-hidden p-6 sm:p-8">
-      <div
-        class="koyu-kart !rounded-none -mx-6 -mt-6 mb-6 flex flex-col items-center gap-2 px-6 py-7 text-center sm:-mx-8 sm:-mt-8"
-      >
-        <span class="rounded-2xl bg-white/15 p-2 ring-1 ring-white/25"
-          ><img src="/favicon.svg" alt="" class="h-12 w-12"
-        /></span>
-        <h1 class="text-2xl font-extrabold">Finans</h1>
-        <p class="text-sm text-white/80">Altın, döviz, hisse ve kripto takibi</p>
-      </div>
-      <form class="flex flex-col gap-4" @submit.prevent="giris">
-        <FormAlani etiket="E-posta" for="email">
-          <InputText
-            id="email"
-            v-model="email"
-            type="email"
-            autocomplete="username"
-            inputmode="email"
-            autofocus
+  <div class="finans-giris">
+    <div class="finans-giris-kart kart">
+      <section class="finans-giris-tanitim">
+        <span class="finans-giris-logo"><img src="/favicon.svg" alt="" /></span>
+        <p class="finans-giris-ust-yazi">HANE FİNANSI</p>
+        <h1>Finans</h1>
+        <p class="finans-giris-aciklama">
+          Ailenizin bütçesi ve yatırımları, anlaşılır tek bir görünümde.
+        </p>
+        <div class="finans-giris-ozellikler" aria-label="Uygulama bölümleri">
+          <span><i class="pi pi-home" aria-hidden="true" /> Bütçe</span>
+          <span><i class="pi pi-chart-line" aria-hidden="true" /> Portföy</span>
+          <span><i class="pi pi-users" aria-hidden="true" /> Hane</span>
+        </div>
+        <svg class="finans-giris-deseni" viewBox="0 0 340 120" aria-hidden="true">
+          <defs>
+            <linearGradient id="finansGirisAlan" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#6ee7b7" />
+              <stop offset="100%" stop-color="#6ee7b7" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <path d="M0 96 45 82l37 12 43-43 35 14 40-37 35 18 45-34 40 11" />
+          <path
+            class="finans-giris-desen-alani"
+            d="M0 96 45 82l37 12 43-43 35 14 40-37 35 18 45-34 40 11v107H0Z"
           />
-        </FormAlani>
-        <FormAlani etiket="Şifre" for="sifre">
-          <Password
-            v-model="sifre"
-            input-id="sifre"
-            :feedback="false"
-            toggle-mask
-            autocomplete="current-password"
-            fluid
+        </svg>
+      </section>
+      <section class="finans-giris-form-alani">
+        <div class="finans-giris-form-baslik">
+          <h2>Tekrar hoş geldiniz</h2>
+          <p>E-posta ve şifrenizle devam edin.</p>
+        </div>
+        <form class="flex flex-col gap-4" @submit.prevent="giris">
+          <FormAlani etiket="E-posta" for="email">
+            <InputText
+              id="email"
+              v-model="email"
+              type="email"
+              autocomplete="username"
+              inputmode="email"
+              autofocus
+            />
+          </FormAlani>
+          <FormAlani etiket="Şifre" for="sifre">
+            <Password
+              v-model="sifre"
+              input-id="sifre"
+              :feedback="false"
+              toggle-mask
+              autocomplete="current-password"
+              fluid
+            />
+          </FormAlani>
+          <RouterLink
+            :to="{ name: 'sifre-unuttum' }"
+            class="-mt-2 self-end text-sm font-semibold text-primary-600 hover:text-primary-700"
+            data-test="sifre-unuttum"
+            >Şifremi unuttum</RouterLink
+          >
+          <Message v-if="hata" severity="error" size="small">{{ hata }}</Message>
+          <Button
+            type="submit"
+            label="Giriş yap"
+            icon="pi pi-sign-in"
+            :loading="gonderiliyor"
+            :disabled="!email || !sifre"
           />
-        </FormAlani>
-        <RouterLink
-          :to="{ name: 'sifre-unuttum' }"
-          class="-mt-2 self-end text-sm font-semibold text-primary-600 hover:text-primary-700"
-          data-test="sifre-unuttum"
-          >Şifremi unuttum</RouterLink
-        >
-        <Message v-if="hata" severity="error" size="small">{{ hata }}</Message>
-        <Button
-          type="submit"
-          label="Giriş yap"
-          icon="pi pi-sign-in"
-          :loading="gonderiliyor"
-          :disabled="!email || !sifre"
-        />
-      </form>
+        </form>
+      </section>
     </div>
   </div>
 </template>

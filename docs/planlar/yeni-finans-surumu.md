@@ -92,5 +92,6 @@ Masaüstünde ana bölümler görünür bir kenar navigasyonunda, telefonda en s
 - Hane özetinde kategori dağılımı geniş alan kullanır; beklenen gelir/gider, tasarruf, ev nakdi, altın/döviz günü ve faturalar masaüstünde iki sütuna geçer. Taksit ayrıntısı tam genişlikte kalır; telefonda mevcut tek sütun sırası korunur.
 - Hızlı ekle menüsünde sıra günlük kullanıma göre düzenlendi: nakit harcama, gelir, ekstre, tasarruf, borç/alacak, portföy özeti.
 - Menü takviminin hafta başlıkları kısa ve birbirinden ayırt edilir hâle getirildi; haftanın ilk günü Pazartesi.
+- Giriş ekranı, uygulamanın hane bütçesi + yatırım amacını açıklayan iki panelli masaüstü / tek sütun mobil görünüme geçti. Kimlik doğrulama, parola ve yönlendirme akışı aynı kaldı.
 - Kontroller: `npm run type-check`, değişen Vue/tema dosyalarında Oxlint ve ESLint, `npm run build-only` başarılı.
 - Kalan: ekran bazlı işlev matrisini rotalardaki eylemlerle doğrula; Hane ve Portföy özetlerini ve sık kullanılan bütçe/ekstre akışlarını yenile; responsive ve erişilebilirlik görsel incelemesi; tüm ana/alt rotaları son kontrolden geçir.
