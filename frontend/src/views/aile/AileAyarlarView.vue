@@ -36,13 +36,20 @@ const yeniSaglayici = ref({
 
 /** Hane kayıtları gelene kadar iskelet (boş listeler "yok" gibi görünmesin) */
 const hazir = ref(false)
+const yuklemeHatasi = ref(false)
 
-onMounted(async () => {
-  await aile.yukle()
-  hazir.value = true
-  haneAdi.value = aile.hane?.hane.ad ?? ''
-  yeniSaglayici.value.fatura_turu_id = aile.turler[0]?.id ?? null
-})
+async function yukle(): Promise<void> {
+  yuklemeHatasi.value = false
+  try {
+    await aile.yukle(true)
+    haneAdi.value = aile.hane?.hane.ad ?? ''
+    yeniSaglayici.value.fatura_turu_id = aile.turler[0]?.id ?? null
+    hazir.value = true
+  } catch {
+    yuklemeHatasi.value = true
+  }
+}
+onMounted(yukle)
 
 /** İşlemi yapar, tanımları yeniler, hatayı bildirir */
 async function yap(islem: () => Promise<unknown>, basari?: string): Promise<boolean> {
@@ -131,7 +138,11 @@ async function desenEkle(s: Saglayici): Promise<void> {
 </script>
 
 <template>
-  <div v-if="!hazir" class="flex flex-col gap-4">
+  <div v-if="yuklemeHatasi" class="kart flex flex-col items-start gap-3 p-4" role="alert">
+    <p>Bütçe ayarları yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
+    <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yukle" />
+  </div>
+  <div v-else-if="!hazir" class="flex flex-col gap-4">
     <Skeleton v-for="n in 3" :key="n" height="9rem" border-radius="1.5rem" />
   </div>
   <div v-else class="flex flex-col gap-4">

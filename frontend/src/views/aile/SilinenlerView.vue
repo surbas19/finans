@@ -20,11 +20,13 @@ const sayilar = ref<Record<string, number>>({})
 const secili = ref<string | null>(null)
 const yuklendi = ref(false)
 const yukleniyor = ref(false)
+const yuklemeHatasi = ref(false)
 const acik = ref<number | null>(null)
 const ayrinti = ref<SilinenKaydi | null>(null)
 
 async function yukle(ilk = true): Promise<void> {
   yukleniyor.value = true
+  yuklemeHatasi.value = false
   try {
     const yanit = await aileApi.silinenler(secili.value ?? undefined, ilk ? 1 : sayfa.value + 1)
     kayitlar.value = ilk ? yanit.kayitlar : [...kayitlar.value, ...yanit.kayitlar]
@@ -33,6 +35,8 @@ async function yukle(ilk = true): Promise<void> {
     sonraki.value = yanit.sonraki
     turler.value = yanit.turler
     sayilar.value = yanit.tur_sayilari
+  } catch {
+    yuklemeHatasi.value = true
   } finally {
     yukleniyor.value = false
     yuklendi.value = true
@@ -105,7 +109,11 @@ function altSatir(a: Record<string, unknown>): string {
       </button>
     </div>
 
-    <Skeleton v-if="!yuklendi" height="12rem" border-radius="1.5rem" />
+    <div v-if="yuklemeHatasi" class="kart flex flex-col items-start gap-3 p-4" role="alert">
+      <p>Silinen kayıtlar yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
+      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yukle()" />
+    </div>
+    <Skeleton v-else-if="!yuklendi" height="12rem" border-radius="1.5rem" />
     <section v-else class="kart p-4 sm:p-5" data-test="silinen-liste">
       <BosDurum
         v-if="!kayitlar.length"
