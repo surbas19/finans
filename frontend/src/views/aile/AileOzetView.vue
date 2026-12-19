@@ -16,6 +16,7 @@ import GelirFormu from '@/components/aile/GelirFormu.vue'
 import GiderFormu from '@/components/aile/GiderFormu.vue'
 import TasarrufFormu from '@/components/aile/TasarrufFormu.vue'
 import TasarrufKalemi from '@/components/aile/TasarrufKalemi.vue'
+import TasarrufOzetiDialog from '@/components/aile/TasarrufOzetiDialog.vue'
 import { useTasarrufEylemleri } from '@/composables/useTasarrufEylemleri'
 import TasarrufGunuFormu from '@/components/aile/TasarrufGunuFormu.vue'
 import VeriGrafigi from '@/components/VeriGrafigi.vue'
@@ -173,7 +174,13 @@ function odendi(b: BeklenenGider): void {
 }
 
 const tasarrufEylem = useTasarrufEylemleri(() => yukle())
-/** Tasarruf kalemine dokununca düzeltme penceresi */
+/** Tasarruf kalemine dokununca özet kartı; ✎ Düzenle düzeltme penceresini açar */
+const ozetAcik = ref(false)
+const ozetKalem = ref<Tasarruf | null>(null)
+function tasarrufOzetiAc(k: Tasarruf): void {
+  ozetKalem.value = k
+  ozetAcik.value = true
+}
 const duzeltmeAcik = ref(false)
 const duzeltilen = ref<Tasarruf | null>(null)
 function tasarrufDuzenle(k: Tasarruf): void {
@@ -449,7 +456,7 @@ const gunMetni = (gun: number | null | undefined) =>
             :kalem="t"
             @sil="tasarrufEylem.sil"
             @dahil="tasarrufEylem.dahil"
-            @duzenle="tasarrufDuzenle"
+            @ac="tasarrufOzetiAc"
           />
         </div>
         <RouterLink
@@ -786,6 +793,11 @@ const gunMetni = (gun: number | null | undefined) =>
       @kaydedildi="yukle"
     />
     <TasarrufFormu v-model:visible="tasarrufAcik" @kaydedildi="yukle" />
+    <TasarrufOzetiDialog
+      v-model:visible="ozetAcik"
+      :tasarruf="ozetKalem"
+      @duzenle="tasarrufDuzenle"
+    />
     <TasarrufFormu
       v-model:visible="duzeltmeAcik"
       :tasarruf="duzeltilen"

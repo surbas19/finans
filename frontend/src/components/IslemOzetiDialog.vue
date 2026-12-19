@@ -4,6 +4,8 @@ import Skeleton from 'primevue/skeleton'
 import { finansApi, islemEtiketi, type Islem, type IslemOzetiYaniti } from '@/api/finans'
 import { hataMesaji } from '@/api/http'
 import IslemNo from '@/components/IslemNo.vue'
+import OGunBugunKarti from '@/components/OGunBugunKarti.vue'
+import OzetNotu from '@/components/OzetNotu.vue'
 import UygulamaPenceresi from '@/components/UygulamaPenceresi.vue'
 import VarlikLogosu from '@/components/hesap/VarlikLogosu.vue'
 import { useIslemSil } from '@/composables/useIslemSil'
@@ -44,55 +46,10 @@ watch(
 const islem = computed<Islem | null>(() => ozet.value?.islem ?? props.islem)
 const satis = computed(() => islem.value?.tur === 'satis')
 
-/** Fark şeridinin tonu: alışta kâr yeşil / zarar kırmızı; satışta sonra yükseldiyse kırmızı, düştüyse yeşil */
-const ton = computed<'iyi' | 'kotu' | 'notr'>(() => {
-  const f = ozet.value?.fark
-  if (f === null || f === undefined || Math.abs(f) < 0.05) return 'notr'
-  const yukseldi = f > 0
-
-  return satis.value ? (yukseldi ? 'kotu' : 'iyi') : yukseldi ? 'iyi' : 'kotu'
-})
-const TON_SINIFI = {
-  iyi: 'bg-emerald-50 text-emerald-700',
-  kotu: 'bg-red-50 text-red-700',
-  notr: 'bg-surface-100 text-surface-600',
-} as const
-
-const farkMetni = computed(() => {
-  const o = ozet.value
-  if (!o || o.fark === null) {
-    return o?.o_gun === null && o?.karsilastirilir
-      ? 'Alış fiyatı bilinmiyor; fark hesaplanamaz.'
-      : 'Güncel fiyat yok; fark hesaplanamaz.'
-  }
-  if (ton.value === 'notr') return 'Fiyat aynı; fark yok.'
-  if (satis.value) {
-    return ton.value === 'kotu'
-      ? 'Satıştan sonra fiyat yükseldi; satmasaydınız bu kadar fazla olurdu'
-      : 'Satıştan sonra fiyat düştü; satış bu kadar avantajlı oldu'
-  }
-
-  return ton.value === 'iyi' ? 'Bugünkü fiyatla kâr' : 'Bugünkü fiyatla zarar'
-})
-
-/**
- * Şeritte yazılan fark: alışta kâr / zarar (bugün − o gün); satışta satışın etkisi (o gün − bugün): fiyat sonra düştüyse
- * artı (iyi), yükseldiyse eksi (kaçan).
- */
-const yon = computed(() => (satis.value ? -1 : 1))
-const gosterilenFark = computed(() => (ozet.value?.fark ?? 0) * yon.value)
-const gosterilenYuzde = computed(() =>
-  ozet.value?.fark_yuzde == null ? null : ozet.value.fark_yuzde * yon.value,
+/** "75 lot" */
+const miktarMetni = computed(() =>
+  islem.value ? `${miktar(islem.value.miktar)} ${islem.value.varlik?.birim ?? ''}`.trim() : '',
 )
-
-/** "75 lot × ₺75,00" */
-function carpim(birimFiyat: number | null): string {
-  const i = islem.value
-  if (!i || birimFiyat === null) return 'fiyat bilinmiyor'
-  const birim = `${miktar(i.miktar)} ${i.varlik?.birim ?? ''}`.trim()
-
-  return `${birim} × ${fiyat(birimFiyat)}`
-}
 
 /** Karşılaştırılmayan kayıtta (nakit, BES, temettü, bedelsiz) tek satırlık bilgi */
 const sadeBilgi = computed(() => {
@@ -177,50 +134,12 @@ function silmeyiSor(): void {
 
       <template v-else-if="ozet.karsilastirilir">
         <!-- O gün → bugün -->
-        <section class="kart flex flex-col gap-3 p-3.5">
-          <div class="grid grid-cols-[minmax(0,1fr)_1.5rem_minmax(0,1fr)] items-center gap-1.5">
-            <div class="rounded-2xl bg-surface-100 p-3" data-test="ozet-o-gun">
-              <p class="text-xs text-surface-500">{{ satis ? 'O gün (satış)' : 'O gün (alış)' }}</p>
-              <p class="text-lg font-extrabold text-surface-900 tabular-nums">
-                {{ tl(ozet.o_gun) }}
-              </p>
-              <p class="truncate text-xs text-surface-500 tabular-nums">
-                {{ carpim(islem?.birim_fiyat ?? null) }}
-              </p>
-            </div>
-            <i class="pi pi-arrow-right text-center text-surface-400" aria-hidden="true" />
-            <div class="rounded-2xl bg-surface-100 p-3" data-test="ozet-bugun">
-              <p class="text-xs text-surface-500">{{ satis ? 'Bugün olsaydı' : 'Bugün' }}</p>
-              <p class="text-lg font-extrabold text-surface-900 tabular-nums">
-                {{ tl(ozet.bugun) }}
-              </p>
-              <p class="truncate text-xs text-surface-500 tabular-nums">
-                {{ carpim(ozet.guncel_fiyat) }}
-              </p>
-            </div>
-          </div>
-          <div
-            class="flex items-center gap-2.5 rounded-2xl px-3.5 py-3"
-            :class="TON_SINIFI[ton]"
-            :data-ton="ton"
-            data-test="ozet-fark"
-          >
-            <i
-              v-if="ton !== 'notr'"
-              :class="(ozet.fark ?? 0) > 0 ? 'pi pi-arrow-up' : 'pi pi-arrow-down'"
-              aria-hidden="true"
-            />
-            <p class="min-w-0 flex-1 text-sm">{{ farkMetni }}</p>
-            <p v-if="ozet.fark !== null && ton !== 'notr'" class="text-right tabular-nums">
-              <span class="block text-lg leading-tight font-extrabold">{{
-                isaretliTl(gosterilenFark)
-              }}</span>
-              <span v-if="gosterilenYuzde !== null" class="text-xs font-semibold">{{
-                yuzde(gosterilenYuzde)
-              }}</span>
-            </p>
-          </div>
-        </section>
+        <OGunBugunKarti
+          :karsilastirma="ozet"
+          :satis="satis"
+          :miktar-metni="miktarMetni"
+          :o-gun-fiyat="islem?.birim_fiyat ?? null"
+        />
 
         <!-- Satış: gerçekleşen K/Z -->
         <section
@@ -272,15 +191,7 @@ function silmeyiSor(): void {
       </section>
 
       <!-- İşlem notu -->
-      <section v-if="islem" class="rounded-2xl bg-surface-100 p-3.5" data-test="ozet-not">
-        <p class="mb-0.5 flex items-center gap-1.5 text-xs font-semibold text-surface-500">
-          <i class="pi pi-file-edit" aria-hidden="true" /> Not
-        </p>
-        <p v-if="islem.not" class="text-sm whitespace-pre-line text-surface-800">{{ islem.not }}</p>
-        <p v-else class="text-sm text-surface-500">
-          Not eklenmemiş.<template v-if="duzenlenebilir"> Düzenle'den ekleyebilirsiniz.</template>
-        </p>
-      </section>
+      <OzetNotu v-if="islem" :not="islem.not" :duzenlenebilir="duzenlenebilir" />
 
       <p v-if="ozet" class="text-xs text-surface-500">
         <template v-if="ozet.fiyat_zamani">Fiyat {{ neZaman(ozet.fiyat_zamani) }}</template>

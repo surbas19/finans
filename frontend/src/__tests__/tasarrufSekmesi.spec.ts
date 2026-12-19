@@ -301,12 +301,12 @@ describe('Tasarruf formu: kime verildi yazılınca hesap alanı gizlenir', () =>
     w.unmount()
   })
 
-  it('kaleme dokununca düzenle olayı; form düzeltme kipinde dolu açılır, kaydedince güncelleme gider', async () => {
+  it('kaleme dokununca özet olayı; form düzeltme kipinde dolu açılır, kaydedince güncelleme gider', async () => {
     const { default: TasarrufKalemi } = await import('@/components/aile/TasarrufKalemi.vue')
     const k = kalem(4, { birim_fiyat: 3000, komisyon: 10, not: 'doğum günü' })
     const satir = mount(TasarrufKalemi, { props: { kalem: k }, global: { plugins: [PrimeVue] } })
-    await satir.get('[data-test="tasarruf-duzenle"]').trigger('click')
-    expect(satir.emitted('duzenle')?.[0]).toEqual([k])
+    await satir.get('[data-test="tasarruf-ac"]').trigger('click')
+    expect(satir.emitted('ac')?.[0]).toEqual([k])
 
     guncelle.mockResolvedValue({ tasarruf: k, uyari: null, message: 'Tasarruf düzeltildi.' })
     const { default: TasarrufFormu } = await import('@/components/aile/TasarrufFormu.vue')

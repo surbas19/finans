@@ -10,6 +10,7 @@ use App\Models\Tasarruf;
 use App\Models\Varlik;
 use App\Services\Aile\ButceRaporu;
 use App\Services\Aile\SilinenArsivi;
+use App\Services\Aile\TasarrufOzeti;
 use App\Services\Portfoy\PortfoyHesabi;
 use App\Services\Portfoy\YetersizMiktar;
 use App\Support\Donem;
@@ -191,6 +192,16 @@ class TasarrufController extends Controller
             'message' => ($mesaj ?? Donem::etiket($tasarruf->donem).' tasarrufu kaydedildi.').($tasarruf->islem_id === null ? ' (Hiçbir hesaba eklenmedi.)' : ''),
             'uyari' => $tekrar ? 'Bu gün için '.Donem::etiket($tasarruf->donem).' ayında zaten bir alım kaydı vardı; ikincisi de eklendi.' : null,
         ], $durum);
+    }
+
+    /**
+     * Tasarruf özeti kartı: o gün → bugün farkı (`TasarrufOzeti`). Başka hane göremez.
+     */
+    public function ozet(Tasarruf $tasarruf, TasarrufOzeti $ozeti): JsonResponse
+    {
+        Gate::authorize('hane-kaydi', $tasarruf);
+
+        return response()->json($ozeti->hesapla($tasarruf));
     }
 
     public function destroy(Tasarruf $tasarruf): JsonResponse

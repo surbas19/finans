@@ -7,13 +7,13 @@ import { miktar as miktarMetni, tarih, tarihSaat, tl } from '@/utils/bicim'
 
 /**
  * Tasarruf kalemi (Özet ve Tasarruf sekmesi): ne alındı, adet, tutar, hesap ya da "Verildi", gün adı ve açıklama,
- * işlem numaraları (kırmızı, küçük), alım tarihi ve işlem (kayıt) zamanı. Kaleme dokununca düzeltme penceresi açılır.
+ * işlem numaraları (kırmızı, küçük), alım tarihi ve işlem (kayıt) zamanı. Kaleme dokununca özet kartı (`TasarrufOzetiDialog`) açılır.
  */
 defineProps<{ kalem: Tasarruf }>()
 const emit = defineEmits<{
   sil: [k: Tasarruf]
   dahil: [k: Tasarruf, dahil: boolean]
-  duzenle: [k: Tasarruf]
+  ac: [k: Tasarruf]
 }>()
 </script>
 
@@ -26,9 +26,9 @@ const emit = defineEmits<{
     <button
       type="button"
       class="-my-1 min-w-0 flex-1 rounded-xl py-1 text-left transition-colors hover:bg-surface-50"
-      :aria-label="`${kalem.varlik_ad} tasarrufunu düzelt`"
-      data-test="tasarruf-duzenle"
-      @click="emit('duzenle', kalem)"
+      :aria-label="`${kalem.varlik_ad} tasarrufunun özeti`"
+      data-test="tasarruf-ac"
+      @click="emit('ac', kalem)"
     >
       <span class="flex flex-wrap items-center gap-1.5">
         <span class="truncate text-sm font-semibold">{{ kalem.varlik_ad }}</span>

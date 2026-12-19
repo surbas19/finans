@@ -28,3 +28,8 @@ düzenleme için ayrı ✎ simgesi.
 1. Arka uç servis + uç + testler (alış kâr / zarar, satış gerçekleşen + satmasaydınız, USD, fiyatsız, başka hane 403)
 2. Ön yüz pencere + liste bağlantısı + testler
 3. Tüm testler, CLAUDE.md, ILERLEME, yayın
+
+## Ek: tasarruf kalemleri (2026-12-19)
+Kullanıcı: "Tasarruf kısmındaki işlemlere niye uygulamadın, özet kısmında da işlemler var".
+- Arka uç: `IslemOzeti::karsilastir(varlik, miktar, oGun)` ayrıldı; `TasarrufOzeti` (bağlı alış varsa ondan, verilen alımda tasarrufun tutarından); `GET aile/tasarruflar/{tasarruf}/ozet` (`hane-kaydi`); `TasarrufOzetiTest`.
+- Ön yüz: ortak `OGunBugunKarti` + `OzetNotu`; `TasarrufOzetiDialog`; `TasarrufKalemi` dokununca `ac` olayı; Bütçe Özet ve Tasarruf sekmesinde özet → ✎ Düzenle → `TasarrufFormu`.

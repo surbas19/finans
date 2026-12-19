@@ -8,6 +8,7 @@ import Button from 'primevue/button'
 import Skeleton from 'primevue/skeleton'
 import TasarrufFormu from '@/components/aile/TasarrufFormu.vue'
 import TasarrufKalemi from '@/components/aile/TasarrufKalemi.vue'
+import TasarrufOzetiDialog from '@/components/aile/TasarrufOzetiDialog.vue'
 import { aileApi, type Tasarruf, type TasarrufAyi, type TasarrufOzeti } from '@/api/aile'
 import { useSonIstek } from '@/composables/useSonIstek'
 import { useTasarrufEylemleri } from '@/composables/useTasarrufEylemleri'
@@ -33,7 +34,13 @@ watch(yil, () => {
 })
 
 const eylem = useTasarrufEylemleri(() => yukle())
-/** Tasarruf kalemine dokununca düzeltme penceresi */
+/** Tasarruf kalemine dokununca özet kartı; ✎ Düzenle düzeltme penceresini açar */
+const ozetAcik = ref(false)
+const ozetKalem = ref<Tasarruf | null>(null)
+function tasarrufOzetiAc(k: Tasarruf): void {
+  ozetKalem.value = k
+  ozetAcik.value = true
+}
 const duzeltmeAcik = ref(false)
 const duzeltilen = ref<Tasarruf | null>(null)
 function tasarrufDuzenle(k: Tasarruf): void {
@@ -192,7 +199,7 @@ function cubuk(a: Pick<TasarrufAyi, 'gider_orani' | 'tasarruf_orani' | 'kalan_or
                   :kalem="k"
                   @sil="eylem.sil"
                   @dahil="eylem.dahil"
-                  @duzenle="tasarrufDuzenle"
+                  @ac="tasarrufOzetiAc"
                 />
                 <p class="flex justify-between pt-2 text-sm font-semibold">
                   <span>{{ a.etiket }} toplamı</span>
@@ -206,6 +213,11 @@ function cubuk(a: Pick<TasarrufAyi, 'gider_orani' | 'tasarruf_orani' | 'kalan_or
     </template>
 
     <TasarrufFormu v-model:visible="formAcik" @kaydedildi="yukle" />
+    <TasarrufOzetiDialog
+      v-model:visible="ozetAcik"
+      :tasarruf="ozetKalem"
+      @duzenle="tasarrufDuzenle"
+    />
     <TasarrufFormu
       v-model:visible="duzeltmeAcik"
       :tasarruf="duzeltilen"

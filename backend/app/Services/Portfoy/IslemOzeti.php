@@ -4,6 +4,7 @@ namespace App\Services\Portfoy;
 
 use App\Enums\IslemTuru;
 use App\Models\Islem;
+use App\Models\Varlik;
 
 /**
  * Tek bir alım / satım işleminin "o gün → bugün" özeti (işlem listesinde dokununca açılan kart).
@@ -26,18 +27,14 @@ class IslemOzeti
     {
         $islem->loadMissing('varlik.fiyat', 'hesap');
         $varlik = $islem->varlik;
-        $karsilastirilir = in_array($islem->tur, [IslemTuru::Alis, IslemTuru::Mevcut, IslemTuru::Satis], true)
-            && ! $varlik->tur->sabitFiyatli();
-        $guncel = $karsilastirilir ? PortfoyHesabi::tlFiyat($varlik, $this->portfoy->usdKuru()) : null;
-
+        $satis = $islem->tur === IslemTuru::Satis;
+        $karsilastirilir = in_array($islem->tur, [IslemTuru::Alis, IslemTuru::Mevcut, IslemTuru::Satis], true);
         $miktar = (float) $islem->miktar;
         $komisyon = (float) $islem->komisyon;
-        $satis = $islem->tur === IslemTuru::Satis;
-        $oGun = $karsilastirilir && $islem->birim_fiyat !== null
+        $oGun = $islem->birim_fiyat !== null
             ? $miktar * (float) $islem->birim_fiyat + ($satis ? -$komisyon : $komisyon)
             : null;
-        $bugun = $guncel !== null ? $miktar * $guncel : null;
-        $fark = $oGun !== null && $bugun !== null ? $bugun - $oGun : null;
+        $karsilastirma = $this->karsilastir($karsilastirilir ? $varlik : null, $miktar, $oGun);
 
         return [
             'islem' => [
@@ -45,6 +42,28 @@ class IslemOzeti
                 'varlik' => $varlik->ozet(),
                 'hesap_ad' => $islem->hesap->ad,
             ],
+            ...$karsilastirma,
+            'gerceklesen' => $satis && $karsilastirma['karsilastirilir'] ? $this->gerceklesen($islem) : null,
+        ];
+    }
+
+    /**
+     * O gün → bugün karşılaştırması: o günkü tutar (alışta maliyet, satışta eline geçen) ile aynı miktarın bugünkü
+     * TL değeri. Varlık yoksa ya da sabit fiyatlıysa (nakit, BES) karşılaştırılmaz; bilinmeyen değer null kalır.
+     * Tasarruf özeti de bunu kullanır (`TasarrufOzeti`).
+     *
+     * @return array{karsilastirilir: bool, guncel_fiyat: float|null, fiyat_zamani: string|null, o_gun: float|null, bugun: float|null, fark: float|null, fark_yuzde: float|null}
+     */
+    public function karsilastir(?Varlik $varlik, ?float $miktar, ?float $oGun): array
+    {
+        $varlik?->loadMissing('fiyat');
+        $karsilastirilir = $varlik !== null && $miktar !== null && ! $varlik->tur->sabitFiyatli();
+        $guncel = $karsilastirilir ? PortfoyHesabi::tlFiyat($varlik, $this->portfoy->usdKuru()) : null;
+        $oGun = $karsilastirilir ? $oGun : null;
+        $bugun = $guncel !== null ? $miktar * $guncel : null;
+        $fark = $oGun !== null && $bugun !== null ? $bugun - $oGun : null;
+
+        return [
             'karsilastirilir' => $karsilastirilir,
             'guncel_fiyat' => self::yuvarla($guncel, 4),
             'fiyat_zamani' => $karsilastirilir ? $varlik->fiyat?->zaman?->toIso8601String() : null,
@@ -52,7 +71,6 @@ class IslemOzeti
             'bugun' => self::yuvarla($bugun, 2),
             'fark' => self::yuvarla($fark, 2),
             'fark_yuzde' => $fark !== null && $oGun > 0 ? round($fark / $oGun * 100, 2) : null,
-            'gerceklesen' => $satis && $karsilastirilir ? $this->gerceklesen($islem) : null,
         ];
     }
 

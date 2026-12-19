@@ -1,4 +1,5 @@
 import { http } from './http'
+import type { OGunBugun } from './finans'
 
 /**
  * Aile finansı (Bütçe): hane, gelirler, kartlar, ekstreler, faturalar. Toplamlar sunucuda (ButceRaporu) hesaplanır;
@@ -235,6 +236,11 @@ export interface Tasarruf {
   donem: string
   tutar: number
   not: string | null
+}
+
+/** Tasarruf özeti kartı (o gün → bugün; `TasarrufOzeti`) */
+export interface TasarrufOzetiYaniti extends OGunBugun {
+  tasarruf: Tasarruf
 }
 
 /** Altın / döviz günü şablonu: her ay `ay_gunu`nda `miktar` kadar alım */
@@ -1232,6 +1238,9 @@ export const aileApi = {
         veri,
       )
       .then((r) => r.data),
+  /** Tasarruf özeti: o günkü tutar ile bugünkü değeri */
+  tasarrufKalemOzeti: (id: number) =>
+    http.get<TasarrufOzetiYaniti>(`/aile/tasarruflar/${id}/ozet`).then((r) => r.data),
   tasarrufSil: (id: number) => http.delete(`/aile/tasarruflar/${id}`),
 
   zekatAyar: () => http.get<ZekatAyarYaniti>('/aile/zekat/ayar').then((r) => r.data),

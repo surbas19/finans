@@ -172,9 +172,8 @@ export interface Ozet {
   son_guncelleme: string | null
 }
 
-/** İşlem özeti kartı (`GET islemler/{id}/ozet`): o gün → bugün farkı, satışta gerçekleşen K/Z */
-export interface IslemOzetiYaniti {
-  islem: Islem
+/** O gün → bugün karşılaştırması (işlem ve tasarruf özeti; hesap sunucuda `IslemOzeti::karsilastir`) */
+export interface OGunBugun {
   /** Alış / elde olan / satış ve fiyatlı varlık (nakit, BES, temettü, bedelsiz: false) */
   karsilastirilir: boolean
   /** Güncel TL fiyatı (USD fiyatlıda kurla) */
@@ -187,6 +186,11 @@ export interface IslemOzetiYaniti {
   /** bugün − o gün (alışta kâr / zarar; satışta > 0: satıştan sonra fiyat yükseldi) */
   fark: number | null
   fark_yuzde: number | null
+}
+
+/** İşlem özeti kartı (`GET islemler/{id}/ozet`): o gün → bugün farkı, satışta gerçekleşen K/Z */
+export interface IslemOzetiYaniti extends OGunBugun {
+  islem: Islem
   /** Yalnız satış: satıştan önceki ortalama maliyetle gerçekleşen K/Z */
   gerceklesen: {
     tutar: number | null
