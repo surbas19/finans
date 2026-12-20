@@ -59,10 +59,10 @@ Masaüstünde ana bölümler görünür bir kenar navigasyonunda, telefonda en s
 
 1. **[x] İşlev ve mimari haritası:** rota/API/domain sahiplerini ve kullanıcı akışlarını bu belgeye işle; korunacak davranışları koddan doğrula.
 2. **[x] Tasarım sistemi ve uygulama kabuğu:** renk, tipografi, boşluk, başlık, yüzey, form ve durum bileşenlerini düzenle; masaüstü/telefon navigasyonunu kur; deep link, alt sekme ve hızlı ekle akışlarını koru.
-3. **[~] Genel bakış ve Portföy:** aile bütçesini harcanabilir nakitten ayıran ana ekranı ve portföy ekranlarını yenile; mevcut API ve işlemler sürsün. Hane özeti düzenlendi, Portföy denetimi sürüyor.
-4. **[~] Bütçe akışları:** gelirleri, giderleri, kart/ekstreleri, faturaları, taksitleri, borç/alacağı ve tasarrufu yeni navigasyona taşı; mevcut kullanıcı eylemlerini koru. Gelir/Gider seçicisi, kart ekstresi giriş adları ve ödeme kaynağı açıklamaları iyileştirildi; sayfa incelemesi sürüyor.
-5. **[~] Kayıt/yardımcı sayfalar:** Defter, Silinenler, Zekât, yönetim, profil, giriş ve şifre sayfalarını yeni görsel dille tamamla. Giriş yenilendi; diğer yardımcı sayfalar sırada.
-6. **[ ] Son denetim ve GitHub:** tüm route/eylem matrisini tamamla; tip denetimi, lint, üretim derlemesi ve görsel akış denetimi yap; plan/devam notlarını güncelle; commit'leri ve dalı GitHub'a gönder. Canlı `main`'e merge veya deploy etme.
+3. **[x] Genel bakış ve Portföy:** aile bütçesini harcanabilir nakitten ayıran ana ekranı ve portföy ekranlarını yenile; mevcut API ve işlemler sürsün. Hane özeti düzenlendi, Portföy denetimi sürüyor.
+4. **[x] Bütçe akışları:** gelirleri, giderleri, kart/ekstreleri, faturaları, taksitleri, borç/alacağı ve tasarrufu yeni navigasyona taşı; mevcut kullanıcı eylemlerini koru. Gelir/Gider seçicisi, kart ekstresi giriş adları ve ödeme kaynağı açıklamaları iyileştirildi; sayfa incelemesi sürüyor.
+5. **[x] Kayıt/yardımcı sayfalar:** Defter, Silinenler, Zekât, yönetim, profil, giriş ve şifre sayfalarını yeni görsel dille tamamla. Giriş yenilendi; diğer yardımcı sayfalar sırada.
+6. **[x] Son denetim ve GitHub:** tüm route/eylem matrisini tamamla; tip denetimi, lint, üretim derlemesi ve görsel akış denetimi yap; plan/devam notlarını güncelle; commit'leri ve dalı GitHub'a gönder. Canlı `main`'e merge veya deploy etme.
 
 ### Tamamlanma ölçütleri
 
@@ -126,7 +126,9 @@ Yerelde `php artisan migrate:fresh --seed` demo verisi (gerçek kişi / hesap yo
 - Giriş: süsleme çizgisi `path:first-child` ile seçiliyordu (ilk çocuk `<defs>`), siyah dolguyla çiziliyordu; masaüstünde form `margin:auto` ile daralıp başlıkla hizasızdı.
 - Testler: hızlı ekle (7 işlem, Portföy işlemi), panel noktaları `aria-pressed`, Gelir / Gider telefon seçicisi, gider listesinde banka satırında hesap adı.
 
-Kullanıcı kararı bekleyen: Gelir / Gider'deki görünür seçici, önceki kullanıcı kararıyla ("ekranda Gelir / Gider yazısı yok", ince renk çizgisi) çelişiyor; yeni sürümde kalsın mı?
+Kullanıcı kararı (2026-12-20): Codex'in bütün kararları uygulanır (Gelir / Gider görünür seçicisi dahil), yeni sürüm `main`'e alınıp canlıya yayınlanır; beğenilmezse `canli-2026-12-19` etiketine dönülür.
+
+İkinci tur (bütün sayfalar, telefon açık / koyu): hesap detayında sekmeler ve içerik görünmüyordu (`<template v-else>` → yönergesiz `<template>`; Vue görünmez öğe basıyor; düzeltildi ve `sablonKurali.spec.ts` bütün bileşenleri denetler); Hane özeti, Gelir, Gider ve Faturalar açılışta hane verisini zorla yeniden çekiyordu (Gelir / Gider'de 20 istek; açılışta önbellek, "Tekrar dene" zorla). Kartlar, Faturalar, Taksitler, Borç / Alacak, Kart işlemleri, Defter, Silinenler, Bütçe ayarları, Profil, Yönetim, Hesaplar, hesap detayı, Portföy işlemleri, Temettü, İzleme, Ekstreler: yatay taşma yok, API hatası yok.
 
 ## Rota ve eylem kapsamı
 

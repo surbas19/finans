@@ -67,10 +67,11 @@ async function yukle(): Promise<void> {
   }
 }
 
-async function yenidenYukle(): Promise<void> {
+/** Açılışta önbellekli hane verisi; "Tekrar dene" zorla yeniler */
+async function yenidenYukle(zorla = false): Promise<void> {
   yuklemeHatasi.value = false
   try {
-    await aile.yukle(true)
+    await aile.yukle(zorla)
     await yukle()
   } catch {
     yuklemeHatasi.value = true
@@ -177,7 +178,13 @@ function odemeYeriAdi(g: DuzenliGider): string {
       data-test="gider-yukleme-hatasi"
     >
       <p>Giderler yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
-      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yenidenYukle" />
+      <Button
+        label="Tekrar dene"
+        icon="pi pi-refresh"
+        severity="secondary"
+        outlined
+        @click="yenidenYukle(true)"
+      />
     </div>
     <Skeleton v-else-if="!ozet" height="10rem" border-radius="1.5rem" />
     <template v-else>

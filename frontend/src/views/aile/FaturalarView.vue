@@ -64,10 +64,11 @@ async function yukle(): Promise<void> {
   }
 }
 
-async function yenidenYukle(): Promise<void> {
+/** Açılışta önbellekli hane verisi; "Tekrar dene" zorla yeniler */
+async function yenidenYukle(zorla = false): Promise<void> {
   yuklemeHatasi.value = false
   try {
-    await aile.yukle(true)
+    await aile.yukle(zorla)
     await yukle()
   } catch {
     yuklemeHatasi.value = true
@@ -210,293 +211,308 @@ async function odendi(f: Fatura): Promise<void> {
       data-test="faturalar-yukleme-hatasi"
     >
       <p>Faturalar yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
-      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yenidenYukle" />
+      <Button
+        label="Tekrar dene"
+        icon="pi pi-refresh"
+        severity="secondary"
+        outlined
+        @click="yenidenYukle(true)"
+      />
     </div>
 
     <template v-else>
+      <p v-if="!aile.saglayicilar.length" class="kart p-4 text-sm text-surface-600">
+        Önce Ayarlar'dan fatura sağlayıcılarınızı (ör. Enerjisa, İSKİ, İGDAŞ) ve ekstrede görünen
+        yazımlarını ekleyin; ekstre yüklenince fatura ödemeleri bunlarla bulunur.
+      </p>
 
-    <p v-if="!aile.saglayicilar.length" class="kart p-4 text-sm text-surface-600">
-      Önce Ayarlar'dan fatura sağlayıcılarınızı (ör. Enerjisa, İSKİ, İGDAŞ) ve ekstrede görünen
-      yazımlarını ekleyin; ekstre yüklenince fatura ödemeleri bunlarla bulunur.
-    </p>
-
-    <!-- Özet -->
-    <section class="koyu-kart p-4" data-test="fatura-ozeti">
-      <Skeleton v-if="!ozet" height="5.5rem" border-radius="1rem" />
-      <template v-else>
-        <div class="flex items-start justify-between gap-2">
-          <div class="min-w-0">
-            <span class="block text-sm font-medium text-white/85"
-              >{{ donemEtiketi(ozet.donem).split(' ')[0] }} faturaları<template
-                v-if="ozet.beklenen"
-              >
-                · {{ ozet.adet }} / {{ ozet.beklenen }} geldi</template
-              ></span
-            >
-            <span
-              class="block text-[1.75rem] leading-tight font-extrabold tracking-tight tabular-nums"
-              data-test="fatura-toplam"
-              >{{ tl(ozet.toplam) }}</span
-            >
-            <span
-              v-if="fark"
-              class="block text-xs font-semibold"
-              :class="fark.yuzde > 0 ? 'koyu-kirmizi' : 'koyu-yesil'"
-              data-test="fatura-fark"
-              >{{ fark.yuzde > 0 ? '▲' : '▼' }} %{{
-                Math.abs(fark.yuzde).toLocaleString('tr-TR', { maximumFractionDigits: 0 })
-              }}
-              {{ fark.ay }} ayına göre</span
-            >
-          </div>
-          <button
-            type="button"
-            class="koyu-kutu flex shrink-0 items-center gap-1.5 px-3 py-2 text-sm font-semibold hover:bg-white/10 disabled:opacity-50"
-            :disabled="!aile.saglayicilar.length"
-            data-test="fatura-ekle"
-            @click="faturaEkle()"
-          >
-            <i class="pi pi-plus" /> Fatura
-          </button>
-        </div>
-        <template v-if="ozet.toplam > 0">
-          <div
-            class="mt-3 flex h-2 gap-0.5 overflow-hidden rounded-full bg-white/15"
-            aria-hidden="true"
-          >
-            <span class="bg-emerald-500" :style="{ width: pay(ozet.odendi.tutar) }" />
-            <span class="bg-amber-500" :style="{ width: pay(ozet.bekliyor.tutar) }" />
-            <span class="bg-red-500" :style="{ width: pay(ozet.gecikti.tutar) }" />
-          </div>
-          <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-white/80">
-            <span class="flex items-center gap-1"
-              ><i class="size-2 rounded-sm bg-emerald-500" />Ödendi
-              <b class="tabular-nums">{{ tl(ozet.odendi.tutar) }}</b></span
-            >
-            <span v-if="ozet.bekliyor.adet" class="flex items-center gap-1"
-              ><i class="size-2 rounded-sm bg-amber-500" />Bekliyor
-              <b class="tabular-nums">{{ tl(ozet.bekliyor.tutar) }}</b></span
-            >
-            <span v-if="ozet.gecikti.adet" class="flex items-center gap-1"
-              ><i class="size-2 rounded-sm bg-red-500" />Gecikti
-              <b class="tabular-nums">{{ tl(ozet.gecikti.tutar) }}</b></span
-            >
-          </div>
-        </template>
-      </template>
-    </section>
-
-    <button
-      v-if="ozet?.bilinmeyen_adet"
-      type="button"
-      class="flex items-center gap-2 rounded-2xl bg-amber-100 px-3 py-2.5 text-left text-sm font-semibold text-amber-800"
-      data-test="bilinmeyen-bant"
-      @click="bilinmeyenAcik = true"
-    >
-      <i class="pi pi-question-circle" />
-      <span class="flex-1">{{ ozet.bilinmeyen_adet }} faturanın dönemi bilinmiyor</span>
-      <i class="pi pi-chevron-right text-xs" />
-    </button>
-
-    <div
-      v-if="turler.length > 1"
-      class="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]"
-      role="group"
-      aria-label="Fatura türü"
-    >
-      <button
-        v-for="t in [{ id: null, ad: 'Tümü' }, ...turler]"
-        :key="t.id ?? 'tumu'"
-        type="button"
-        class="rounded-full border px-3 py-1 text-sm font-semibold whitespace-nowrap"
-        :class="
-          turId === t.id
-            ? 'border-primary-600 bg-primary-600 text-white'
-            : 'border-surface-200 bg-surface-0 text-surface-600'
-        "
-        :aria-pressed="turId === t.id"
-        data-test="tur-cipi"
-        @click="turId = t.id"
-      >
-        {{ t.ad }}
-      </button>
-    </div>
-
-    <div v-if="faturalar === null" class="flex flex-col gap-2">
-      <Skeleton v-for="n in 3" :key="n" height="3.5rem" border-radius="1rem" />
-    </div>
-    <BosDurum
-      v-else-if="bos"
-      baslik="Bu ay fatura yok"
-      aciklama="Ekstre yükleyince fatura ödemeleri bulunur; eski faturaları elle de girebilirsiniz."
-      ikon="pi pi-bolt"
-    />
-    <template v-else>
-      <!-- Gecikmiş -->
-      <section v-if="gruplar.gecikmis.length" data-test="grup-gecikmis">
-        <h2 class="flex justify-between px-1 pb-1.5 text-sm font-bold text-red-700">
-          <span>Gecikmiş</span><span class="tabular-nums">{{ tl(toplam(gruplar.gecikmis)) }}</span>
-        </h2>
-        <ul class="kart divide-y divide-surface-100 overflow-hidden">
-          <li v-for="f in gruplar.gecikmis" :key="f.id" class="flex items-center gap-3 px-3 py-2.5">
-            <button
-              type="button"
-              class="flex min-w-0 flex-1 items-center gap-3 text-left"
-              data-test="fatura"
-              @click="detayAc(f)"
-            >
-              <FaturaIkonu :tur-id="f.fatura_turu_id" />
-              <span class="min-w-0">
-                <span class="block truncate text-sm font-semibold text-surface-900">{{
-                  f.saglayici_ad
-                }}</span>
-                <span class="block truncate text-xs text-red-700">{{ altSatir(f) }}</span>
-              </span>
-            </button>
-            <span class="flex shrink-0 flex-col items-end gap-0.5">
-              <span class="text-sm font-bold tabular-nums">{{ tl(f.tutar) }}</span>
-              <Button
-                label="Ödedim"
-                icon="pi pi-check"
-                text
-                size="small"
-                class="!px-1 !py-0 !text-xs"
-                :loading="isaretleniyor === f.id"
-                data-test="odendi-isaretle"
-                @click="odendi(f)"
-              />
-            </span>
-          </li>
-        </ul>
-      </section>
-
-      <!-- Bekleyen + gelmeyen -->
-      <section
-        v-if="gruplar.bekleyen.length || gruplar.gelmeyenler.length"
-        data-test="grup-bekleyen"
-      >
-        <h2 class="flex justify-between px-1 pb-1.5 text-sm font-bold text-surface-600">
-          <span>Bekleyen</span><span class="tabular-nums">{{ tl(toplam(gruplar.bekleyen)) }}</span>
-        </h2>
-        <ul class="kart divide-y divide-surface-100 overflow-hidden">
-          <li v-for="f in gruplar.bekleyen" :key="f.id" class="flex items-center gap-3 px-3 py-2.5">
-            <button
-              type="button"
-              class="flex min-w-0 flex-1 items-center gap-3 text-left"
-              data-test="fatura"
-              @click="detayAc(f)"
-            >
-              <FaturaIkonu :tur-id="f.fatura_turu_id" />
-              <span class="min-w-0">
-                <span class="block truncate text-sm font-semibold text-surface-900">{{
-                  f.saglayici_ad
-                }}</span>
-                <span class="block truncate text-xs text-surface-500">{{ altSatir(f) }}</span>
-              </span>
-            </button>
-            <span class="flex shrink-0 flex-col items-end gap-0.5">
-              <span class="text-sm font-bold tabular-nums">{{ tl(f.tutar) }}</span>
-              <Button
-                label="Ödedim"
-                icon="pi pi-check"
-                text
-                size="small"
-                class="!px-1 !py-0 !text-xs"
-                :loading="isaretleniyor === f.id"
-                data-test="odendi-isaretle"
-                @click="odendi(f)"
-              />
-            </span>
-          </li>
-          <li v-for="g in gruplar.gelmeyenler" :key="`g-${g.saglayici_id}`">
-            <button
-              type="button"
-              class="flex w-full items-center gap-3 px-3 py-2.5 text-left"
-              :aria-label="`${g.saglayici_ad}: bu ay henüz gelmedi, fatura ekle`"
-              data-test="gelmeyen"
-              @click="faturaEkle(g.saglayici_id)"
-            >
-              <FaturaIkonu :tur-id="g.fatura_turu_id" soluk />
-              <span class="min-w-0 flex-1">
-                <span class="block truncate text-sm font-semibold text-surface-500">{{
-                  g.saglayici_ad
-                }}</span>
-                <span class="block truncate text-xs text-surface-500"
-                  >henüz gelmedi · {{ g.son_donem_etiketi.split(' ')[0] }}
-                  {{ tl(g.son_tutar) }}</span
+      <!-- Özet -->
+      <section class="koyu-kart p-4" data-test="fatura-ozeti">
+        <Skeleton v-if="!ozet" height="5.5rem" border-radius="1rem" />
+        <template v-else>
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <span class="block text-sm font-medium text-white/85"
+                >{{ donemEtiketi(ozet.donem).split(' ')[0] }} faturaları<template
+                  v-if="ozet.beklenen"
                 >
-              </span>
-              <span
-                class="rounded-full bg-surface-100 px-2 py-0.5 text-xs font-semibold text-surface-600"
-                >Gelmedi</span
+                  · {{ ozet.adet }} / {{ ozet.beklenen }} geldi</template
+                ></span
               >
-            </button>
-          </li>
-        </ul>
-      </section>
-
-      <!-- Ödenen -->
-      <section v-if="gruplar.odenen.length" data-test="grup-odenen">
-        <h2 class="flex justify-between px-1 pb-1.5 text-sm font-bold text-surface-600">
-          <span>Ödenen ({{ gruplar.odenen.length }})</span
-          ><span class="tabular-nums">{{ tl(toplam(gruplar.odenen)) }}</span>
-        </h2>
-        <ul class="kart divide-y divide-surface-100 overflow-hidden">
-          <li v-for="f in gruplar.odenen" :key="f.id">
+              <span
+                class="block text-[1.75rem] leading-tight font-extrabold tracking-tight tabular-nums"
+                data-test="fatura-toplam"
+                >{{ tl(ozet.toplam) }}</span
+              >
+              <span
+                v-if="fark"
+                class="block text-xs font-semibold"
+                :class="fark.yuzde > 0 ? 'koyu-kirmizi' : 'koyu-yesil'"
+                data-test="fatura-fark"
+                >{{ fark.yuzde > 0 ? '▲' : '▼' }} %{{
+                  Math.abs(fark.yuzde).toLocaleString('tr-TR', { maximumFractionDigits: 0 })
+                }}
+                {{ fark.ay }} ayına göre</span
+              >
+            </div>
             <button
               type="button"
-              class="flex w-full items-center gap-3 px-3 py-2.5 text-left"
-              data-test="fatura"
-              @click="detayAc(f)"
+              class="koyu-kutu flex shrink-0 items-center gap-1.5 px-3 py-2 text-sm font-semibold hover:bg-white/10 disabled:opacity-50"
+              :disabled="!aile.saglayicilar.length"
+              data-test="fatura-ekle"
+              @click="faturaEkle()"
             >
-              <FaturaIkonu :tur-id="f.fatura_turu_id" />
-              <span class="min-w-0 flex-1">
-                <span class="block truncate text-sm font-semibold text-surface-900">{{
-                  f.saglayici_ad
-                }}</span>
-                <span class="flex items-center gap-1.5 text-xs text-surface-500">
-                  <span>{{ altSatir(f) }}</span>
-                  <span class="text-surface-300">·</span>
-                  <KartEtiketi v-if="f.kart_islemi" :kart-id="f.kart_islemi.kart_id" />
-                  <span v-else>kartsız</span>
-                </span>
-              </span>
-              <span class="text-sm font-bold tabular-nums">{{ tl(f.tutar) }}</span>
+              <i class="pi pi-plus" /> Fatura
             </button>
-          </li>
-        </ul>
+          </div>
+          <template v-if="ozet.toplam > 0">
+            <div
+              class="mt-3 flex h-2 gap-0.5 overflow-hidden rounded-full bg-white/15"
+              aria-hidden="true"
+            >
+              <span class="bg-emerald-500" :style="{ width: pay(ozet.odendi.tutar) }" />
+              <span class="bg-amber-500" :style="{ width: pay(ozet.bekliyor.tutar) }" />
+              <span class="bg-red-500" :style="{ width: pay(ozet.gecikti.tutar) }" />
+            </div>
+            <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-white/80">
+              <span class="flex items-center gap-1"
+                ><i class="size-2 rounded-sm bg-emerald-500" />Ödendi
+                <b class="tabular-nums">{{ tl(ozet.odendi.tutar) }}</b></span
+              >
+              <span v-if="ozet.bekliyor.adet" class="flex items-center gap-1"
+                ><i class="size-2 rounded-sm bg-amber-500" />Bekliyor
+                <b class="tabular-nums">{{ tl(ozet.bekliyor.tutar) }}</b></span
+              >
+              <span v-if="ozet.gecikti.adet" class="flex items-center gap-1"
+                ><i class="size-2 rounded-sm bg-red-500" />Gecikti
+                <b class="tabular-nums">{{ tl(ozet.gecikti.tutar) }}</b></span
+              >
+            </div>
+          </template>
+        </template>
       </section>
-    </template>
 
-    <FaturaGrafigi kapali />
+      <button
+        v-if="ozet?.bilinmeyen_adet"
+        type="button"
+        class="flex items-center gap-2 rounded-2xl bg-amber-100 px-3 py-2.5 text-left text-sm font-semibold text-amber-800"
+        data-test="bilinmeyen-bant"
+        @click="bilinmeyenAcik = true"
+      >
+        <i class="pi pi-question-circle" />
+        <span class="flex-1">{{ ozet.bilinmeyen_adet }} faturanın dönemi bilinmiyor</span>
+        <i class="pi pi-chevron-right text-xs" />
+      </button>
 
-    <FaturaDetayi
-      v-model:visible="detayAcik"
-      :fatura="secili"
-      @duzenle="duzenle"
-      @bagla="baglamayaAc"
-      @gecmis="gecmisAc"
-      @degisti="yukle"
-    />
-    <SaglayiciGecmisiDialog
-      v-model:visible="gecmisAcik"
-      :saglayici-id="gecmisSaglayici"
-      @sec="detayAc"
-    />
-    <DonemBilinmeyenDialog v-model:visible="bilinmeyenAcik" @degisti="yukle" @sec="detayAc" />
-    <FaturaFormu
-      v-model:visible="formAcik"
-      :fatura="duzenlenen"
-      :varsayilan-donem="donem"
-      :varsayilan-saglayici="formSaglayici"
-      @kaydedildi="yukle"
-    />
-    <FaturaBaglaDialog
-      v-model:visible="baglaAcik"
-      :fatura="baglanan"
-      :bagli-islemler="tumBagliIslemler"
-      @baglandi="yukle"
-    />
+      <div
+        v-if="turler.length > 1"
+        class="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]"
+        role="group"
+        aria-label="Fatura türü"
+      >
+        <button
+          v-for="t in [{ id: null, ad: 'Tümü' }, ...turler]"
+          :key="t.id ?? 'tumu'"
+          type="button"
+          class="rounded-full border px-3 py-1 text-sm font-semibold whitespace-nowrap"
+          :class="
+            turId === t.id
+              ? 'border-primary-600 bg-primary-600 text-white'
+              : 'border-surface-200 bg-surface-0 text-surface-600'
+          "
+          :aria-pressed="turId === t.id"
+          data-test="tur-cipi"
+          @click="turId = t.id"
+        >
+          {{ t.ad }}
+        </button>
+      </div>
+
+      <div v-if="faturalar === null" class="flex flex-col gap-2">
+        <Skeleton v-for="n in 3" :key="n" height="3.5rem" border-radius="1rem" />
+      </div>
+      <BosDurum
+        v-else-if="bos"
+        baslik="Bu ay fatura yok"
+        aciklama="Ekstre yükleyince fatura ödemeleri bulunur; eski faturaları elle de girebilirsiniz."
+        ikon="pi pi-bolt"
+      />
+      <template v-else>
+        <!-- Gecikmiş -->
+        <section v-if="gruplar.gecikmis.length" data-test="grup-gecikmis">
+          <h2 class="flex justify-between px-1 pb-1.5 text-sm font-bold text-red-700">
+            <span>Gecikmiş</span
+            ><span class="tabular-nums">{{ tl(toplam(gruplar.gecikmis)) }}</span>
+          </h2>
+          <ul class="kart divide-y divide-surface-100 overflow-hidden">
+            <li
+              v-for="f in gruplar.gecikmis"
+              :key="f.id"
+              class="flex items-center gap-3 px-3 py-2.5"
+            >
+              <button
+                type="button"
+                class="flex min-w-0 flex-1 items-center gap-3 text-left"
+                data-test="fatura"
+                @click="detayAc(f)"
+              >
+                <FaturaIkonu :tur-id="f.fatura_turu_id" />
+                <span class="min-w-0">
+                  <span class="block truncate text-sm font-semibold text-surface-900">{{
+                    f.saglayici_ad
+                  }}</span>
+                  <span class="block truncate text-xs text-red-700">{{ altSatir(f) }}</span>
+                </span>
+              </button>
+              <span class="flex shrink-0 flex-col items-end gap-0.5">
+                <span class="text-sm font-bold tabular-nums">{{ tl(f.tutar) }}</span>
+                <Button
+                  label="Ödedim"
+                  icon="pi pi-check"
+                  text
+                  size="small"
+                  class="!px-1 !py-0 !text-xs"
+                  :loading="isaretleniyor === f.id"
+                  data-test="odendi-isaretle"
+                  @click="odendi(f)"
+                />
+              </span>
+            </li>
+          </ul>
+        </section>
+
+        <!-- Bekleyen + gelmeyen -->
+        <section
+          v-if="gruplar.bekleyen.length || gruplar.gelmeyenler.length"
+          data-test="grup-bekleyen"
+        >
+          <h2 class="flex justify-between px-1 pb-1.5 text-sm font-bold text-surface-600">
+            <span>Bekleyen</span
+            ><span class="tabular-nums">{{ tl(toplam(gruplar.bekleyen)) }}</span>
+          </h2>
+          <ul class="kart divide-y divide-surface-100 overflow-hidden">
+            <li
+              v-for="f in gruplar.bekleyen"
+              :key="f.id"
+              class="flex items-center gap-3 px-3 py-2.5"
+            >
+              <button
+                type="button"
+                class="flex min-w-0 flex-1 items-center gap-3 text-left"
+                data-test="fatura"
+                @click="detayAc(f)"
+              >
+                <FaturaIkonu :tur-id="f.fatura_turu_id" />
+                <span class="min-w-0">
+                  <span class="block truncate text-sm font-semibold text-surface-900">{{
+                    f.saglayici_ad
+                  }}</span>
+                  <span class="block truncate text-xs text-surface-500">{{ altSatir(f) }}</span>
+                </span>
+              </button>
+              <span class="flex shrink-0 flex-col items-end gap-0.5">
+                <span class="text-sm font-bold tabular-nums">{{ tl(f.tutar) }}</span>
+                <Button
+                  label="Ödedim"
+                  icon="pi pi-check"
+                  text
+                  size="small"
+                  class="!px-1 !py-0 !text-xs"
+                  :loading="isaretleniyor === f.id"
+                  data-test="odendi-isaretle"
+                  @click="odendi(f)"
+                />
+              </span>
+            </li>
+            <li v-for="g in gruplar.gelmeyenler" :key="`g-${g.saglayici_id}`">
+              <button
+                type="button"
+                class="flex w-full items-center gap-3 px-3 py-2.5 text-left"
+                :aria-label="`${g.saglayici_ad}: bu ay henüz gelmedi, fatura ekle`"
+                data-test="gelmeyen"
+                @click="faturaEkle(g.saglayici_id)"
+              >
+                <FaturaIkonu :tur-id="g.fatura_turu_id" soluk />
+                <span class="min-w-0 flex-1">
+                  <span class="block truncate text-sm font-semibold text-surface-500">{{
+                    g.saglayici_ad
+                  }}</span>
+                  <span class="block truncate text-xs text-surface-500"
+                    >henüz gelmedi · {{ g.son_donem_etiketi.split(' ')[0] }}
+                    {{ tl(g.son_tutar) }}</span
+                  >
+                </span>
+                <span
+                  class="rounded-full bg-surface-100 px-2 py-0.5 text-xs font-semibold text-surface-600"
+                  >Gelmedi</span
+                >
+              </button>
+            </li>
+          </ul>
+        </section>
+
+        <!-- Ödenen -->
+        <section v-if="gruplar.odenen.length" data-test="grup-odenen">
+          <h2 class="flex justify-between px-1 pb-1.5 text-sm font-bold text-surface-600">
+            <span>Ödenen ({{ gruplar.odenen.length }})</span
+            ><span class="tabular-nums">{{ tl(toplam(gruplar.odenen)) }}</span>
+          </h2>
+          <ul class="kart divide-y divide-surface-100 overflow-hidden">
+            <li v-for="f in gruplar.odenen" :key="f.id">
+              <button
+                type="button"
+                class="flex w-full items-center gap-3 px-3 py-2.5 text-left"
+                data-test="fatura"
+                @click="detayAc(f)"
+              >
+                <FaturaIkonu :tur-id="f.fatura_turu_id" />
+                <span class="min-w-0 flex-1">
+                  <span class="block truncate text-sm font-semibold text-surface-900">{{
+                    f.saglayici_ad
+                  }}</span>
+                  <span class="flex items-center gap-1.5 text-xs text-surface-500">
+                    <span>{{ altSatir(f) }}</span>
+                    <span class="text-surface-300">·</span>
+                    <KartEtiketi v-if="f.kart_islemi" :kart-id="f.kart_islemi.kart_id" />
+                    <span v-else>kartsız</span>
+                  </span>
+                </span>
+                <span class="text-sm font-bold tabular-nums">{{ tl(f.tutar) }}</span>
+              </button>
+            </li>
+          </ul>
+        </section>
+      </template>
+
+      <FaturaGrafigi kapali />
+
+      <FaturaDetayi
+        v-model:visible="detayAcik"
+        :fatura="secili"
+        @duzenle="duzenle"
+        @bagla="baglamayaAc"
+        @gecmis="gecmisAc"
+        @degisti="yukle"
+      />
+      <SaglayiciGecmisiDialog
+        v-model:visible="gecmisAcik"
+        :saglayici-id="gecmisSaglayici"
+        @sec="detayAc"
+      />
+      <DonemBilinmeyenDialog v-model:visible="bilinmeyenAcik" @degisti="yukle" @sec="detayAc" />
+      <FaturaFormu
+        v-model:visible="formAcik"
+        :fatura="duzenlenen"
+        :varsayilan-donem="donem"
+        :varsayilan-saglayici="formSaglayici"
+        @kaydedildi="yukle"
+      />
+      <FaturaBaglaDialog
+        v-model:visible="baglaAcik"
+        :fatura="baglanan"
+        :bagli-islemler="tumBagliIslemler"
+        @baglandi="yukle"
+      />
     </template>
   </div>
 </template>

@@ -96,10 +96,11 @@ async function yukle(): Promise<void> {
   }
 }
 
-async function yenidenYukle(): Promise<void> {
+/** Açılışta önbellekli hane verisi; "Tekrar dene" zorla yeniler */
+async function yenidenYukle(zorla = false): Promise<void> {
   yuklemeHatasi.value = false
   try {
-    await aile.yukle(true)
+    await aile.yukle(zorla)
     await yukle()
   } catch {
     yuklemeHatasi.value = true
@@ -223,7 +224,13 @@ const gunMetni = (gun: number | null | undefined) =>
       data-test="butce-ozeti-yukleme-hatasi"
     >
       <p>Hane özeti yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
-      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yenidenYukle" />
+      <Button
+        label="Tekrar dene"
+        icon="pi pi-refresh"
+        severity="secondary"
+        outlined
+        @click="yenidenYukle(true)"
+      />
     </div>
     <Skeleton v-else-if="!ozet" height="10rem" border-radius="1.5rem" />
     <template v-else>
@@ -326,408 +333,409 @@ const gunMetni = (gun: number | null | undefined) =>
       </section>
 
       <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-      <!-- Giderler -->
-      <section class="kart p-4 sm:p-5 lg:col-span-2">
-        <div class="mb-2 flex items-baseline justify-between">
-          <h2 class="bolum-etiketi">Kategorilere göre gider</h2>
-          <RouterLink
-            :to="{ name: 'aile-islemler', query: { ay: donem } }"
-            class="text-sm font-semibold text-primary-600"
-            >İşlemler</RouterLink
-          >
-        </div>
-        <p v-if="!ozet.gider.kategoriler.length" class="py-3 text-sm text-surface-500">
-          Bu ay gider yok.
-        </p>
-        <div v-else class="grid grid-cols-1 items-center gap-4 sm:grid-cols-2">
-          <VeriGrafigi
-            tur="doughnut"
-            :etiketler="grafik.etiketler"
-            :seriler="grafik.seriler"
-            aciklama="Kategorilere göre gider"
-            yukseklik="13rem"
-            :gosterge="false"
-            :deger-bicimi="tl"
-          />
-          <ul class="flex flex-col gap-1.5 text-sm">
-            <li v-for="k in ozet.gider.kategoriler" :key="k.ad">
-              <button
-                type="button"
-                class="flex w-full items-center justify-between gap-2 text-left"
-                :disabled="k.diger"
-                @click="
-                  router.push({
-                    name: 'aile-islemler',
-                    query: { ay: donem, kategori_id: k.kategori_id ?? 'yok' },
-                  })
-                "
-              >
-                <span class="flex items-center gap-2 text-surface-700">
-                  <span
-                    class="h-2.5 w-2.5 rounded-full"
-                    :style="{ background: `var(--p-${k.renk ?? 'slate'}-500)` }"
-                  />
-                  {{ k.ad }}
-                </span>
-                <span
-                  class="font-semibold tabular-nums"
-                  :class="k.toplam < 0 ? 'text-emerald-700' : ''"
-                  >{{ tl(k.toplam) }}</span
-                >
-              </button>
-            </li>
-          </ul>
-        </div>
-        <ul
-          v-if="
-            ozet.gider.haric.length ||
-            ozet.gider.kartsiz_faturalar > 0 ||
-            ozet.gider.duzenli.toplam > 0
-          "
-          class="mt-3 flex flex-col gap-1 rounded-2xl bg-surface-50 p-3 text-xs text-surface-600"
-        >
-          <li v-if="ozet.gider.duzenli.toplam > 0">
-            Düzenli ödemeler ve tek seferlik giderler {{ tl(ozet.gider.duzenli.toplam) }} giderde
-            (Giderler).
-          </li>
-          <li v-if="ozet.gider.kartsiz_faturalar > 0">
-            Kartsız ödenen faturalar {{ tl(ozet.gider.kartsiz_faturalar) }} giderde (Faturalar).
-          </li>
-          <li v-for="h in ozet.gider.haric" :key="h.tur">
-            {{ h.etiket }} {{ tl(h.toplam) }}: ekstre borcunun içinde, ayrıca eklenmedi.
-          </li>
-        </ul>
-      </section>
-
-      <section v-if="ozet.gelir.beklenenler.length" class="kart p-4">
-        <h2 class="bolum-etiketi mb-1">Beklenen gelirler</h2>
-        <p class="mb-2 text-xs text-surface-500">
-          Düzenli kaynaklardan; alınana kadar gelir toplamına katılmaz.
-        </p>
-        <ul class="divide-y divide-surface-100">
-          <li
-            v-for="b in ozet.gelir.beklenenler"
-            :key="b.kaynak.id"
-            class="flex items-center gap-3 py-2.5"
-          >
-            <span class="min-w-0 flex-1">
-              <span class="block truncate text-sm font-semibold">{{ b.kaynak.ad }}</span>
-              <span class="block text-xs text-surface-500"
-                ><KisiEtiketi :kisi="aile.uye(b.kaynak.uye_id)" /><template v-if="b.tarih">
-                  · {{ tarih(b.tarih) }}</template
-                ></span
-              >
-            </span>
-            <span class="text-sm text-surface-500 tabular-nums">{{
-              tl(b.kaynak.beklenen_tutar)
-            }}</span>
-            <Button label="Alındı" size="small" outlined @click="alindi(b)" />
-          </li>
-        </ul>
-      </section>
-
-      <section v-if="ozet.gider.beklenenler.length" class="kart p-4">
-        <div class="mb-1 flex items-baseline justify-between">
-          <h2 class="bolum-etiketi">Beklenen giderler</h2>
-          <RouterLink
-            :to="{ name: 'aile-gelir-gider', query: { panel: 'gider' } }"
-            class="text-sm font-semibold text-primary-600"
-            >Giderler</RouterLink
-          >
-        </div>
-        <p class="mb-2 text-xs text-surface-500">
-          Düzenli ödemelerden (eğitim, bakıcı…); ödenene kadar gider toplamına katılmaz.
-        </p>
-        <ul class="divide-y divide-surface-100">
-          <li
-            v-for="b in ozet.gider.beklenenler"
-            :key="b.kaynak.id"
-            class="flex items-center gap-3 py-2.5"
-          >
-            <span class="min-w-0 flex-1">
-              <span class="block truncate text-sm font-semibold">{{ b.kaynak.ad }}</span>
-              <span v-if="b.tarih" class="block text-xs text-surface-500">{{
-                tarih(b.tarih)
-              }}</span>
-            </span>
-            <span class="text-sm text-surface-500 tabular-nums">{{
-              tl(b.kaynak.beklenen_tutar)
-            }}</span>
-            <Button label="Ödendi" size="small" outlined @click="odendi(b)" />
-          </li>
-        </ul>
-      </section>
-
-      <!-- Tasarruf -->
-      <section class="kart p-4 sm:p-5" data-test="tasarruf-bolumu">
-        <div class="mb-2 flex items-center justify-between gap-2">
-          <h2 class="bolum-etiketi">Tasarruf</h2>
-          <Button
-            label="Tasarruf yap"
-            icon="pi pi-wallet"
-            size="small"
-            data-test="tasarruf-yap"
-            @click="tasarrufAc"
-          />
-        </div>
-        <p v-if="!ozet.tasarruf.kalemler.length" class="py-1 text-sm text-surface-500">
-          Bu ay tasarruf yok. Altın, döviz, hisse ya da fon alarak bir portföy hesabına
-          ayırabilirsiniz.
-        </p>
-        <div v-else class="divide-y divide-surface-100">
-          <TasarrufKalemi
-            v-for="t in ozet.tasarruf.kalemler"
-            :key="t.id"
-            :kalem="t"
-            @sil="tasarrufEylem.sil"
-            @dahil="tasarrufEylem.dahil"
-            @ac="tasarrufOzetiAc"
-          />
-        </div>
-        <RouterLink
-          :to="{ name: 'aile-tasarruf' }"
-          class="mt-2 inline-block text-sm font-semibold text-primary-600"
-          data-test="tum-donemler"
-          >Tüm dönemler</RouterLink
-        >
-      </section>
-
-      <EvNakdiKarti />
-
-      <!-- Altın / döviz günleri -->
-      <section class="kart p-4 sm:p-5" data-test="gunler-bolumu">
-        <div class="mb-2 flex items-center justify-between gap-2">
-          <h2 class="bolum-etiketi">Altın / döviz günleri</h2>
-          <Button
-            label="Gün ekle"
-            icon="pi pi-plus"
-            size="small"
-            severity="secondary"
-            outlined
-            data-test="gun-ekle"
-            @click="gunEkle"
-          />
-        </div>
-        <p v-if="!ozet.gunler.length" class="py-1 text-sm text-surface-500">
-          Bu ay için gün yok. Her ay belli miktarda altın ya da döviz aldığınız bir gün varsa
-          ekleyin; ay gelince buradan alımı kaydedersiniz.
-        </p>
-        <ul v-else class="divide-y divide-surface-100">
-          <li
-            v-for="g in ozet.gunler"
-            :key="g.gun.id"
-            class="flex flex-wrap items-center gap-3 py-2.5"
-            data-test="gun-satiri"
-          >
-            <button type="button" class="min-w-0 flex-1 text-left" @click="gunDuzenle(g.gun)">
-              <span class="block truncate text-sm font-semibold">{{ g.gun.ad }}</span>
-              <span class="block text-xs text-surface-500">
-                {{ g.gun.miktar }} {{ g.gun.varlik_birim ?? '' }} {{ g.gun.varlik_ad }} · her ayın
-                {{ g.gun.ay_gunu }}'i · {{ g.gun.hesap_ad }}
-              </span>
-            </button>
-            <span
-              v-if="g.durum === 'sira_bizde'"
-              class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700"
-              data-test="gun-sira-bizde"
-              >Sıra bizde</span
+        <!-- Giderler -->
+        <section class="kart p-4 sm:p-5 lg:col-span-2">
+          <div class="mb-2 flex items-baseline justify-between">
+            <h2 class="bolum-etiketi">Kategorilere göre gider</h2>
+            <RouterLink
+              :to="{ name: 'aile-islemler', query: { ay: donem } }"
+              class="text-sm font-semibold text-primary-600"
+              >İşlemler</RouterLink
             >
-            <span
-              v-else-if="g.durum === 'yapildi'"
-              class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700"
-              data-test="gun-yapildi"
-              >Alım yapıldı</span
-            >
-            <Button
-              v-else
-              :label="g.vadesi_geldi ? 'Bu ayın alımını yap' : 'Alımı şimdi yap'"
-              icon="pi pi-check"
-              size="small"
-              :severity="g.vadesi_geldi ? 'primary' : 'secondary'"
-              :outlined="!g.vadesi_geldi"
-              data-test="gun-alimi-yap"
-              @click="gunAlimiYap(g)"
-            />
-          </li>
-        </ul>
-      </section>
-
-      <!-- Kişiler -->
-      <section class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div v-for="k in ozet.gelir.kisiler" :key="k.uye.id" class="kart p-4">
-          <div class="flex items-baseline justify-between gap-2">
-            <h3 class="font-bold text-surface-900">{{ k.uye.ad }}</h3>
-            <span class="font-semibold tabular-nums">{{ tl(k.toplam) }}</span>
           </div>
-          <p class="mt-1 text-xs text-surface-500">
-            Maaş ve düzenli {{ tl(k.duzenli) }} · ek / düzensiz
-            {{ tl(k.duzensiz + k.tek_seferlik) }}
+          <p v-if="!ozet.gider.kategoriler.length" class="py-3 text-sm text-surface-500">
+            Bu ay gider yok.
           </p>
-          <ul v-if="k.turler.length" class="mt-2 flex flex-col gap-1 text-sm">
-            <li v-for="t in k.turler" :key="t.gelir_turu_id" class="flex justify-between gap-2">
-              <span class="text-surface-600">{{ t.etiket }}</span>
-              <span class="tabular-nums">{{ tl(t.toplam) }}</span>
+          <div v-else class="grid grid-cols-1 items-center gap-4 sm:grid-cols-2">
+            <VeriGrafigi
+              tur="doughnut"
+              :etiketler="grafik.etiketler"
+              :seriler="grafik.seriler"
+              aciklama="Kategorilere göre gider"
+              yukseklik="13rem"
+              :gosterge="false"
+              :deger-bicimi="tl"
+            />
+            <ul class="flex flex-col gap-1.5 text-sm">
+              <li v-for="k in ozet.gider.kategoriler" :key="k.ad">
+                <button
+                  type="button"
+                  class="flex w-full items-center justify-between gap-2 text-left"
+                  :disabled="k.diger"
+                  @click="
+                    router.push({
+                      name: 'aile-islemler',
+                      query: { ay: donem, kategori_id: k.kategori_id ?? 'yok' },
+                    })
+                  "
+                >
+                  <span class="flex items-center gap-2 text-surface-700">
+                    <span
+                      class="h-2.5 w-2.5 rounded-full"
+                      :style="{ background: `var(--p-${k.renk ?? 'slate'}-500)` }"
+                    />
+                    {{ k.ad }}
+                  </span>
+                  <span
+                    class="font-semibold tabular-nums"
+                    :class="k.toplam < 0 ? 'text-emerald-700' : ''"
+                    >{{ tl(k.toplam) }}</span
+                  >
+                </button>
+              </li>
+            </ul>
+          </div>
+          <ul
+            v-if="
+              ozet.gider.haric.length ||
+              ozet.gider.kartsiz_faturalar > 0 ||
+              ozet.gider.duzenli.toplam > 0
+            "
+            class="mt-3 flex flex-col gap-1 rounded-2xl bg-surface-50 p-3 text-xs text-surface-600"
+          >
+            <li v-if="ozet.gider.duzenli.toplam > 0">
+              Düzenli ödemeler ve tek seferlik giderler {{ tl(ozet.gider.duzenli.toplam) }} giderde
+              (Giderler).
+            </li>
+            <li v-if="ozet.gider.kartsiz_faturalar > 0">
+              Kartsız ödenen faturalar {{ tl(ozet.gider.kartsiz_faturalar) }} giderde (Faturalar).
+            </li>
+            <li v-for="h in ozet.gider.haric" :key="h.tur">
+              {{ h.etiket }} {{ tl(h.toplam) }}: ekstre borcunun içinde, ayrıca eklenmedi.
             </li>
           </ul>
-          <p v-if="k.beklenen_sayisi" class="mt-2 text-xs text-amber-700">
-            {{ k.beklenen_sayisi }} beklenen gelir (alınmadı)
+        </section>
+
+        <section v-if="ozet.gelir.beklenenler.length" class="kart p-4">
+          <h2 class="bolum-etiketi mb-1">Beklenen gelirler</h2>
+          <p class="mb-2 text-xs text-surface-500">
+            Düzenli kaynaklardan; alınana kadar gelir toplamına katılmaz.
           </p>
-        </div>
-      </section>
-
-      <section
-        v-if="ozet.gider.taksitler.length || ozet.gider.sonraki_taksitler.length"
-        class="kart p-2 lg:col-span-2"
-        data-test="taksit-akordiyon"
-      >
-        <Accordion
-          :value="['taksitler']"
-          multiple
-          class="[&_.p-accordioncontent-wrapper]:min-w-0 [&_.p-accordioncontent-wrapper]:overflow-hidden"
-        >
-          <AccordionPanel v-if="ozet.gider.taksitler.length" value="taksitler">
-            <AccordionHeader>Taksitler ({{ ozet.gider.taksitler.length }})</AccordionHeader>
-            <AccordionContent>
-              <ul class="divide-y divide-surface-100 text-sm">
-                <li
-                  v-for="t in ozet.gider.taksitler"
-                  :key="t.islem_id"
-                  class="flex items-center justify-between gap-3 border-l-4 py-2 pl-3"
-                  :style="{ borderLeftColor: kartRengiCss(aile.kart(t.kart_id)) }"
-                  data-test="taksit-satiri"
-                >
-                  <span class="min-w-0">
-                    <span class="block truncate font-semibold">{{ t.aciklama }}</span>
-                    <span class="block text-xs text-surface-500">
-                      <KartEtiketi :kart-id="t.kart_id" /> · {{ t.taksit_no }}/{{
-                        t.taksit_sayisi
-                      }}
-                      · toplam borç {{ tl(t.toplam_borc)
-                      }}{{ t.toplam_tahmini ? ' (yaklaşık)' : '' }}
-                    </span>
-                  </span>
-                  <span class="text-right">
-                    <span class="block font-semibold tabular-nums">{{ tl(t.aya_dusen) }}</span>
-                    <span class="block text-xs text-surface-500">bu aya düşen</span>
-                  </span>
-                </li>
-              </ul>
-            </AccordionContent>
-          </AccordionPanel>
-
-          <AccordionPanel v-if="ozet.gider.sonraki_taksitler.length" value="sonraki">
-            <AccordionHeader data-test="sonraki-taksitler-baslik"
-              >Sonraki taksitler</AccordionHeader
+          <ul class="divide-y divide-surface-100">
+            <li
+              v-for="b in ozet.gelir.beklenenler"
+              :key="b.kaynak.id"
+              class="flex items-center gap-3 py-2.5"
             >
-            <AccordionContent>
-              <p class="mb-2 text-xs text-surface-500">
-                Bu aydaki taksitli harcamaların sonraki her ay ödenecek taksitleri.
-              </p>
-              <ul class="mb-4 flex flex-col gap-2 text-sm" data-test="sonraki-taksit-aylari">
-                <li
-                  v-for="a in ozet.gider.sonraki_taksit_aylari"
-                  :key="a.donem"
-                  class="rounded-2xl bg-surface-50 px-3 py-2"
-                  data-test="sonraki-taksit-ayi"
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-sm font-semibold">{{ b.kaynak.ad }}</span>
+                <span class="block text-xs text-surface-500"
+                  ><KisiEtiketi :kisi="aile.uye(b.kaynak.uye_id)" /><template v-if="b.tarih">
+                    · {{ tarih(b.tarih) }}</template
+                  ></span
                 >
-                  <div class="flex items-center justify-between gap-3">
-                    <span class="font-semibold">{{ a.etiket }}</span>
-                    <span class="font-semibold tabular-nums">{{ tl(a.toplam) }}</span>
-                  </div>
-                  <ul class="mt-1 text-xs text-surface-500">
-                    <li
-                      v-for="c in a.kartlar"
-                      :key="c.kart_id"
-                      class="flex items-center justify-between gap-3 py-0.5"
-                    >
-                      <KartEtiketi :kart-id="c.kart_id" />
-                      <span class="tabular-nums">{{ tl(c.tutar) }}</span>
-                    </li>
-                  </ul>
-                </li>
-              </ul>
-              <p class="mb-2 text-xs text-surface-500">Kart başına kalan taksitlerin toplamı.</p>
-              <ul class="flex flex-col gap-3 text-sm">
-                <li
-                  v-for="k in ozet.gider.sonraki_taksitler"
-                  :key="k.kart_id"
-                  class="border-l-4 pl-3"
-                  :style="{ borderLeftColor: kartRengiCss(aile.kart(k.kart_id)) }"
-                  data-test="sonraki-taksit-karti"
-                >
-                  <div class="flex items-center justify-between gap-3">
-                    <span class="font-semibold"><KartEtiketi :kart-id="k.kart_id" /></span>
-                    <span class="font-semibold tabular-nums"
-                      >{{ tl(k.toplam) }}{{ k.tahmini ? ' (yaklaşık)' : '' }}</span
-                    >
-                  </div>
-                  <ul class="mt-1 divide-y divide-surface-100 text-xs text-surface-500">
-                    <li
-                      v-for="m in k.kalemler"
-                      :key="m.islem_id"
-                      class="flex justify-between gap-3 py-1"
-                    >
-                      <span class="min-w-0 flex-1">
-                        <span class="block break-words">{{ m.aciklama }}</span>
-                        <span class="block">{{ m.kalan_adet }} taksit × {{ tl(m.aya_dusen) }}</span>
-                      </span>
-                      <span class="self-start tabular-nums">{{ tl(m.kalan_toplam) }}</span>
-                    </li>
-                  </ul>
-                </li>
-              </ul>
-            </AccordionContent>
-          </AccordionPanel>
-        </Accordion>
-        <RouterLink
-          :to="{ name: 'aile-taksitler' }"
-          class="block px-3 py-2 text-right text-sm font-semibold text-primary-600"
-          data-test="taksit-takibi-baglantisi"
-          >Taksit takibi</RouterLink
-        >
-      </section>
+              </span>
+              <span class="text-sm text-surface-500 tabular-nums">{{
+                tl(b.kaynak.beklenen_tutar)
+              }}</span>
+              <Button label="Alındı" size="small" outlined @click="alindi(b)" />
+            </li>
+          </ul>
+        </section>
 
-      <!-- Faturalar (hizmet ayı) -->
-      <section class="kart p-4">
-        <div class="mb-1 flex items-baseline justify-between">
-          <h2 class="bolum-etiketi">Faturalar (hizmet ayı)</h2>
+        <section v-if="ozet.gider.beklenenler.length" class="kart p-4">
+          <div class="mb-1 flex items-baseline justify-between">
+            <h2 class="bolum-etiketi">Beklenen giderler</h2>
+            <RouterLink
+              :to="{ name: 'aile-gelir-gider', query: { panel: 'gider' } }"
+              class="text-sm font-semibold text-primary-600"
+              >Giderler</RouterLink
+            >
+          </div>
+          <p class="mb-2 text-xs text-surface-500">
+            Düzenli ödemelerden (eğitim, bakıcı…); ödenene kadar gider toplamına katılmaz.
+          </p>
+          <ul class="divide-y divide-surface-100">
+            <li
+              v-for="b in ozet.gider.beklenenler"
+              :key="b.kaynak.id"
+              class="flex items-center gap-3 py-2.5"
+            >
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-sm font-semibold">{{ b.kaynak.ad }}</span>
+                <span v-if="b.tarih" class="block text-xs text-surface-500">{{
+                  tarih(b.tarih)
+                }}</span>
+              </span>
+              <span class="text-sm text-surface-500 tabular-nums">{{
+                tl(b.kaynak.beklenen_tutar)
+              }}</span>
+              <Button label="Ödendi" size="small" outlined @click="odendi(b)" />
+            </li>
+          </ul>
+        </section>
+
+        <!-- Tasarruf -->
+        <section class="kart p-4 sm:p-5" data-test="tasarruf-bolumu">
+          <div class="mb-2 flex items-center justify-between gap-2">
+            <h2 class="bolum-etiketi">Tasarruf</h2>
+            <Button
+              label="Tasarruf yap"
+              icon="pi pi-wallet"
+              size="small"
+              data-test="tasarruf-yap"
+              @click="tasarrufAc"
+            />
+          </div>
+          <p v-if="!ozet.tasarruf.kalemler.length" class="py-1 text-sm text-surface-500">
+            Bu ay tasarruf yok. Altın, döviz, hisse ya da fon alarak bir portföy hesabına
+            ayırabilirsiniz.
+          </p>
+          <div v-else class="divide-y divide-surface-100">
+            <TasarrufKalemi
+              v-for="t in ozet.tasarruf.kalemler"
+              :key="t.id"
+              :kalem="t"
+              @sil="tasarrufEylem.sil"
+              @dahil="tasarrufEylem.dahil"
+              @ac="tasarrufOzetiAc"
+            />
+          </div>
           <RouterLink
-            :to="{ name: 'aile-faturalar' }"
-            class="text-sm font-semibold text-primary-600"
-            >Faturalar</RouterLink
+            :to="{ name: 'aile-tasarruf' }"
+            class="mt-2 inline-block text-sm font-semibold text-primary-600"
+            data-test="tum-donemler"
+            >Tüm dönemler</RouterLink
           >
-        </div>
-        <p class="mb-2 text-xs text-surface-500">
-          Bu ayın hizmeti için faturalar; ödendikleri ayın gideri olarak zaten sayıldı, burada
-          ayrıca toplanmaz.
-        </p>
-        <p v-if="!ozet.faturalar.turler.length" class="text-sm text-surface-500">
-          Bu hizmet ayına fatura yok.
-        </p>
-        <ul v-else class="flex flex-col gap-1.5 text-sm">
-          <li
-            v-for="t in ozet.faturalar.turler"
-            :key="t.fatura_turu_id"
-            class="flex justify-between gap-2"
-          >
-            <span class="flex items-center gap-2"
-              ><i :class="t.ikon ?? 'pi pi-file'" class="text-surface-400" /> {{ t.ad }}</span
-            >
-            <span class="font-semibold tabular-nums">{{ tl(t.toplam) }}</span>
-          </li>
-          <li class="flex justify-between gap-2 border-t border-surface-100 pt-1.5 font-semibold">
-            <span>Toplam</span><span class="tabular-nums">{{ tl(ozet.faturalar.toplam) }}</span>
-          </li>
-          <li v-if="ozet.faturalar.bekleyen > 0" class="text-xs text-amber-700">
-            Ödenmemiş: {{ tl(ozet.faturalar.bekleyen) }}
-          </li>
-        </ul>
-        <p v-if="ozet.faturalar.donemi_bilinmeyen" class="mt-2 text-xs text-surface-500">
-          {{ ozet.faturalar.donemi_bilinmeyen }} faturanın hizmet ayı bilinmiyor (hiçbir aya
-          yazılmadı).
-        </p>
-      </section>
+        </section>
 
+        <EvNakdiKarti />
+
+        <!-- Altın / döviz günleri -->
+        <section class="kart p-4 sm:p-5" data-test="gunler-bolumu">
+          <div class="mb-2 flex items-center justify-between gap-2">
+            <h2 class="bolum-etiketi">Altın / döviz günleri</h2>
+            <Button
+              label="Gün ekle"
+              icon="pi pi-plus"
+              size="small"
+              severity="secondary"
+              outlined
+              data-test="gun-ekle"
+              @click="gunEkle"
+            />
+          </div>
+          <p v-if="!ozet.gunler.length" class="py-1 text-sm text-surface-500">
+            Bu ay için gün yok. Her ay belli miktarda altın ya da döviz aldığınız bir gün varsa
+            ekleyin; ay gelince buradan alımı kaydedersiniz.
+          </p>
+          <ul v-else class="divide-y divide-surface-100">
+            <li
+              v-for="g in ozet.gunler"
+              :key="g.gun.id"
+              class="flex flex-wrap items-center gap-3 py-2.5"
+              data-test="gun-satiri"
+            >
+              <button type="button" class="min-w-0 flex-1 text-left" @click="gunDuzenle(g.gun)">
+                <span class="block truncate text-sm font-semibold">{{ g.gun.ad }}</span>
+                <span class="block text-xs text-surface-500">
+                  {{ g.gun.miktar }} {{ g.gun.varlik_birim ?? '' }} {{ g.gun.varlik_ad }} · her ayın
+                  {{ g.gun.ay_gunu }}'i · {{ g.gun.hesap_ad }}
+                </span>
+              </button>
+              <span
+                v-if="g.durum === 'sira_bizde'"
+                class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700"
+                data-test="gun-sira-bizde"
+                >Sıra bizde</span
+              >
+              <span
+                v-else-if="g.durum === 'yapildi'"
+                class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700"
+                data-test="gun-yapildi"
+                >Alım yapıldı</span
+              >
+              <Button
+                v-else
+                :label="g.vadesi_geldi ? 'Bu ayın alımını yap' : 'Alımı şimdi yap'"
+                icon="pi pi-check"
+                size="small"
+                :severity="g.vadesi_geldi ? 'primary' : 'secondary'"
+                :outlined="!g.vadesi_geldi"
+                data-test="gun-alimi-yap"
+                @click="gunAlimiYap(g)"
+              />
+            </li>
+          </ul>
+        </section>
+
+        <!-- Kişiler -->
+        <section class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div v-for="k in ozet.gelir.kisiler" :key="k.uye.id" class="kart p-4">
+            <div class="flex items-baseline justify-between gap-2">
+              <h3 class="font-bold text-surface-900">{{ k.uye.ad }}</h3>
+              <span class="font-semibold tabular-nums">{{ tl(k.toplam) }}</span>
+            </div>
+            <p class="mt-1 text-xs text-surface-500">
+              Maaş ve düzenli {{ tl(k.duzenli) }} · ek / düzensiz
+              {{ tl(k.duzensiz + k.tek_seferlik) }}
+            </p>
+            <ul v-if="k.turler.length" class="mt-2 flex flex-col gap-1 text-sm">
+              <li v-for="t in k.turler" :key="t.gelir_turu_id" class="flex justify-between gap-2">
+                <span class="text-surface-600">{{ t.etiket }}</span>
+                <span class="tabular-nums">{{ tl(t.toplam) }}</span>
+              </li>
+            </ul>
+            <p v-if="k.beklenen_sayisi" class="mt-2 text-xs text-amber-700">
+              {{ k.beklenen_sayisi }} beklenen gelir (alınmadı)
+            </p>
+          </div>
+        </section>
+
+        <section
+          v-if="ozet.gider.taksitler.length || ozet.gider.sonraki_taksitler.length"
+          class="kart p-2 lg:col-span-2"
+          data-test="taksit-akordiyon"
+        >
+          <Accordion
+            :value="['taksitler']"
+            multiple
+            class="[&_.p-accordioncontent-wrapper]:min-w-0 [&_.p-accordioncontent-wrapper]:overflow-hidden"
+          >
+            <AccordionPanel v-if="ozet.gider.taksitler.length" value="taksitler">
+              <AccordionHeader>Taksitler ({{ ozet.gider.taksitler.length }})</AccordionHeader>
+              <AccordionContent>
+                <ul class="divide-y divide-surface-100 text-sm">
+                  <li
+                    v-for="t in ozet.gider.taksitler"
+                    :key="t.islem_id"
+                    class="flex items-center justify-between gap-3 border-l-4 py-2 pl-3"
+                    :style="{ borderLeftColor: kartRengiCss(aile.kart(t.kart_id)) }"
+                    data-test="taksit-satiri"
+                  >
+                    <span class="min-w-0">
+                      <span class="block truncate font-semibold">{{ t.aciklama }}</span>
+                      <span class="block text-xs text-surface-500">
+                        <KartEtiketi :kart-id="t.kart_id" /> · {{ t.taksit_no }}/{{
+                          t.taksit_sayisi
+                        }}
+                        · toplam borç {{ tl(t.toplam_borc)
+                        }}{{ t.toplam_tahmini ? ' (yaklaşık)' : '' }}
+                      </span>
+                    </span>
+                    <span class="text-right">
+                      <span class="block font-semibold tabular-nums">{{ tl(t.aya_dusen) }}</span>
+                      <span class="block text-xs text-surface-500">bu aya düşen</span>
+                    </span>
+                  </li>
+                </ul>
+              </AccordionContent>
+            </AccordionPanel>
+
+            <AccordionPanel v-if="ozet.gider.sonraki_taksitler.length" value="sonraki">
+              <AccordionHeader data-test="sonraki-taksitler-baslik"
+                >Sonraki taksitler</AccordionHeader
+              >
+              <AccordionContent>
+                <p class="mb-2 text-xs text-surface-500">
+                  Bu aydaki taksitli harcamaların sonraki her ay ödenecek taksitleri.
+                </p>
+                <ul class="mb-4 flex flex-col gap-2 text-sm" data-test="sonraki-taksit-aylari">
+                  <li
+                    v-for="a in ozet.gider.sonraki_taksit_aylari"
+                    :key="a.donem"
+                    class="rounded-2xl bg-surface-50 px-3 py-2"
+                    data-test="sonraki-taksit-ayi"
+                  >
+                    <div class="flex items-center justify-between gap-3">
+                      <span class="font-semibold">{{ a.etiket }}</span>
+                      <span class="font-semibold tabular-nums">{{ tl(a.toplam) }}</span>
+                    </div>
+                    <ul class="mt-1 text-xs text-surface-500">
+                      <li
+                        v-for="c in a.kartlar"
+                        :key="c.kart_id"
+                        class="flex items-center justify-between gap-3 py-0.5"
+                      >
+                        <KartEtiketi :kart-id="c.kart_id" />
+                        <span class="tabular-nums">{{ tl(c.tutar) }}</span>
+                      </li>
+                    </ul>
+                  </li>
+                </ul>
+                <p class="mb-2 text-xs text-surface-500">Kart başına kalan taksitlerin toplamı.</p>
+                <ul class="flex flex-col gap-3 text-sm">
+                  <li
+                    v-for="k in ozet.gider.sonraki_taksitler"
+                    :key="k.kart_id"
+                    class="border-l-4 pl-3"
+                    :style="{ borderLeftColor: kartRengiCss(aile.kart(k.kart_id)) }"
+                    data-test="sonraki-taksit-karti"
+                  >
+                    <div class="flex items-center justify-between gap-3">
+                      <span class="font-semibold"><KartEtiketi :kart-id="k.kart_id" /></span>
+                      <span class="font-semibold tabular-nums"
+                        >{{ tl(k.toplam) }}{{ k.tahmini ? ' (yaklaşık)' : '' }}</span
+                      >
+                    </div>
+                    <ul class="mt-1 divide-y divide-surface-100 text-xs text-surface-500">
+                      <li
+                        v-for="m in k.kalemler"
+                        :key="m.islem_id"
+                        class="flex justify-between gap-3 py-1"
+                      >
+                        <span class="min-w-0 flex-1">
+                          <span class="block break-words">{{ m.aciklama }}</span>
+                          <span class="block"
+                            >{{ m.kalan_adet }} taksit × {{ tl(m.aya_dusen) }}</span
+                          >
+                        </span>
+                        <span class="self-start tabular-nums">{{ tl(m.kalan_toplam) }}</span>
+                      </li>
+                    </ul>
+                  </li>
+                </ul>
+              </AccordionContent>
+            </AccordionPanel>
+          </Accordion>
+          <RouterLink
+            :to="{ name: 'aile-taksitler' }"
+            class="block px-3 py-2 text-right text-sm font-semibold text-primary-600"
+            data-test="taksit-takibi-baglantisi"
+            >Taksit takibi</RouterLink
+          >
+        </section>
+
+        <!-- Faturalar (hizmet ayı) -->
+        <section class="kart p-4">
+          <div class="mb-1 flex items-baseline justify-between">
+            <h2 class="bolum-etiketi">Faturalar (hizmet ayı)</h2>
+            <RouterLink
+              :to="{ name: 'aile-faturalar' }"
+              class="text-sm font-semibold text-primary-600"
+              >Faturalar</RouterLink
+            >
+          </div>
+          <p class="mb-2 text-xs text-surface-500">
+            Bu ayın hizmeti için faturalar; ödendikleri ayın gideri olarak zaten sayıldı, burada
+            ayrıca toplanmaz.
+          </p>
+          <p v-if="!ozet.faturalar.turler.length" class="text-sm text-surface-500">
+            Bu hizmet ayına fatura yok.
+          </p>
+          <ul v-else class="flex flex-col gap-1.5 text-sm">
+            <li
+              v-for="t in ozet.faturalar.turler"
+              :key="t.fatura_turu_id"
+              class="flex justify-between gap-2"
+            >
+              <span class="flex items-center gap-2"
+                ><i :class="t.ikon ?? 'pi pi-file'" class="text-surface-400" /> {{ t.ad }}</span
+              >
+              <span class="font-semibold tabular-nums">{{ tl(t.toplam) }}</span>
+            </li>
+            <li class="flex justify-between gap-2 border-t border-surface-100 pt-1.5 font-semibold">
+              <span>Toplam</span><span class="tabular-nums">{{ tl(ozet.faturalar.toplam) }}</span>
+            </li>
+            <li v-if="ozet.faturalar.bekleyen > 0" class="text-xs text-amber-700">
+              Ödenmemiş: {{ tl(ozet.faturalar.bekleyen) }}
+            </li>
+          </ul>
+          <p v-if="ozet.faturalar.donemi_bilinmeyen" class="mt-2 text-xs text-surface-500">
+            {{ ozet.faturalar.donemi_bilinmeyen }} faturanın hizmet ayı bilinmiyor (hiçbir aya
+            yazılmadı).
+          </p>
+        </section>
       </div>
       <details class="kart p-4 text-sm text-surface-600">
         <summary class="cursor-pointer font-semibold text-surface-800">

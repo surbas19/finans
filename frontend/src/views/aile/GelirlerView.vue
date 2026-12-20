@@ -56,10 +56,11 @@ async function yukle(): Promise<void> {
   }
 }
 
-async function yenidenYukle(): Promise<void> {
+/** Açılışta önbellekli hane verisi; "Tekrar dene" zorla yeniler */
+async function yenidenYukle(zorla = false): Promise<void> {
   yuklemeHatasi.value = false
   try {
-    await aile.yukle(true)
+    await aile.yukle(zorla)
     await yukle()
   } catch {
     yuklemeHatasi.value = true
@@ -169,7 +170,13 @@ function kaynakAdi(id: number | null): string {
       data-test="gelir-yukleme-hatasi"
     >
       <p>Gelirler yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
-      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yenidenYukle" />
+      <Button
+        label="Tekrar dene"
+        icon="pi pi-refresh"
+        severity="secondary"
+        outlined
+        @click="yenidenYukle(true)"
+      />
     </div>
     <div v-else-if="gelirler === null" class="flex flex-col gap-3">
       <Skeleton v-for="n in 3" :key="n" height="5rem" border-radius="1.5rem" />
