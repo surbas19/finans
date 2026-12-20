@@ -65,7 +65,9 @@ describe('KaydirmaliPaneller', () => {
     expect(sayfa.findAll('.icerik').map((x) => x.text())).toEqual(['Gelir', 'Gider', 'Kart'])
     const noktalar = sayfa.findAll('[data-test="kaydirici-nokta"]')
     expect(noktalar).toHaveLength(3)
-    expect(noktalar[0]!.attributes('aria-selected')).toBe('true')
+    // Noktalar sekme değil, basılı durumu bildiren düğmelerdir
+    expect(noktalar[0]!.attributes('aria-pressed')).toBe('true')
+    expect(noktalar[1]!.attributes('aria-pressed')).toBe('false')
     await noktalar[2]!.trigger('click')
     expect(sayfa.emitted('update:sira')?.[0]).toEqual([2])
   })
@@ -149,7 +151,7 @@ describe('IslemListesi zekât satırları', () => {
 })
 
 describe('GelirGiderView', () => {
-  it('iki panel: gelir yeşil, gider kırmızı çizgiyle; ?panel=gider ile gider açık başlar', async () => {
+  it('iki panel: gelir yeşil, gider kırmızı çizgiyle; telefonda görünür seçici; ?panel=gider ile gider açık başlar', async () => {
     telefonKur(true)
     vi.doMock('vue-router', () => ({
       useRoute: () => ({ query: { panel: 'gider' } }),
@@ -169,8 +171,18 @@ describe('GelirGiderView', () => {
     expect(sayfa.find('[data-test="panel-cizgi-gider"]').attributes('style')).toContain(
       '--p-red-500',
     )
-    // Ekranda "Gelir" / "Gider" yazısı yok; çizgi dikey ve sağ kenarda
-    expect(sayfa.text()).not.toMatch(/Gelir|Gider/)
+    // Telefonda görünür Gelir / Gider seçicisi; adresteki panel seçili
+    expect(sayfa.get('[data-test="gelir-gider-sec-gider"]').attributes('aria-selected')).toBe(
+      'true',
+    )
+    expect(sayfa.get('[data-test="gelir-gider-sec-gelir"]').attributes('aria-selected')).toBe(
+      'false',
+    )
+    await sayfa.get('[data-test="gelir-gider-sec-gelir"]').trigger('click')
+    expect(sayfa.get('[data-test="gelir-gider-sec-gelir"]').attributes('aria-selected')).toBe(
+      'true',
+    )
+    // Çizgi dikey ve sağ kenarda
     expect(sayfa.find('[data-test="panel-cizgi-gelir"]').classes().join(' ')).toContain('right-0')
     expect(sayfa.find('[data-test="panel-cizgi-gelir"]').classes()).toContain('w-[3px]')
     expect(sayfa.find('[data-test="kaydirici-nokta"]').exists()).toBe(false)

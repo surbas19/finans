@@ -21,7 +21,7 @@ const kalemler = [
   g(1, 'Okul taksiti', 15000, { gider_kaynagi_id: 7 }),
   g(2, 'Simit', 40, { odeme_yeri: 'ev' }),
   g(3, 'Market', 250.5, { odeme_yeri: 'ev' }),
-  g(4, 'Berber', 300, { odeme_yeri: 'banka' }),
+  g(4, 'Berber', 300, { odeme_yeri: 'banka', hesap_id: 3 }),
   g(5, 'Eski kayıt', 10),
 ]
 const ozet = {
@@ -40,6 +40,11 @@ vi.mock('@/api/aile', async (asil) => ({
   aileApi: {
     ozet: () => Promise.resolve(ozet),
     giderKaynaklari: () => Promise.resolve([]),
+    odemeKaynaklari: () =>
+      Promise.resolve({
+        ev: { bakiye: 500, hesap: null },
+        hesaplar: [{ id: 3, ad: 'Maaş hesabı', nakit: 1000 }],
+      }),
     hane: () => Promise.resolve({ hane: { id: 1, ad: 'Aile' }, uyeler: [], ben_uye_id: 1 }),
     bankalar: () => Promise.resolve([]),
     kartlar: () => Promise.resolve([]),
@@ -95,7 +100,8 @@ describe('Gider panelinde nakit harcamalar listesi', () => {
       expect.stringContaining('Eski kayıt'),
     ])
     expect(satirlar[0]!.text()).toContain('Ev')
-    expect(satirlar[2]!.text()).toContain('Banka')
+    // Banka satırında seçilen hesabın adı görünür
+    expect(satirlar[2]!.text()).toContain('Maaş hesabı')
     expect(w.get('[data-test="nakit-toplam"]').text()).toContain('600,5')
     w.unmount()
   })

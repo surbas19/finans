@@ -47,6 +47,7 @@ const Tasarruf = sahte('TasarrufFormu')
 const Ekstre = sahte('EkstreYukleDialog')
 const Gelir = sahte('GelirFormu')
 const Borc = sahte('BorcFormu')
+const PortfoyIslem = sahte('IslemFormu')
 const Popover = defineComponent({
   setup(_, { slots, expose }) {
     expose({ toggle: () => {}, hide: () => {} })
@@ -67,6 +68,7 @@ async function kur() {
         EkstreYukleDialog: Ekstre,
         GelirFormu: Gelir,
         BorcFormu: Borc,
+        IslemFormu: PortfoyIslem,
         Popover,
       },
     },
@@ -87,18 +89,19 @@ describe('Hızlı işlemler menüsü', () => {
     kaynaklar.mockResolvedValue([{ id: 9 }])
   })
 
-  it('düğme var; menüde altı işlem, ikon + ad + açıklama satırıyla', async () => {
+  it('düğme var; menüde yedi işlem (günlük kullanım sırasıyla), ikon + ad + açıklama satırıyla', async () => {
     const w = await kur()
     expect(w.get('[data-test="hizli-dugme"]').attributes('aria-label')).toBe('Hızlı işlemler')
     const satirlar = w.findAll('[role="menuitem"]').map((e) => e.text())
-    expect(satirlar).toHaveLength(6)
+    expect(satirlar).toHaveLength(7)
     expect(satirlar[0]).toContain('Nakit harcama')
     expect(satirlar[0]).toContain('Kartsız gideri hemen yaz')
-    expect(satirlar[1]).toContain('Tasarruf')
-    expect(satirlar[2]).toContain('Ekstre yükle')
-    expect(satirlar[3]).toContain('Gelir ekle')
-    expect(satirlar[4]).toContain('Borç / alacak')
-    expect(satirlar[5]).toContain('Portföy özeti')
+    expect(satirlar[1]).toContain('Gelir ekle')
+    expect(satirlar[2]).toContain('Portföy işlemi')
+    expect(satirlar[3]).toContain('Ekstre yükle')
+    expect(satirlar[4]).toContain('Tasarruf')
+    expect(satirlar[5]).toContain('Borç / alacak')
+    expect(satirlar[6]).toContain('Portföy özeti')
     // Başlangıçta hiçbir form açık değil
     for (const f of [
       'NakitHarcamaFormu',
@@ -106,6 +109,7 @@ describe('Hızlı işlemler menüsü', () => {
       'EkstreYukleDialog',
       'GelirFormu',
       'BorcFormu',
+      'IslemFormu',
     ]) {
       expect(gorunur(w, f)).toBe('false')
     }
@@ -146,12 +150,23 @@ describe('Hızlı işlemler menüsü', () => {
     w.unmount()
   })
 
+  it('portföy işlemi: işlem formu doğrudan açılır (bütçe verisi yüklenmez)', async () => {
+    const w = await kur()
+    await w.get('[data-test="hizli-portfoy-islem"]').trigger('click')
+    await flushPromises()
+    expect(gorunur(w, 'IslemFormu')).toBe('true')
+    expect(kaynaklar).not.toHaveBeenCalled()
+    expect(giderKaynaklari).not.toHaveBeenCalled()
+    w.unmount()
+  })
+
   it('form kaydedilince kaydedildi olayı yayılır (açık sayfa yenilensin)', async () => {
     const w = await kur()
     w.findComponent(Nakit).vm.$emit('kaydedildi')
     w.findComponent(Tasarruf).vm.$emit('kaydedildi')
     w.findComponent(Gelir).vm.$emit('kaydedildi')
-    expect(w.emitted('kaydedildi')).toHaveLength(3)
+    w.findComponent(PortfoyIslem).vm.$emit('kaydedildi')
+    expect(w.emitted('kaydedildi')).toHaveLength(4)
     w.unmount()
   })
 
