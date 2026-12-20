@@ -5,6 +5,9 @@
 ## Yayın bekleyenler
 Yayın bekleyen yok. Canlı sürüm: yeni Finans sürümü (2026-12-20); önceki sürüm etiketi `canli-2026-12-19` (`c88b41a`), geri dönüş için.
 
+## Sırada: hesaplar arası geçiş efekti
+Kullanıcı seçimi 2026-12-20: **1. Yönlü kayma** (tasarım panosu https://claude.ai/artifact/9uH2iLAvVHqymKcFPVj4JV). Hesap detayında hesap değişince (şerit çipi ya da kartı kaydırma) başlık, değer kartı ve içerik kaydırma yönünden birlikte kayar (~340 ms, 56 px + solma), `prefers-reduced-motion`'da anlık. Kullanıcının verdiği başka iş önce yapılacak, sonra bu.
+
 ## Ekstre profilleri ([planlar/ekstre-profilleri.md](planlar/ekstre-profilleri.md))
 İstek: Garanti BBVA ve Yapı Kredi ekstreleri 0 satır okuyor (tarih ay adıyla, CP1254 karakterler, banka etiketleri). Plan: normalizasyon → banka tanıma → banka profilleri → mutabakat → teşhis; ayrıca fatura dönemi = kesim ayı, asgari = borç × kart oranı (varsayılan %40).
 
