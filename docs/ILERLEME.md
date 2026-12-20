@@ -17,6 +17,7 @@
 - [ ] TCMB döviz yedeği
 
 ## Son tamamlananlar
+- (2026-12-20) Simge adreslerine sürüm (`?v=2`): telefonların eski simgeyi önbellekten göstermesi giderildi.
 - (2026-12-20) Açılış animasyonu "Merkezden nabız" (4 seçenekten 2.): nokta atar, dalga yayılır, bütçe halkası yaylanarak oturur, zemin açılır, ad belirir; 1 sn (en az süre 1200 → 1000 ms).
 - (2026-12-20) Kartlar sayfası "Borç ve taksit yükü" (6 seçenekten 5): koyu kartta dönem borcu, önceki aya göre %, bu ay taksit ve kalan taksit borcu; sekmeler Kartlar (kart başına borç çubuğu, taksit payı taralı, son ödeme durumu), Taksit yükü (6 aylık yığılı sütun + kart başına kalan), Yıl. Arka uç değişmedi. Ön yüz 265 test.
 - (2026-12-20) Yeni uygulama simgesi "Bütçe halkası" (5 seçenekten 3.): favicon, PWA ikonları (192, 512, maskable), apple-touch-icon, açılış ekranı logosu (halka dönerek açılır) ve üst çubuk marka işareti.

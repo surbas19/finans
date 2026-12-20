@@ -48,7 +48,7 @@ async function ekle(): Promise<void> {
 <template>
   <section v-if="gorunur" class="kart relative flex flex-col gap-3 p-4">
     <div class="flex items-start gap-3" :class="{ 'pr-8': ipucu }">
-      <img src="/icon-192.png" alt="" class="h-10 w-10 shrink-0 rounded-xl" />
+      <img src="/icon-192.png?v=2" alt="" class="h-10 w-10 shrink-0 rounded-xl" />
       <div class="min-w-0 text-sm">
         <p class="font-semibold text-surface-900">Finans'ı ana ekrana ekleyin</p>
         <p class="text-surface-500">Tek dokunuşla, adres çubuğu olmadan uygulama gibi açılır.</p>
