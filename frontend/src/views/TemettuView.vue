@@ -5,6 +5,7 @@ import Skeleton from 'primevue/skeleton'
 import { useConfirm } from 'primevue/useconfirm'
 import { useToast } from 'primevue/usetoast'
 import BosDurum from '@/components/BosDurum.vue'
+import AkiskanTutar from '@/components/AkiskanTutar.vue'
 import TemettuKarti from '@/components/TemettuKarti.vue'
 import TemettuPlanFormu from '@/components/TemettuPlanFormu.vue'
 import TemettuYattiDialog from '@/components/TemettuYattiDialog.vue'
@@ -76,61 +77,73 @@ function sil(p: TemettuPlani): void {
       data-test="temettu-yukleme-hatasi"
     >
       <p>Temettü planları yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
-      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yukle" />
+      <Button
+        label="Tekrar dene"
+        icon="pi pi-refresh"
+        severity="secondary"
+        outlined
+        @click="yukle"
+      />
     </div>
     <template v-else>
-    <!-- Üst kart (koyu): bekleyen net temettü, plan sayıları, planla -->
-    <section class="koyu-kart flex items-end justify-between gap-3 p-4" data-test="temettu-ozeti">
-      <div class="min-w-0">
-        <p class="text-sm font-medium text-white/85">Bekleyen temettü (net)</p>
-        <p
-          class="text-[1.6rem] leading-tight font-extrabold tracking-tight tabular-nums"
-          data-test="temettu-toplam"
-        >
-          {{ veri ? tl(veri.toplam_net) : '—' }}
-        </p>
-        <p v-if="veri" class="mt-0.5 text-xs text-white/75">
-          {{ veri.bekleyenler.length }} yaklaşan · {{ veri.yatanlar.length }} yatan
-        </p>
-      </div>
-      <button
-        type="button"
-        class="koyu-kutu flex shrink-0 items-center gap-1.5 px-3 py-2 text-sm font-semibold hover:bg-white/10"
-        data-test="temettu-planla"
-        @click="planla"
+      <!-- Üst kart (koyu): bekleyen net temettü, plan sayıları, planla -->
+      <section
+        class="koyu-kart flex flex-wrap items-end justify-between gap-3 p-4"
+        data-test="temettu-ozeti"
       >
-        <i class="pi pi-plus" /> Temettü planla
-      </button>
-    </section>
-
-    <Skeleton v-if="!veri" height="9rem" border-radius="1.5rem" />
-    <template v-else>
-      <section class="flex flex-col gap-3" data-test="temettu-bekleyenler">
-        <h2 class="bolum-etiketi">Yaklaşan</h2>
-        <BosDurum
-          v-if="!veri.bekleyenler.length"
-          kucuk
-          baslik="Planlı temettü yok"
-          aciklama="Hisse başı temettü tutarı ve ödeme tarihini girin; günü yaklaşınca Özet'te hatırlatılır."
-          ikon="pi pi-calendar"
-        />
-        <TemettuKarti
-          v-for="p in veri.bekleyenler"
-          :key="p.id"
-          :plan="p"
-          @yatti="yatti(p)"
-          @duzenle="duzenle(p)"
-          @sil="sil(p)"
-        />
+        <div class="min-w-0 flex-[1_1_10.5rem]">
+          <p class="text-sm font-medium text-white/85">Bekleyen temettü (net)</p>
+          <AkiskanTutar
+            :metin="veri ? tl(veri.toplam_net) : '—'"
+            class="font-extrabold"
+            data-test="temettu-toplam"
+          />
+          <p v-if="veri" class="mt-0.5 text-xs text-white/75">
+            {{ veri.bekleyenler.length }} yaklaşan · {{ veri.yatanlar.length }} yatan
+          </p>
+        </div>
+        <button
+          type="button"
+          class="koyu-kutu flex shrink-0 items-center gap-1.5 px-3 py-2 text-sm font-semibold hover:bg-white/10"
+          data-test="temettu-planla"
+          @click="planla"
+        >
+          <i class="pi pi-plus" /> Temettü planla
+        </button>
       </section>
-      <section v-if="veri.yatanlar.length" class="flex flex-col gap-3" data-test="temettu-yatanlar">
-        <h2 class="bolum-etiketi">Yatanlar</h2>
-        <TemettuKarti v-for="p in veri.yatanlar" :key="p.id" :plan="p" yatan />
-      </section>
-    </template>
 
-    <TemettuPlanFormu v-model:visible="formAcik" :plan="duzenlenen" @kaydedildi="yukle" />
-    <TemettuYattiDialog v-model:visible="yattiAcik" :plan="yattiPlan" @kaydedildi="yukle" />
+      <Skeleton v-if="!veri" height="9rem" border-radius="1.5rem" />
+      <template v-else>
+        <section class="flex flex-col gap-3" data-test="temettu-bekleyenler">
+          <h2 class="bolum-etiketi">Yaklaşan</h2>
+          <BosDurum
+            v-if="!veri.bekleyenler.length"
+            kucuk
+            baslik="Planlı temettü yok"
+            aciklama="Hisse başı temettü tutarı ve ödeme tarihini girin; günü yaklaşınca Özet'te hatırlatılır."
+            ikon="pi pi-calendar"
+          />
+          <TemettuKarti
+            v-for="p in veri.bekleyenler"
+            :key="p.id"
+            :plan="p"
+            @yatti="yatti(p)"
+            @duzenle="duzenle(p)"
+            @sil="sil(p)"
+          />
+        </section>
+        <section
+          v-if="veri.yatanlar.length"
+          class="flex flex-col gap-3"
+          data-test="temettu-yatanlar"
+        >
+          <h2 class="bolum-etiketi">Yatanlar</h2>
+          <TemettuKarti v-for="p in veri.yatanlar" :key="p.id" :plan="p" yatan />
+        </section>
+      </template>
+
+      <TemettuPlanFormu v-model:visible="formAcik" :plan="duzenlenen" @kaydedildi="yukle" />
+      <TemettuYattiDialog v-model:visible="yattiAcik" :plan="yattiPlan" @kaydedildi="yukle" />
     </template>
   </div>
 </template>

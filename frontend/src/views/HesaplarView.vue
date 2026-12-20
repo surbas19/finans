@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Button from 'primevue/button'
 import Skeleton from 'primevue/skeleton'
+import AkiskanTutar from '@/components/AkiskanTutar.vue'
 import BosDurum from '@/components/BosDurum.vue'
 import HesapListesi from '@/components/hesap/HesapListesi.vue'
 import HesapFormu from '@/components/HesapFormu.vue'
@@ -50,7 +51,13 @@ const gunluk = computed(() => (hesaplar.value ?? []).reduce((t, h) => t + h.gunl
       data-test="hesap-yukleme-hatasi"
     >
       <p>Hesaplar yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
-      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yukle" />
+      <Button
+        label="Tekrar dene"
+        icon="pi pi-refresh"
+        severity="secondary"
+        outlined
+        @click="yukle"
+      />
     </div>
     <div v-else-if="hesaplar === null" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <Skeleton v-for="n in 4" :key="n" height="6rem" border-radius="1.5rem" />
@@ -66,14 +73,12 @@ const gunluk = computed(() => (hesaplar.value ?? []).reduce((t, h) => t + h.gunl
     <template v-else>
       <!-- Toplam (koyu kart): bütün hesapların değeri ve bugünkü değişim -->
       <section
-        class="koyu-kart mb-3 flex items-end justify-between gap-3 p-4"
+        class="koyu-kart mb-3 flex flex-wrap items-end justify-between gap-3 p-4"
         data-test="hesaplar-toplam"
       >
-        <div class="min-w-0">
+        <div class="min-w-0 flex-[1_1_10.5rem]">
           <p class="text-sm font-medium text-white/85">Toplam · {{ hesaplar.length }} hesap</p>
-          <p class="text-[1.6rem] leading-tight font-extrabold tracking-tight tabular-nums">
-            {{ tl(toplam) }}
-          </p>
+          <AkiskanTutar :metin="tl(toplam)" class="font-extrabold" />
         </div>
         <div class="koyu-kutu shrink-0 px-2.5 py-1 text-center">
           <p class="text-xs text-white/80">Bugün</p>

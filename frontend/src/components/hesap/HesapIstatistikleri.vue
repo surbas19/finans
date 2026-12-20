@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import type { Toplam } from '@/api/finans'
 import { degisimRengi, isaretliTl, sayi, tl } from '@/utils/bicim'
+import AkiskanTutar from '@/components/AkiskanTutar.vue'
 import { pay, payMetni } from '@/utils/varlikGorunumu'
 
 /**
@@ -22,37 +23,39 @@ function yuzdeMetni(d: number | null | undefined): string {
 </script>
 
 <template>
-  <section class="grid grid-cols-2 gap-2.5 md:grid-cols-4" data-test="hesap-istatistikleri">
+  <section
+    class="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2.5"
+    data-test="hesap-istatistikleri"
+  >
     <div class="kart p-3">
       <i class="pi pi-clone text-xl text-teal-700" aria-hidden="true" />
       <p class="mt-1.5 text-xs text-surface-600">Maliyet</p>
-      <p class="text-base font-extrabold text-surface-900 tabular-nums" data-test="ist-maliyet">
-        {{ tl(hesap.maliyet) }}
-      </p>
+      <AkiskanTutar
+        :metin="tl(hesap.maliyet)"
+        boyut="kutu"
+        class="font-extrabold text-surface-900"
+        data-test="ist-maliyet"
+      />
       <p v-if="hesap.maliyeti_eksik" class="text-xs text-surface-500">kısmi (bilinmeyen var)</p>
     </div>
     <div class="kart p-3">
       <i class="pi pi-chart-line text-xl text-emerald-600" aria-hidden="true" />
       <p class="mt-1.5 text-xs text-surface-600">Gerçekleşen</p>
-      <p
-        class="text-base font-extrabold tabular-nums"
+      <AkiskanTutar
+        :metin="isaretliTl(hesap.gerceklesen_kz)"
+        boyut="kutu"
+        class="font-extrabold"
         :class="degisimRengi(hesap.gerceklesen_kz)"
         data-test="ist-gerceklesen"
-      >
-        {{ isaretliTl(hesap.gerceklesen_kz) }}
-      </p>
+      />
     </div>
     <div v-if="toplamKipi" class="kart p-3">
       <i class="pi pi-wallet text-xl text-teal-700" aria-hidden="true" />
       <p class="mt-1.5 text-xs text-surface-600">Toplam K/Z</p>
-      <p
-        class="text-base font-extrabold tabular-nums"
-        :class="degisimRengi(hesap.kz)"
-        data-test="ist-kz"
-      >
-        {{ isaretliTl(hesap.kz) }}
-        <span class="text-sm font-semibold">{{ yuzdeMetni(hesap.kz_yuzde) }}</span>
-      </p>
+      <div :class="degisimRengi(hesap.kz)" data-test="ist-kz">
+        <AkiskanTutar :metin="isaretliTl(hesap.kz)" boyut="kutu" class="font-extrabold" />
+        <p class="text-sm font-semibold tabular-nums">{{ yuzdeMetni(hesap.kz_yuzde) }}</p>
+      </div>
     </div>
     <div v-else class="kart p-3">
       <i class="pi pi-percentage text-xl text-teal-700" aria-hidden="true" />
@@ -64,14 +67,14 @@ function yuzdeMetni(d: number | null | undefined): string {
     <div class="kart p-3">
       <i class="pi pi-calendar text-xl text-teal-700" aria-hidden="true" />
       <p class="mt-1.5 text-xs text-surface-600">Günlük Değişim</p>
-      <p
-        class="text-base font-extrabold tabular-nums"
-        :class="degisimRengi(hesap.gunluk_degisim)"
-        data-test="ist-gunluk"
-      >
-        {{ isaretliTl(hesap.gunluk_degisim) }}
-        <span class="text-sm font-semibold">{{ yuzdeMetni(hesap.gunluk_yuzde) }}</span>
-      </p>
+      <div :class="degisimRengi(hesap.gunluk_degisim)" data-test="ist-gunluk">
+        <AkiskanTutar
+          :metin="isaretliTl(hesap.gunluk_degisim)"
+          boyut="kutu"
+          class="font-extrabold"
+        />
+        <p class="text-sm font-semibold tabular-nums">{{ yuzdeMetni(hesap.gunluk_yuzde) }}</p>
+      </div>
     </div>
   </section>
 </template>

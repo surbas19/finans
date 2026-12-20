@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import type { PerformansNoktasi, Toplam } from '@/api/finans'
 import { isaretliTl, sayi, tl } from '@/utils/bicim'
+import AkiskanTutar from '@/components/AkiskanTutar.vue'
 import { donemGetirisi, sonGunler } from '@/utils/varlikGorunumu'
 
 /**
@@ -77,8 +78,8 @@ function yuzdeMetni(d: number | null): string {
       />
     </svg>
 
-    <div class="relative flex items-start justify-between gap-2 px-4 pt-3.5 pb-4">
-      <div class="min-w-0">
+    <div class="relative flex flex-wrap items-start justify-between gap-2 px-4 pt-3.5 pb-4">
+      <div class="min-w-0 flex-[1_1_10.5rem]">
         <p class="flex items-center gap-1.5 text-sm font-medium text-white/85">
           {{ baslik }}
           <button
@@ -92,14 +93,13 @@ function yuzdeMetni(d: number | null): string {
             <i :class="gizli ? 'pi pi-eye-slash' : 'pi pi-eye'" />
           </button>
         </p>
-        <p
-          class="text-[1.75rem] leading-tight font-extrabold tracking-tight text-white tabular-nums min-[400px]:text-[1.95rem]"
+        <AkiskanTutar
+          :metin="gizle(tl(hesap.deger))"
+          class="font-extrabold text-white"
           data-test="hesap-degeri"
-        >
-          {{ gizle(tl(hesap.deger)) }}
-        </p>
+        />
         <p
-          class="mt-1.5 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold tabular-nums"
+          class="mt-1.5 inline-flex flex-wrap items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold tabular-nums"
           :class="dusus ? 'bg-red-50 text-red-600' : 'bg-emerald-50 text-emerald-700'"
           data-test="gunluk-hap"
         >

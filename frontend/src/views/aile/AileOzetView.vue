@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AkiskanTutar from '@/components/AkiskanTutar.vue'
 import KartEtiketi from '@/components/aile/KartEtiketi.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -265,19 +266,18 @@ const gunMetni = (gun: number | null | undefined) =>
 
       <!-- Ayın sonucu: kalan büyük; çubuk geliri gidere, tasarrufa ve kalana böler -->
       <section class="koyu-kart p-4 sm:p-5" data-test="ay-sonucu">
-        <div class="flex items-baseline justify-between gap-3">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-3">
           <p class="text-sm font-medium text-white/85">{{ donemEtiketi(donem) }} sonunda kalan</p>
           <p v-if="sonuc.kalanOrani !== null" class="text-xs text-white/75">
             gelirin %{{ sonuc.kalanOrani }}
           </p>
         </div>
-        <p
-          class="text-[1.95rem] leading-tight font-extrabold tracking-tight tabular-nums"
+        <AkiskanTutar
+          :metin="tl(ozet.kalan)"
+          class="font-extrabold"
           :class="{ 'koyu-kirmizi': ozet.kalan < 0 }"
           data-test="ozet-kalan"
-        >
-          {{ tl(ozet.kalan) }}
-        </p>
+        />
         <div
           v-if="sonuc.toplam > 0"
           class="mt-3 flex h-2.5 overflow-hidden rounded-full bg-white/15"
@@ -292,32 +292,34 @@ const gunMetni = (gun: number | null | undefined) =>
         <p v-if="ozet.kalan < 0" class="koyu-kirmizi mt-1.5 text-xs font-semibold">
           Gider ve tasarruf gelirden {{ tl(-ozet.kalan) }} fazla.
         </p>
-        <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
+        <dl
+          class="mt-3 grid grid-cols-[repeat(auto-fit,minmax(11.5rem,1fr))] gap-x-4 gap-y-1.5 text-sm"
+        >
           <div class="flex items-center gap-2">
             <span class="size-2.5 shrink-0 rounded-sm bg-emerald-500/30 ring-1 ring-emerald-500" />
             <dt class="text-white/80">Gelir</dt>
-            <dd class="ml-auto font-bold tabular-nums" data-test="ozet-gelir">
+            <dd class="ml-auto font-bold whitespace-nowrap tabular-nums" data-test="ozet-gelir">
               {{ tl(ozet.gelir.toplam) }}
             </dd>
           </div>
           <div class="flex items-center gap-2">
             <span class="size-2.5 shrink-0 rounded-sm bg-white/50" />
             <dt class="text-white/80">Gider</dt>
-            <dd class="ml-auto font-bold tabular-nums" data-test="ozet-gider">
+            <dd class="ml-auto font-bold whitespace-nowrap tabular-nums" data-test="ozet-gider">
               {{ tl(ozet.gider.toplam) }}
             </dd>
           </div>
           <div class="flex items-center gap-2">
             <span class="size-2.5 shrink-0 rounded-sm bg-sky-500" />
             <dt class="text-white/80">Tasarruf</dt>
-            <dd class="ml-auto font-bold tabular-nums" data-test="ozet-tasarruf">
+            <dd class="ml-auto font-bold whitespace-nowrap tabular-nums" data-test="ozet-tasarruf">
               {{ tl(ozet.tasarruf.toplam) }}
             </dd>
           </div>
           <div class="flex items-center gap-2">
             <span class="size-2.5 shrink-0 rounded-sm bg-emerald-500" />
             <dt class="text-white/80">Kalan</dt>
-            <dd class="ml-auto font-bold tabular-nums">{{ tl(ozet.kalan) }}</dd>
+            <dd class="ml-auto font-bold whitespace-nowrap tabular-nums">{{ tl(ozet.kalan) }}</dd>
           </div>
         </dl>
         <p class="mt-2 text-xs text-white/70" data-test="ozet-fark">

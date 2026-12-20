@@ -13,7 +13,7 @@ Kullanıcı seçimi 2026-12-20: tasarım panosu https://claude.ai/artifact/D7csH
 - Kullanılan yerler: `HesapDegerKarti`, `HesapIstatistikleri`, `HesaplarView`, `TemettuView`, `VarlikDetayView`, `AileOzetView`, `GelirlerView`, `GiderlerView`, `TaksitlerView`, `FaturalarView`, `TasarrufView`, `BorclarView`, `AileIslemlerView` üst kartları.
 
 ## Adımlar
-- [ ] 1. Utility + `AkiskanTutar` + birim testi
-- [ ] 2. Portföy kartları (HesapDegerKarti, HesapIstatistikleri, Hesaplar, Temettü, Varlık detayı)
-- [ ] 3. Bütçe kartları (Özet, Gelir, Gider, Taksitler, Faturalar, Tasarruf, Borç / Alacak, İşlemler)
+- [x] 1. Utility + `AkiskanTutar` + birim testi
+- [x] 2. Portföy kartları (HesapDegerKarti, HesapIstatistikleri, Hesaplar, Temettü, Varlık detayı)
+- [x] 3. Bütçe kartları (Özet, Gelir, Gider, Taksitler, Faturalar, Tasarruf, Borç / Alacak, İşlemler)
 - [ ] 4. 9 haneli tutarla 360 / 412 px ekran görüntüsü denetimi (taşma 0), tüm testler, CLAUDE.md, ILERLEME, yayın

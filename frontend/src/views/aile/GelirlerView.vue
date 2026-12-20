@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import Button from 'primevue/button'
 import Skeleton from 'primevue/skeleton'
+import AkiskanTutar from '@/components/AkiskanTutar.vue'
 import GelirGrafigi from '@/components/grafik/GelirGrafigi.vue'
 import BosDurum from '@/components/BosDurum.vue'
 import KisiEtiketi from '@/components/KisiEtiketi.vue'
@@ -141,20 +142,19 @@ function kaynakAdi(id: number | null): string {
     <section v-if="ozet" class="koyu-kart grid grid-cols-2 gap-3 p-4 sm:grid-cols-4 sm:p-5">
       <div class="col-span-2 sm:col-span-1">
         <p class="text-sm font-medium text-white/85">{{ donemEtiketi(donem) }} hane geliri</p>
-        <p
-          class="text-[1.75rem] leading-tight font-extrabold tracking-tight tabular-nums"
-          data-test="hane-geliri"
-        >
-          {{ tl(ozet.toplam) }}
-        </p>
+        <AkiskanTutar :metin="tl(ozet.toplam)" class="font-extrabold" data-test="hane-geliri" />
       </div>
       <div class="koyu-kutu p-3">
         <p class="text-xs text-white/75">Düzenli</p>
-        <p class="font-bold tabular-nums">{{ tl(ozet.duzenli) }}</p>
+        <AkiskanTutar :metin="tl(ozet.duzenli)" boyut="kutu" class="font-bold" />
       </div>
       <div class="koyu-kutu p-3">
         <p class="text-xs text-white/75">Düzensiz + tek seferlik</p>
-        <p class="font-bold tabular-nums">{{ tl(ozet.duzensiz + ozet.tek_seferlik) }}</p>
+        <AkiskanTutar
+          :metin="tl(ozet.duzensiz + ozet.tek_seferlik)"
+          boyut="kutu"
+          class="font-bold"
+        />
       </div>
       <div class="koyu-kutu col-span-2 p-3 sm:col-span-1">
         <p class="koyu-sari text-xs">Beklenen (alınmadı)</p>

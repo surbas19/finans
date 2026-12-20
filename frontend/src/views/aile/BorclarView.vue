@@ -5,6 +5,7 @@ import Skeleton from 'primevue/skeleton'
 import Tag from 'primevue/tag'
 import { useConfirm } from 'primevue/useconfirm'
 import { useToast } from 'primevue/usetoast'
+import AkiskanTutar from '@/components/AkiskanTutar.vue'
 import BosDurum from '@/components/BosDurum.vue'
 import BorcFormu from '@/components/aile/BorcFormu.vue'
 import BorcOdemeDialog from '@/components/aile/BorcOdemeDialog.vue'
@@ -104,28 +105,43 @@ function oran(b: Borc): number {
       data-test="borclar-yukleme-hatasi"
     >
       <p>Borç ve alacak kayıtları yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
-      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yukle" />
+      <Button
+        label="Tekrar dene"
+        icon="pi pi-refresh"
+        severity="secondary"
+        outlined
+        @click="yukle"
+      />
     </div>
     <Skeleton v-else-if="borclar === null" height="8rem" border-radius="1.5rem" />
     <template v-else>
       <section class="koyu-kart grid grid-cols-3 gap-2 p-4 sm:p-5" data-test="borc-ozet">
         <div class="koyu-kutu p-3">
           <p class="text-xs text-white/75">Borcum</p>
-          <p class="koyu-kirmizi font-bold tabular-nums" data-test="toplam-borc">
-            {{ tl(toplamBorc) }}
-          </p>
+          <AkiskanTutar
+            :metin="tl(toplamBorc)"
+            boyut="kutu"
+            class="koyu-kirmizi font-bold"
+            data-test="toplam-borc"
+          />
         </div>
         <div class="koyu-kutu p-3">
           <p class="text-xs text-white/75">Alacağım</p>
-          <p class="koyu-yesil font-bold tabular-nums" data-test="toplam-alacak">
-            {{ tl(toplamAlacak) }}
-          </p>
+          <AkiskanTutar
+            :metin="tl(toplamAlacak)"
+            boyut="kutu"
+            class="koyu-yesil font-bold"
+            data-test="toplam-alacak"
+          />
         </div>
         <div class="koyu-kutu p-3">
           <p class="text-xs text-white/75">Net</p>
-          <p class="font-bold tabular-nums" :class="{ 'koyu-kirmizi': net < 0 }">
-            {{ tl(net) }}
-          </p>
+          <AkiskanTutar
+            :metin="tl(net)"
+            boyut="kutu"
+            class="font-bold"
+            :class="{ 'koyu-kirmizi': net < 0 }"
+          />
         </div>
       </section>
 

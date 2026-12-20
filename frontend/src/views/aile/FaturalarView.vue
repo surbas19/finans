@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import Button from 'primevue/button'
 import Skeleton from 'primevue/skeleton'
 import { useToast } from 'primevue/usetoast'
+import AkiskanTutar from '@/components/AkiskanTutar.vue'
 import BosDurum from '@/components/BosDurum.vue'
 import FaturaGrafigi from '@/components/grafik/FaturaGrafigi.vue'
 import AySecici from '@/components/aile/AySecici.vue'
@@ -230,8 +231,8 @@ async function odendi(f: Fatura): Promise<void> {
       <section class="koyu-kart p-4" data-test="fatura-ozeti">
         <Skeleton v-if="!ozet" height="5.5rem" border-radius="1rem" />
         <template v-else>
-          <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="min-w-0 flex-[1_1_10.5rem]">
               <span class="block text-sm font-medium text-white/85"
                 >{{ donemEtiketi(ozet.donem).split(' ')[0] }} faturaları<template
                   v-if="ozet.beklenen"
@@ -239,11 +240,11 @@ async function odendi(f: Fatura): Promise<void> {
                   · {{ ozet.adet }} / {{ ozet.beklenen }} geldi</template
                 ></span
               >
-              <span
-                class="block text-[1.75rem] leading-tight font-extrabold tracking-tight tabular-nums"
+              <AkiskanTutar
+                :metin="tl(ozet.toplam)"
+                class="font-extrabold"
                 data-test="fatura-toplam"
-                >{{ tl(ozet.toplam) }}</span
-              >
+              />
               <span
                 v-if="fark"
                 class="block text-xs font-semibold"

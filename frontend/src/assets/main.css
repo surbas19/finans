@@ -373,3 +373,22 @@ html.koyu .finans-takvim-bugun { color:var(--p-emerald-800); box-shadow:inset 0 
   .finans-giris-form-alani { display:flex; flex-direction:column; justify-content:center; padding:3rem; }
   .finans-giris-deseni { height:9rem; }
 }
+
+/* Akışkan tutar (özet kartları, seçenek A): kutu kapsayıcıdır, yazı boyu kutu genişliği ÷ (karakter × 0,6),
+   alt / üst sınırla; tam tutar her zaman görünür (AkiskanTutar.vue) */
+@utility tutar-alani {
+  container-type: inline-size;
+  min-width: 0;
+}
+@utility tutar-buyuk {
+  display: block;
+  white-space: nowrap;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  font-size: clamp(1.25rem, calc(100cqi / (var(--n, 10) * 0.6)), 2rem);
+}
+@utility tutar-kutu {
+  display: block;
+  white-space: nowrap;
+  font-size: clamp(0.8125rem, calc(100cqi / (var(--n, 10) * 0.6)), 1rem);
+}

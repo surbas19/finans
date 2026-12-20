@@ -6,6 +6,7 @@ import AccordionHeader from 'primevue/accordionheader'
 import AccordionPanel from 'primevue/accordionpanel'
 import Button from 'primevue/button'
 import Skeleton from 'primevue/skeleton'
+import AkiskanTutar from '@/components/AkiskanTutar.vue'
 import TasarrufFormu from '@/components/aile/TasarrufFormu.vue'
 import TasarrufKalemi from '@/components/aile/TasarrufKalemi.vue'
 import TasarrufOzetiDialog from '@/components/aile/TasarrufOzetiDialog.vue'
@@ -202,11 +203,13 @@ const oranMetni = (o: number | null): string =>
               {{ oranMetni(veri.toplam.tasarruf_orani) }}
             </text>
           </svg>
-          <div class="min-w-0">
+          <div class="min-w-0 flex-1">
             <h2 class="text-sm font-medium text-white/85">{{ veri.yil }} tasarrufu</h2>
-            <p class="koyu-mavi text-2xl font-extrabold tabular-nums" data-test="yil-tasarruf">
-              {{ tl(veri.toplam.tasarruf) }}
-            </p>
+            <AkiskanTutar
+              :metin="tl(veri.toplam.tasarruf)"
+              class="koyu-mavi font-extrabold"
+              data-test="yil-tasarruf"
+            />
             <p class="text-xs text-white/80 tabular-nums">
               Gelir
               <span class="koyu-yesil font-semibold" data-test="yil-gelir">{{
@@ -222,24 +225,28 @@ const oranMetni = (o: number | null): string =>
         <div v-if="veri.toplam.deger" class="grid grid-cols-2 gap-2" data-test="yil-degeri">
           <div class="koyu-kutu flex min-w-0 flex-col gap-0.5 px-3 py-2.5">
             <span class="text-xs text-white/80">Ayrılan (bilinen)</span>
-            <span class="text-lg font-extrabold tabular-nums">{{
-              tl(veri.toplam.deger.ayrilan)
-            }}</span>
+            <AkiskanTutar
+              :metin="tl(veri.toplam.deger.ayrilan)"
+              boyut="kutu"
+              class="font-extrabold"
+            />
           </div>
           <div
             class="koyu-kutu flex min-w-0 flex-col gap-0.5 px-3 py-2.5"
             :aria-label="`Bugünkü değeri ${tl(veri.toplam.deger.bugun)}, ${yilDegeri.etiket}`"
           >
             <span class="text-xs text-white/80">Bugünkü değeri</span>
-            <span
-              class="flex items-center gap-1 text-lg font-extrabold tabular-nums"
+            <AkiskanTutar
+              :metin="tl(veri.toplam.deger.bugun)"
+              :ek-uzunluk="2"
+              boyut="kutu"
+              class="font-extrabold"
               :class="yilDegeri.koyuRenk"
               data-test="yil-bugun"
-            >
-              <i :class="yilDegeri.ikon" class="text-sm" aria-hidden="true" />{{
+              ><i :class="yilDegeri.ikon" class="mr-1 text-xs" aria-hidden="true" />{{
                 tl(veri.toplam.deger.bugun)
-              }}
-            </span>
+              }}</AkiskanTutar
+            >
             <span class="text-xs font-semibold tabular-nums" :class="yilDegeri.koyuRenk">{{
               yilDegeri.fark
             }}</span>

@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import Button from 'primevue/button'
 import Skeleton from 'primevue/skeleton'
+import AkiskanTutar from '@/components/AkiskanTutar.vue'
 import BosDurum from '@/components/BosDurum.vue'
 import AySecici from '@/components/aile/AySecici.vue'
 import TaksitSatiri from '@/components/aile/TaksitSatiri.vue'
@@ -60,7 +61,13 @@ const fark = computed(() => (veri.value ? veri.value.gelecek.toplam - veri.value
       data-test="taksit-yukleme-hatasi"
     >
       <p>Taksitler yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
-      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yukle" />
+      <Button
+        label="Tekrar dene"
+        icon="pi pi-refresh"
+        severity="secondary"
+        outlined
+        @click="yukle"
+      />
     </div>
     <template v-else-if="!veri">
       <Skeleton height="9rem" border-radius="1rem" />
@@ -75,12 +82,11 @@ const fark = computed(() => (veri.value ? veri.value.gelecek.toplam - veri.value
     <template v-else>
       <section class="koyu-kart p-4" data-test="taksit-ozeti">
         <p class="text-sm font-medium text-white/85">{{ veri.etiket }} taksitleri</p>
-        <p
-          class="text-[1.75rem] leading-tight font-extrabold tracking-tight tabular-nums"
+        <AkiskanTutar
+          :metin="tl(veri.bu_ay.toplam)"
+          class="font-extrabold"
           data-test="bu-ay-toplam"
-        >
-          {{ tl(veri.bu_ay.toplam) }}
-        </p>
+        />
         <div
           v-if="veri.bu_ay.toplam > 0"
           class="mt-3 flex h-2 overflow-hidden rounded-full bg-white/15"

@@ -11,6 +11,7 @@ import InputIcon from 'primevue/inputicon'
 import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import Skeleton from 'primevue/skeleton'
+import AkiskanTutar from '@/components/AkiskanTutar.vue'
 import BosDurum from '@/components/BosDurum.vue'
 import AySecici from '@/components/aile/AySecici.vue'
 import KartEtiketi from '@/components/aile/KartEtiketi.vue'
@@ -325,15 +326,20 @@ function kategoriSec(i: KartIslemi): void {
     <section v-if="toplam" class="koyu-kart grid grid-cols-3 gap-3 p-4">
       <div>
         <p class="text-xs text-white/75">Gider</p>
-        <p class="text-lg leading-tight font-extrabold tabular-nums" data-test="islem-gider">
-          {{ tl(toplam.gider) }}
-        </p>
+        <AkiskanTutar
+          :metin="tl(toplam.gider)"
+          boyut="kutu"
+          class="font-extrabold"
+          data-test="islem-gider"
+        />
       </div>
       <div>
         <p class="text-xs text-white/75">Gidere girmeyen</p>
-        <p class="text-lg leading-tight font-bold text-white/70 tabular-nums">
-          {{ tl(toplam.gidere_girmeyen) }}
-        </p>
+        <AkiskanTutar
+          :metin="tl(toplam.gidere_girmeyen)"
+          boyut="kutu"
+          class="font-bold text-white/70"
+        />
       </div>
       <div>
         <p class="text-xs text-white/75">Satır</p>

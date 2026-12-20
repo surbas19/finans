@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AkiskanTutar from '@/components/AkiskanTutar.vue'
 import KartEtiketi from '@/components/aile/KartEtiketi.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import Button from 'primevue/button'
@@ -191,24 +192,24 @@ function odemeYeriAdi(g: DuzenliGider): string {
       <section class="koyu-kart grid grid-cols-2 gap-2 p-4 sm:grid-cols-3 sm:p-5">
         <div class="col-span-2 sm:col-span-1">
           <p class="text-sm font-medium text-white/85">{{ donemEtiketi(donem) }} gideri</p>
-          <p
-            class="text-[1.75rem] leading-tight font-extrabold tracking-tight tabular-nums"
+          <AkiskanTutar
+            :metin="tl(ozet.gider.toplam)"
+            class="font-extrabold"
             data-test="gider-toplam"
-          >
-            {{ tl(ozet.gider.toplam) }}
-          </p>
+          />
         </div>
         <div class="koyu-kutu p-3">
           <p class="text-xs text-white/75">Kartlar</p>
-          <p class="font-bold tabular-nums">
-            {{ tl(ozet.gider.kart_harcamasi) }}
-          </p>
+          <AkiskanTutar :metin="tl(ozet.gider.kart_harcamasi)" boyut="kutu" class="font-bold" />
         </div>
         <div class="koyu-kutu p-3">
           <p class="text-xs text-white/75">Düzenli / diğer</p>
-          <p class="font-bold tabular-nums" data-test="gider-duzenli">
-            {{ tl(ozet.gider.duzenli.toplam + ozet.gider.kartsiz_faturalar) }}
-          </p>
+          <AkiskanTutar
+            :metin="tl(ozet.gider.duzenli.toplam + ozet.gider.kartsiz_faturalar)"
+            boyut="kutu"
+            class="font-bold"
+            data-test="gider-duzenli"
+          />
         </div>
       </section>
 
