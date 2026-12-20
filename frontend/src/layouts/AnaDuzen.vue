@@ -206,7 +206,7 @@ function menudenGit(ad: string): void {
           <i class="pi pi-arrow-left" />
         </button>
         <RouterLink :to="{ name: 'aile' }" class="finans-marka" aria-label="Finans, bütçe özeti">
-          <span class="finans-marka-isaret"><i class="pi pi-chart-line" /></span>
+          <span class="finans-marka-isaret"><img src="/favicon.svg" alt="" /></span>
           <span class="hidden sm:inline">Finans</span>
         </RouterLink>
         <div

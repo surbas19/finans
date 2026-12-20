@@ -17,6 +17,7 @@
 - [ ] TCMB döviz yedeği
 
 ## Son tamamlananlar
+- (2026-12-20) Yeni uygulama simgesi "Bütçe halkası" (5 seçenekten 3.): favicon, PWA ikonları (192, 512, maskable), apple-touch-icon, açılış ekranı logosu (halka dönerek açılır) ve üst çubuk marka işareti.
 - (2026-12-20) Özet kartları akışkan yazı (3 seçenekten A): üst özet kartlarındaki tutar kutusuna göre küçülür (`AkiskanTutar`, `tutar-alani` / `tutar-buyuk` / `tutar-kutu`), tam tutar her zaman görünür; 9 haneli tutarla 360 px'te taşma yok (Portföy, Hesaplar, hesap detayı, Temettü, Bütçe Özet, Gelir, Gider, Taksitler, Faturalar, Tasarruf, Borç / Alacak, İşlemler). Arka uç değişmedi. Ön yüz 264 test.
 - (2026-12-20) Bütçe → Tasarruf: ayların bugünkü değeri (3 seçenekten C): kapalı ay başlığında durum dairesi (kâr yeşil ▲, zarar kırmızı ▼, fark yok / fiyat bilinmiyor / kısmi gri), bugünkü değer + fark, ay adı altında ayrılan; koyu kartta yılın ayrılan / bugünkü değeri; kalemlerde bugünkü değer. Arka uç `TasarrufDegeri` (ay / yıl / kalem `deger`, fiyatsız kalem sıfır sayılmaz). Migration yok. Testler: arka uç 345, ön yüz 262.
 - (2026-12-20) Akordiyon kuralı: uygulamanın bütün akordiyonlarında aynı anda yalnız bir panel açık (Varlıklarım, Bütçe İşlemler kart grupları, Tasarruf ayları, Özet taksitleri, son ödeme, kategorisiz, grafik kartı, zekât yılları); `sablonKurali.spec.ts` denetler. Ön yüz 260 test.

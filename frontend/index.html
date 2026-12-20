@@ -27,7 +27,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Finans" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <!-- Açılış ekranı (yalnız oturumun ilk açılışında): logo gelir, grafik çizgisi çizilir, altın nokta atar, ad belirir -->
+    <!-- Açılış ekranı (yalnız oturumun ilk açılışında): logo gelir, bütçe halkası dönerek açılır, orta nokta atar, ad belirir -->
     <style>
       #acilis {
         position: fixed;
@@ -56,9 +56,9 @@
         height: 76px;
         animation: acilis-logo 380ms cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
       }
-      #acilis .cizgi {
-        stroke-dasharray: 60;
-        animation: acilis-cizgi 520ms 280ms ease-out backwards;
+      #acilis .halka {
+        transform-origin: 32px 32px;
+        animation: acilis-halka 560ms 220ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
       }
       #acilis .nokta {
         transform-box: fill-box;
@@ -77,9 +77,10 @@
           transform: scale(0.6);
         }
       }
-      @keyframes acilis-cizgi {
+      @keyframes acilis-halka {
         from {
-          stroke-dashoffset: 60;
+          opacity: 0;
+          transform: rotate(-120deg) scale(0.7);
         }
       }
       @keyframes acilis-nokta {
@@ -100,7 +101,7 @@
       }
       @media (prefers-reduced-motion: reduce) {
         #acilis svg,
-        #acilis .cizgi,
+        #acilis .halka,
         #acilis .nokta,
         #acilis .ad {
           animation: none;
@@ -114,17 +115,22 @@
   <body>
     <div id="acilis" aria-hidden="true">
       <svg viewBox="0 0 64 64">
-        <rect width="64" height="64" rx="14" fill="#0f766e" />
-        <path
-          class="cizgi"
-          d="M14 44 L26 32 L34 38 L50 20"
-          fill="none"
-          stroke="#fff"
-          stroke-width="6"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-        <circle class="nokta" cx="50" cy="20" r="4" fill="#fbbf24" />
+        <defs>
+          <linearGradient id="acilis-zemin" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f0fdf4" />
+            <stop offset="1" stop-color="#bbf7d0" />
+          </linearGradient>
+        </defs>
+        <rect width="64" height="64" rx="14" fill="url(#acilis-zemin)" />
+        <g class="halka">
+          <g transform="rotate(-90 32 32)" fill="none" stroke-width="8">
+            <circle cx="32" cy="32" r="15.625" stroke="#047857" stroke-dasharray="37.31 98.175" stroke-dashoffset="-1.96" />
+            <circle cx="32" cy="32" r="15.625" stroke="#10b981" stroke-dasharray="23.56 98.175" stroke-dashoffset="-43.2" />
+            <circle cx="32" cy="32" r="15.625" stroke="#6ee7b7" stroke-dasharray="13.74 98.175" stroke-dashoffset="-70.69" />
+            <circle cx="32" cy="32" r="15.625" stroke="#f59e0b" stroke-dasharray="7.86 98.175" stroke-dashoffset="-88.36" />
+          </g>
+        </g>
+        <circle class="nokta" cx="32" cy="32" r="4" fill="#065f46" />
       </svg>
       <div class="ad">Finans</div>
     </div>
