@@ -21,4 +21,4 @@ Kullanıcı seçimi 2026-12-20: tasarım panosu https://claude.ai/artifact/BPrJe
 ## Adımlar
 - [x] 1. `KartYukCubuklari`, `TaksitYukGrafigi` bileşenleri + `KartlarView` yeni düzen
 - [x] 2. Testler (kartDonem, kartSonOdeme güncelle; yeni sekme / çubuk / taksit testleri)
-- [ ] 3. 360 / 412 px açık / koyu ekran denetimi, tüm testler, CLAUDE.md, ILERLEME, yayın
+- [x] 3. 360 / 412 px açık / koyu ekran denetimi, tüm testler, CLAUDE.md, ILERLEME, yayın

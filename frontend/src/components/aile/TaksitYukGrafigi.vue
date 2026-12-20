@@ -17,6 +17,8 @@ const props = defineProps<{
 }>()
 const aile = useAileStore()
 
+/** Sütun üstü etiket: dar sütunda kısa yazım (31,2 B); tam tutar ekran okuyucu metninde */
+const kompakt = new Intl.NumberFormat('tr-TR', { notation: 'compact', maximumFractionDigits: 1 })
 const alti = computed(() => props.aylar.slice(0, 6))
 const tepe = computed(() => Math.max(1, ...alti.value.map((a) => a.toplam)))
 const sutunlar = computed(() =>
@@ -56,7 +58,7 @@ const sirali = computed(() => [...props.kalanlar].sort((a, b) => b.toplam - a.to
         >
           <span
             class="w-full truncate text-center text-xs font-bold text-surface-700 tabular-nums"
-            >{{ tl(s.toplam) }}</span
+            >{{ kompakt.format(s.toplam) }}</span
           >
           <span class="flex h-32 w-full flex-col justify-end">
             <span

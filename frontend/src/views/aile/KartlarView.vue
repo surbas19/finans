@@ -180,7 +180,9 @@ const kartTaksiti = computed(() => {
 })
 const buAyTaksit = computed(() => [...kartTaksiti.value.values()].reduce((t, v) => t + v, 0))
 const taksitPayi = computed(() =>
-  donemBorcu.value > 0 ? Math.round((buAyTaksit.value / donemBorcu.value) * 100) : null,
+  donemBorcu.value > 0 && buAyTaksit.value <= donemBorcu.value
+    ? Math.round((buAyTaksit.value / donemBorcu.value) * 100)
+    : null,
 )
 const kalanTaksit = computed(() => {
   const kalanlar = ozet.value?.gider.sonraki_taksitler ?? []
@@ -361,7 +363,7 @@ function sekmeSec(s: Sekme): void {
           >
             <RouterLink
               :to="{ name: 'aile-kart', params: { id: k.id } }"
-              class="flex min-w-0 flex-1 flex-col"
+              class="flex min-w-[9rem] flex-1 flex-col"
             >
               <KartEtiketi :kart-id="k.id" class="text-sm font-semibold" />
               <span class="text-xs text-surface-500">{{
