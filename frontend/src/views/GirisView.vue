@@ -54,11 +54,14 @@ async function giris(): Promise<void> {
         <svg class="finans-giris-deseni" viewBox="0 0 340 120" aria-hidden="true">
           <defs>
             <linearGradient id="finansGirisAlan" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#6ee7b7" />
-              <stop offset="100%" stop-color="#6ee7b7" stop-opacity="0" />
+              <stop offset="0%" class="finans-giris-durak" />
+              <stop offset="100%" class="finans-giris-durak" stop-opacity="0" />
             </linearGradient>
           </defs>
-          <path d="M0 96 45 82l37 12 43-43 35 14 40-37 35 18 45-34 40 11" />
+          <path
+            class="finans-giris-desen-cizgi"
+            d="M0 96 45 82l37 12 43-43 35 14 40-37 35 18 45-34 40 11"
+          />
           <path
             class="finans-giris-desen-alani"
             d="M0 96 45 82l37 12 43-43 35 14 40-37 35 18 45-34 40 11v107H0Z"

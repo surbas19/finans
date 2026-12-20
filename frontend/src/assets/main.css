@@ -106,6 +106,7 @@ body::before {
  * Koyu kahraman kartı: bölümün üst özet kartı (hesap değeri, toplam varlık, bütçe kalanı…). Koyu petrol yeşili; ana
  * rengin orta basamağı siyahla karıştırılır, böylece koyu temada da koyu kalır. İçindeki yazı beyazdır.
  */
+/* Koyu kart iki temada da koyu: yalnız 500–600 tonları (koyu temada ters dönmez) karıştırılır */
 @utility koyu-kart {
   position: relative;
   overflow: hidden;
@@ -114,15 +115,15 @@ body::before {
   background:
     radial-gradient(
       120% 140% at 100% 100%,
-      color-mix(in srgb, var(--p-emerald-400) 26%, transparent),
+      color-mix(in srgb, var(--p-emerald-500) 26%, transparent),
       transparent 60%
     ),
     linear-gradient(
       135deg,
-      color-mix(in srgb, var(--p-emerald-800) 70%, black) 0%,
-      color-mix(in srgb, var(--p-emerald-900) 78%, black) 100%
+      color-mix(in srgb, var(--p-emerald-600) 46%, black) 0%,
+      color-mix(in srgb, var(--p-emerald-600) 38%, black) 100%
     );
-  box-shadow: 0 16px 32px -22px color-mix(in srgb, var(--p-emerald-800) 75%, black);
+  box-shadow: 0 16px 32px -22px color-mix(in srgb, var(--p-emerald-600) 50%, black);
 }
 /* Koyu kart üstünde artı / eksi yazı rengi (açık tonlar) */
 @utility koyu-yesil {
@@ -182,10 +183,10 @@ body::before {
     border-color: transparent;
     background: linear-gradient(
       135deg,
-      color-mix(in srgb, var(--p-emerald-800) 80%, black),
-      color-mix(in srgb, var(--p-emerald-700) 72%, black)
+      color-mix(in srgb, var(--p-emerald-600) 55%, black),
+      color-mix(in srgb, var(--p-emerald-600) 68%, black)
     );
-    box-shadow: 0 6px 14px -10px color-mix(in srgb, var(--p-emerald-700) 68%, black);
+    box-shadow: 0 6px 14px -10px color-mix(in srgb, var(--p-emerald-600) 60%, black);
   }
 }
 
@@ -257,13 +258,13 @@ body::before {
 .finans-ustbar { position: sticky; top: 0; z-index: 30; border-bottom: 1px solid var(--p-surface-200); background: color-mix(in srgb,var(--p-surface-0) 92%,transparent); backdrop-filter: blur(18px); }
 .finans-ustbar-ic { display:flex; align-items:center; gap:1rem; width:100%; max-width:1760px; min-height:4.25rem; margin:auto; padding:0 1.5rem; }
 .finans-marka { display:inline-flex; align-items:center; gap:.65rem; flex:none; color:var(--p-surface-900); font-size:1.05rem; font-weight:800; letter-spacing:-.035em; }
-.finans-marka-isaret { display:grid; width:2.35rem; height:2.35rem; place-items:center; border-radius:.8rem; color:white; background:linear-gradient(145deg,#10b981,#047857); box-shadow:0 5px 14px #05966935; }
+.finans-marka-isaret { display:grid; width:2.35rem; height:2.35rem; place-items:center; border-radius:.8rem; color:white; background:linear-gradient(145deg,var(--p-emerald-500),color-mix(in srgb,var(--p-emerald-600) 82%,black)); box-shadow:0 5px 14px color-mix(in srgb,var(--p-emerald-600) 21%,transparent); }
 .finans-sayfa-kimligi { min-width:0; padding-left:1rem; border-left:1px solid var(--p-surface-200); }
 .finans-sayfa-kimligi>span { display:block; color:var(--p-surface-500); font-size:.75rem; font-weight:650; letter-spacing:.07em; text-transform:uppercase; }
 .finans-sayfa-kimligi h1 { overflow:hidden; margin:0; color:var(--p-surface-900); font-size:1rem; font-weight:750; text-overflow:ellipsis; white-space:nowrap; }
 .finans-ust-eylemler { display:flex; align-items:center; gap:.65rem; margin-left:auto; }
-.finans-hizli-ekle { display:inline-flex; align-items:center; gap:.5rem; min-height:2.65rem; padding:0 1rem; border:0; border-radius:999px; color:white; background:#047857; font-size:.85rem; font-weight:700; box-shadow:0 5px 12px #04785725; }
-.finans-hizli-ekle:hover { background:#065f46; }
+.finans-hizli-ekle { display:inline-flex; align-items:center; gap:.5rem; min-height:2.65rem; padding:0 1rem; border:0; border-radius:999px; color:white; background:color-mix(in srgb,var(--p-emerald-600) 82%,black); font-size:.85rem; font-weight:700; box-shadow:0 5px 12px color-mix(in srgb,var(--p-emerald-600) 15%,transparent); }
+.finans-hizli-ekle:hover { background:color-mix(in srgb,var(--p-emerald-600) 68%,black); }
 .finans-profil-kisa { display:flex; align-items:center; gap:.55rem; max-width:15rem; min-height:2.75rem; padding:.25rem .7rem .25rem .25rem; border-radius:999px; color:var(--p-surface-700); font-size:.82rem; font-weight:650; }
 .finans-profil-kisa:hover,.finans-kullanici-karti:hover { background:var(--p-surface-100); }
 .finans-geri { display:grid; width:2.5rem; height:2.5rem; flex:none; place-items:center; border:0; border-radius:50%; color:var(--p-surface-700); background:var(--p-surface-100); }
@@ -275,28 +276,28 @@ body::before {
 .finans-nav-satiri { display:flex; align-items:center; gap:.7rem; min-height:2.75rem; margin:.12rem 0; padding:0 .75rem; border-radius:.7rem; color:var(--p-surface-600); font-size:.82rem; font-weight:570; transition:background .16s,color .16s; }
 .finans-nav-satiri>i { width:1.1rem; color:var(--p-surface-500); font-size:.95rem; text-align:center; }
 .finans-nav-satiri:hover { color:var(--p-surface-900); background:var(--p-surface-100); }
-.finans-nav-satiri.finans-nav-secili { color:#047857; background:#ecfdf5; font-weight:720; }
-.finans-nav-satiri.finans-nav-secili>i { color:#059669; }
+.finans-nav-satiri.finans-nav-secili { color:var(--p-emerald-700); background:var(--p-emerald-50); font-weight:720; }
+.finans-nav-satiri.finans-nav-secili>i { color:var(--p-emerald-600); }
 .finans-kullanici-karti { display:flex; align-items:center; gap:.65rem; min-width:0; margin:.65rem; padding:.65rem; border-radius:.8rem; color:var(--p-surface-700); }
-.finans-kullanici-karti.finans-kullanici-secili { background:#ecfdf5; color:#047857; }
-.finans-kullanici-karti>span { display:flex; min-width:0; flex:1; flex-direction:column; }
+.finans-kullanici-karti.finans-kullanici-secili { background:var(--p-emerald-50); color:var(--p-emerald-700); }
+.finans-kullanici-karti>.finans-kullanici-metni { display:flex; min-width:0; flex:1; flex-direction:column; }
 .finans-kullanici-karti b { overflow:hidden; font-size:.78rem; text-overflow:ellipsis; white-space:nowrap; }
 .finans-kullanici-karti small { color:var(--p-surface-500); font-size:.75rem; }
-.finans-icerik { min-width:0; padding:1.5rem clamp(1rem,2.7vw,2.5rem) 3rem; }
+.finans-icerik { min-width:0; overflow-x:clip; padding:1.5rem clamp(1rem,2.7vw,2.5rem) 3rem; }
 .finans-icerik-sinirli { width:100%; max-width:1440px; min-width:0; margin:auto; }
 .finans-detay-geri { align-items:center; gap:.4rem; margin:0 0 1rem; padding:.4rem .7rem; border:0; border-radius:.6rem; color:var(--p-surface-600); background:transparent; font-size:.8rem; font-weight:650; }
 .finans-detay-geri:hover { background:var(--p-surface-100); }
 .finans-mobil-alt-menu { position:fixed; z-index:40; right:0; bottom:0; left:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:end; padding:.35rem .35rem calc(.35rem + env(safe-area-inset-bottom)); border-top:1px solid var(--p-surface-200); background:color-mix(in srgb,var(--p-surface-0) 95%,transparent); backdrop-filter:blur(18px); }
 .finans-mobil-alt-menu>a,.finans-mobil-alt-menu>button:not(.finans-alt-arti) { display:flex; min-width:0; min-height:3.1rem; flex-direction:column; align-items:center; justify-content:center; gap:.2rem; border:0; border-radius:.75rem; color:var(--p-surface-500); background:transparent; font:inherit; font-size:.75rem; font-weight:650; }
 .finans-mobil-alt-menu>a>i,.finans-mobil-alt-menu>button>i { font-size:1.15rem; }
-.finans-mobil-alt-menu .finans-alt-secili { color:#047857!important; }
-.finans-alt-arti { display:grid; width:3.15rem; height:3.15rem; place-self:center; transform:translateY(-.5rem); place-items:center; border:4px solid var(--p-surface-0); border-radius:50%; color:white; background:linear-gradient(145deg,#10b981,#047857); box-shadow:0 5px 16px #04785740; }
+.finans-mobil-alt-menu .finans-alt-secili { color:var(--p-emerald-700)!important; }
+.finans-alt-arti { display:grid; width:3.15rem; height:3.15rem; place-self:center; transform:translateY(-.5rem); place-items:center; border:4px solid var(--p-surface-0); border-radius:50%; color:white; background:linear-gradient(145deg,var(--p-emerald-500),color-mix(in srgb,var(--p-emerald-600) 82%,black)); box-shadow:0 5px 16px color-mix(in srgb,var(--p-emerald-600) 25%,transparent); }
 .finans-alt-arti i { font-size:1.2rem; }
 .finans-mobil-menu { display:flex; flex-direction:column; gap:1rem; padding-bottom:max(.5rem,env(safe-area-inset-bottom)); }
 .finans-mobil-menu-grup { display:flex; flex-direction:column; gap:.15rem; }
 .finans-mobil-menu-grup button,.finans-mobil-menu-yonetim,.finans-menu-cikis { display:flex; align-items:center; gap:.8rem; min-height:2.9rem; padding:0 .75rem; border:0; border-radius:.7rem; color:var(--p-surface-700); background:transparent; text-align:left; font-size:.87rem; font-weight:600; }
 .finans-mobil-menu-grup button>i:first-child,.finans-mobil-menu-yonetim>i,.finans-menu-cikis>i { width:1.1rem; color:var(--p-surface-500); text-align:center; }
-.finans-mobil-menu-grup button.finans-nav-secili { color:#047857; background:#ecfdf5; }
+.finans-mobil-menu-grup button.finans-nav-secili { color:var(--p-emerald-700); background:var(--p-emerald-50); }
 .finans-mobil-menu-grup button .finans-menu-ok { margin-left:auto; color:var(--p-surface-400); }
 .finans-takvim { padding:.8rem; border:1px solid var(--p-surface-200); border-radius:1rem; background:var(--p-surface-50); }
 .finans-takvim>header { display:flex; align-items:center; justify-content:space-between; margin-bottom:.5rem; }
@@ -305,9 +306,9 @@ body::before {
 .finans-takvim-gunu { display:grid; min-height:2.75rem; place-items:center; border:0; border-radius:.55rem; color:var(--p-surface-700); background:transparent; font-size:.76rem; }
 .finans-takvim-gunu:hover { background:var(--p-surface-200); }
 .finans-takvim-baska-ay { color:var(--p-surface-400); }
-.finans-takvim-secili { color:white; background:#047857; font-weight:750; }
-.finans-takvim-bugun { color:#047857; box-shadow:inset 0 0 0 1px #10b981; font-weight:750; }
-.finans-menu-cikis { color:#b91c1c; }
+.finans-takvim-secili { color:white; background:color-mix(in srgb,var(--p-emerald-600) 82%,black); font-weight:750; }
+.finans-takvim-bugun { color:var(--p-emerald-700); box-shadow:inset 0 0 0 1px var(--p-emerald-500); font-weight:750; }
+.finans-menu-cikis { color:var(--p-red-700); }
 .finans-nav-satiri:focus-visible,.finans-kullanici-karti:focus-visible,.finans-mobil-alt-menu>a:focus-visible,.finans-mobil-alt-menu>button:focus-visible,.finans-mobil-menu button:focus-visible,.finans-takvim button:focus-visible { outline:2px solid var(--p-primary-500); outline-offset:2px; }
 @media (max-width:767px) {
   :root { --ust-yukseklik: calc(3.65rem + env(safe-area-inset-top)); }
@@ -319,9 +320,11 @@ body::before {
   .finans-sayfa-kimligi h1 { font-size:.92rem; }
   .finans-ust-eylemler { gap:.2rem; }
   .finans-profil-kisa { padding:0; }
+  .finans-hizli-ekle { display:none; }
   .finans-calisma-alani { display:block; min-height:calc(100dvh - 3.65rem); }
   .finans-kenar-menu { display:none; }
-  .finans-icerik { padding:1rem .75rem calc(5.6rem + env(safe-area-inset-bottom)); }
+  /* 1rem: kenara taşan şerit / paneller -mx-4 ile bu boşluğu varsayar */
+  .finans-icerik { padding:1rem 1rem calc(5.6rem + env(safe-area-inset-bottom)); }
 }
 @media (min-width:768px) and (max-width:1023px) {
   .finans-calisma-alani { grid-template-columns:4.5rem minmax(0,1fr); }
@@ -331,32 +334,37 @@ body::before {
   .finans-nav-satiri>span { display:none; }
   .finans-nav-satiri>i { font-size:1.05rem; }
   .finans-kullanici-karti { justify-content:center; margin:.45rem; padding:.45rem 0; }
-  .finans-kullanici-karti>span,.finans-kullanici-karti>i { display:none; }
+  .finans-kullanici-karti>.finans-kullanici-metni,.finans-kullanici-karti>i { display:none; }
 }
-html.koyu .finans-nav-satiri.finans-nav-secili,html.koyu .finans-mobil-menu-grup button.finans-nav-secili { color:#6ee7b7; background:#064e3b; }
-html.koyu .finans-kullanici-karti.finans-kullanici-secili { color:#6ee7b7; background:#064e3b; }
-html.koyu .finans-nav-satiri.finans-nav-secili>i,html.koyu .finans-mobil-alt-menu .finans-alt-secili { color:#6ee7b7!important; }
-html.koyu .finans-takvim-bugun { color:#6ee7b7; box-shadow:inset 0 0 0 1px #34d399; }
+@media (min-width:768px) {
+  .finans-mobil-alt-menu { display:none; }
+  .finans-geri { display:none; }
+}
+html.koyu .finans-nav-satiri.finans-nav-secili,html.koyu .finans-mobil-menu-grup button.finans-nav-secili { color:var(--p-emerald-800); background:var(--p-emerald-100); }
+html.koyu .finans-kullanici-karti.finans-kullanici-secili { color:var(--p-emerald-800); background:var(--p-emerald-100); }
+html.koyu .finans-nav-satiri.finans-nav-secili>i,html.koyu .finans-mobil-alt-menu .finans-alt-secili { color:var(--p-emerald-800)!important; }
+html.koyu .finans-takvim-bugun { color:var(--p-emerald-800); box-shadow:inset 0 0 0 1px var(--p-emerald-700); }
 
 /* Giriş ekranı: uygulamanın hane bütçesi + yatırım işini kısaca anlatır. */
 .finans-giris { position:relative; display:grid; min-height:100dvh; place-items:center; overflow:hidden; padding:2rem 1rem; background:radial-gradient(42rem 34rem at 0% 0%,color-mix(in srgb,var(--p-emerald-100) 60%,transparent),transparent 72%),radial-gradient(40rem 32rem at 100% 100%,color-mix(in srgb,var(--p-emerald-100) 38%,transparent),transparent 72%),var(--p-surface-50); }
 .finans-giris-kart { display:grid; width:100%; max-width:56rem; overflow:hidden; padding:0; }
-.finans-giris-tanitim { position:relative; display:flex; min-height:17rem; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; padding:2rem 1.5rem; color:white; background:radial-gradient(24rem 18rem at 85% 10%,#34d39955,transparent 70%),linear-gradient(145deg,#064e3b,#022c22); text-align:center; }
-.finans-giris-logo { display:grid; width:3.25rem; height:3.25rem; place-items:center; border:1px solid #ffffff40; border-radius:1rem; background:#ffffff18; box-shadow:0 8px 24px #022c2233; }
+.finans-giris-tanitim { position:relative; display:flex; min-height:17rem; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; padding:2rem 1.5rem; color:white; background:radial-gradient(24rem 18rem at 85% 10%,color-mix(in srgb,var(--p-emerald-500) 33%,transparent),transparent 70%),linear-gradient(145deg,color-mix(in srgb,var(--p-emerald-600) 48%,black),color-mix(in srgb,var(--p-emerald-600) 26%,black)); text-align:center; }
+.finans-giris-logo { display:grid; width:3.25rem; height:3.25rem; place-items:center; border:1px solid color-mix(in srgb,white 25%,transparent); border-radius:1rem; background:color-mix(in srgb,white 9%,transparent); box-shadow:0 8px 24px color-mix(in srgb,black 20%,transparent); }
 .finans-giris-logo img { width:2.25rem; height:2.25rem; }
-.finans-giris-ust-yazi { margin:.9rem 0 .1rem; color:#a7f3d0; font-size:.75rem; font-weight:750; letter-spacing:.16em; }
+.finans-giris-ust-yazi { margin:.9rem 0 .1rem; color:color-mix(in srgb,var(--p-emerald-500) 45%,white); font-size:.75rem; font-weight:750; letter-spacing:.16em; }
 .finans-giris-tanitim h1 { margin:0; font-size:2rem; font-weight:850; letter-spacing:-.04em; }
-.finans-giris-aciklama { max-width:21rem; margin:.45rem 0 0; color:#d1fae5; font-size:.92rem; line-height:1.55; }
+.finans-giris-aciklama { max-width:21rem; margin:.45rem 0 0; color:color-mix(in srgb,var(--p-emerald-500) 25%,white); font-size:.92rem; line-height:1.55; }
 .finans-giris-ozellikler { display:flex; flex-wrap:wrap; justify-content:center; gap:.5rem; margin-top:1.15rem; }
-.finans-giris-ozellikler span { display:inline-flex; align-items:center; gap:.4rem; padding:.38rem .65rem; border:1px solid #ffffff30; border-radius:999px; color:#ecfdf5; background:#ffffff12; font-size:.72rem; font-weight:650; }
+.finans-giris-ozellikler span { display:inline-flex; align-items:center; gap:.4rem; padding:.38rem .65rem; border:1px solid color-mix(in srgb,white 19%,transparent); border-radius:999px; color:color-mix(in srgb,var(--p-emerald-500) 12%,white); background:color-mix(in srgb,white 7%,transparent); font-size:.75rem; font-weight:650; }
 .finans-giris-deseni { position:absolute; right:0; bottom:0; left:0; width:100%; height:5.5rem; opacity:.45; }
-.finans-giris-deseni path:first-child { fill:none; stroke:#6ee7b7; stroke-width:2; vector-effect:non-scaling-stroke; }
+.finans-giris-deseni .finans-giris-desen-cizgi { fill:none; stroke:color-mix(in srgb,var(--p-emerald-500) 60%,white); stroke-width:2; vector-effect:non-scaling-stroke; }
+.finans-giris-durak { stop-color:color-mix(in srgb,var(--p-emerald-500) 60%,white); }
 .finans-giris-deseni .finans-giris-desen-alani { fill:url(#finansGirisAlan); opacity:.18; }
 .finans-giris-form-alani { padding:1.5rem; background:var(--p-surface-0); }
 .finans-giris-form-baslik { margin-bottom:1.2rem; }
 .finans-giris-form-baslik h2 { margin:0; color:var(--p-surface-900); font-size:1.2rem; font-weight:760; letter-spacing:-.02em; }
 .finans-giris-form-baslik p { margin:.25rem 0 0; color:var(--p-surface-500); font-size:.86rem; }
-.finans-giris-form-alani form { max-width:25rem; margin:auto; }
+.finans-giris-form-alani form { width:100%; max-width:25rem; }
 @media (min-width:768px) {
   .finans-giris-kart { grid-template-columns:1fr 1fr; }
   .finans-giris-tanitim { min-height:31rem; align-items:flex-start; padding:3rem; text-align:left; }

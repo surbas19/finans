@@ -113,7 +113,20 @@ Masaüstünde ana bölümler görünür bir kenar navigasyonunda, telefonda en s
 - Gelir/Gider panel adları, mobil sekmeler gizliyken geniş masaüstü görünümünde de erişilebilir kalır.
 - Defterin Kalemler/Kayıtlar sekmeleri klavye ile gezinir; kayıt filtreleri, performans dönemleri ve kaydırmalı panel göstergeleri seçili durumunu düğme semantiğiyle bildirir.
 - Kontroller: `npm run type-check`, değişen Vue/tema dosyalarında Oxlint ve ESLint, `npm run build-only` başarılı.
-- Kalan: oturumlu örnek/test verisiyle ana etkileşim akışları, Hane/Portföy özetleri ve yardımcı sayfaların görsel kontrolü; responsive taşma ve klavye erişimi; son rota/derleme kontrolü. Mevcut oturum gerçek finans verilerinden arındırılmış bir test hesabı sağlamadığı için runtime görsel doğrulama yapılmadı.
+- Kalan: oturumlu örnek/test verisiyle ana etkileşim akışları, Hane/Portföy özetleri ve yardımcı sayfaların görsel kontrolü; responsive taşma ve klavye erişimi; son rota/derleme kontrolü.
+
+### Görsel denetim (2026-12-20, demo verisi)
+
+Yerelde `php artisan migrate:fresh --seed` demo verisi (gerçek kişi / hesap yok; `ben@finans.test` / `password`) ile Hane özeti, Gelir / Gider, Tasarruf, Portföy özeti, Kartlar, giriş, mobil Menü ve hızlı ekle telefon (412 px), tablet (900 px) ve masaüstünde (1440 px), açık ve koyu temada açıldı. Bulunup düzeltilenler:
+- Koyu temada `koyu-kart` ve seçili `hap-sekme` açık yeşile dönüyordu: 800–900 tonları koyu temada ters döner; yalnız 500–600 karıştırılır (canlı sürümün kuralı).
+- Telefonda içerik yatay boşluğu 12 px'e inmişti; kenara taşan bileşenler (`KaydirmaliPaneller`, `HesapSeridi`, `AltSekmeler`: `-mx-4`) 4 px yatay taşma yapıyordu. Boşluk 16 px, `.finans-icerik` `overflow-x: clip`.
+- `main.css` ve giriş SVG'sindeki sabit hex renkler palet değişkenlerine çevrildi (koyu tema karşılıkları aynı tonlarda korunarak); 11,5 px çip yazısı 12 px.
+- PrimeIcons 7'de olmayan simgeler: alt çubuk Menü (`pi-ellipsis` → `pi-bars`), kenar menüsü Tasarruf (`pi-piggy-bank` → `pi-money-bill`).
+- Kenar menüsü kullanıcı kartında `>span` seçicisi avatarı da esnetiyordu (dar menüde gizliyordu); metin kendi sınıfını aldı.
+- Giriş: süsleme çizgisi `path:first-child` ile seçiliyordu (ilk çocuk `<defs>`), siyah dolguyla çiziliyordu; masaüstünde form `margin:auto` ile daralıp başlıkla hizasızdı.
+- Testler: hızlı ekle (7 işlem, Portföy işlemi), panel noktaları `aria-pressed`, Gelir / Gider telefon seçicisi, gider listesinde banka satırında hesap adı.
+
+Kullanıcı kararı bekleyen: Gelir / Gider'deki görünür seçici, önceki kullanıcı kararıyla ("ekranda Gelir / Gider yazısı yok", ince renk çizgisi) çelişiyor; yeni sürümde kalsın mı?
 
 ## Rota ve eylem kapsamı
 

@@ -29,7 +29,7 @@ const NAV_GRUPLARI = [
       { ad: 'aile-taksitler', etiket: 'Taksitler', ikon: 'pi pi-calendar-clock' },
       { ad: 'aile-faturalar', etiket: 'Faturalar', ikon: 'pi pi-file-check' },
       { ad: 'aile-borclar', etiket: 'Borç ve alacak', ikon: 'pi pi-users' },
-      { ad: 'aile-tasarruf', etiket: 'Tasarruf', ikon: 'pi pi-piggy-bank' },
+      { ad: 'aile-tasarruf', etiket: 'Tasarruf', ikon: 'pi pi-money-bill' },
       { ad: 'aile-islemler', etiket: 'Kart hareketleri', ikon: 'pi pi-list' },
     ],
   },
@@ -94,7 +94,13 @@ function geriGit(): void {
 function sayfaAktifMi(ad: string): boolean {
   const simdiki = String(route.name ?? '')
   if (ad === 'aile-kartlar') {
-    return ['aile-kartlar', 'aile-kart', 'aile-ekstre', 'aile-ekstreler', 'aile-hesap-ekstresi'].includes(simdiki)
+    return [
+      'aile-kartlar',
+      'aile-kart',
+      'aile-ekstre',
+      'aile-ekstreler',
+      'aile-hesap-ekstresi',
+    ].includes(simdiki)
   }
   if (ad === 'hesaplar') return ['hesaplar', 'hesap'].includes(simdiki)
   if (ad === 'izleme') return ['izleme', 'varlik'].includes(simdiki)
@@ -267,7 +273,10 @@ function menudenGit(ad: string): void {
           :aria-current="bolum === 'profil' ? 'page' : undefined"
         >
           <KisiResmi :ad="auth.kullanici?.ad_soyad ?? ''" :resim="auth.kullanici?.resim" />
-          <span><b>{{ auth.kullanici?.ad_soyad }}</b><small>Profil ve görünüm</small></span>
+          <span class="finans-kullanici-metni"
+            ><b>{{ auth.kullanici?.ad_soyad }}</b
+            ><small>Profil ve görünüm</small></span
+          >
           <i class="pi pi-angle-right" aria-hidden="true" />
         </RouterLink>
       </aside>
@@ -333,7 +342,7 @@ function menudenGit(ad: string): void {
         data-test="alt-menu-ac"
         @click="menuAcik = true"
       >
-        <i class="pi pi-ellipsis" /><span>Menü</span>
+        <i class="pi pi-bars" aria-hidden="true" /><span>Menü</span>
       </button>
     </nav>
 
@@ -353,17 +362,30 @@ function menudenGit(ad: string): void {
             </div>
           </header>
           <div class="grid grid-cols-7 text-center">
-            <span v-for="(gun, i) in haftaGunleri" :key="i" class="pb-1.5 text-xs font-semibold text-surface-500">{{ gun }}</span>
+            <span
+              v-for="(gun, i) in haftaGunleri"
+              :key="i"
+              class="pb-1.5 text-xs font-semibold text-surface-500"
+              >{{ gun }}</span
+            >
             <button
               v-for="(gun, i) in takvimGunleri"
               :key="i"
               type="button"
               class="finans-takvim-gunu"
-              :class="{ 'finans-takvim-baska-ay': !gun.buAy, 'finans-takvim-secili': gun.secili, 'finans-takvim-bugun': gun.bugun && !gun.secili }"
-              :aria-label="new Intl.DateTimeFormat('tr-TR', { dateStyle: 'full' }).format(gun.tarih)"
+              :class="{
+                'finans-takvim-baska-ay': !gun.buAy,
+                'finans-takvim-secili': gun.secili,
+                'finans-takvim-bugun': gun.bugun && !gun.secili,
+              }"
+              :aria-label="
+                new Intl.DateTimeFormat('tr-TR', { dateStyle: 'full' }).format(gun.tarih)
+              "
               :aria-pressed="gun.secili"
               @click="seciliTarih = gun.tarih"
-            >{{ gun.gun }}</button>
+            >
+              {{ gun.gun }}
+            </button>
           </div>
         </section>
         <section v-for="grup in NAV_GRUPLARI" :key="grup.etiket" class="finans-mobil-menu-grup">
