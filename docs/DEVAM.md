@@ -2,6 +2,9 @@
 
 > Kural: CLAUDE.md → "Kaldığın yeri kaydet". Oturum başında `git pull`'dan sonra burayı oku; dolu bir iş varsa oradan devam et.
 
+## Özet kartları: akışkan yazı ([planlar/ozet-kartlari-akiskan.md](planlar/ozet-kartlari-akiskan.md))
+Kullanıcı seçimi 2026-12-20: seçenek A. **Sıradaki adım:** 1. `main.css` utility + `AkiskanTutar`. Komutlar: `cd frontend && npm run type-check && npm run lint && npx vitest run`; `cd backend && php artisan test`.
+
 ## Yayın bekleyenler
 Yayın bekleyen yok. Canlı sürüm: yeni Finans sürümü (2026-12-20); önceki sürüm etiketi `canli-2026-12-19` (`c88b41a`), geri dönüş için.
 
