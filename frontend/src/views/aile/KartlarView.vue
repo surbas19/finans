@@ -1,39 +1,44 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import Skeleton from 'primevue/skeleton'
 import { useConfirm } from 'primevue/useconfirm'
 import { useToast } from 'primevue/usetoast'
+import AkiskanTutar from '@/components/AkiskanTutar.vue'
 import BosDurum from '@/components/BosDurum.vue'
 import AySecici from '@/components/aile/AySecici.vue'
 import KartGrafigi from '@/components/grafik/KartGrafigi.vue'
-import KaydirmaliPaneller from '@/components/KaydirmaliPaneller.vue'
 import KartEtiketi from '@/components/aile/KartEtiketi.vue'
+import KartYukCubuklari, { type KartYuku } from '@/components/aile/KartYukCubuklari.vue'
+import TaksitYukGrafigi from '@/components/aile/TaksitYukGrafigi.vue'
 import ElleEkstreDialog from '@/components/aile/ElleEkstreDialog.vue'
 import EkstreYukleDialog from '@/components/aile/EkstreYukleDialog.vue'
 import KartFormu from '@/components/aile/KartFormu.vue'
 import SonOdemeHatirlaticilari from '@/components/aile/SonOdemeHatirlaticilari.vue'
-import { aileApi, type Ekstre, type Kart } from '@/api/aile'
+import { aileApi, type AylikOzet, type Ekstre } from '@/api/aile'
 import { hataMesaji } from '@/api/http'
+import { useSonIstek } from '@/composables/useSonIstek'
 import { useAileStore } from '@/stores/aile'
-import { tarih, tl } from '@/utils/bicim'
-import { donemEtiketi, gecerliDonem } from '@/utils/donem'
-import { kartDegradesi } from '@/utils/kartRengi'
+import { tl, yuzde } from '@/utils/bicim'
+import { donemEkle, donemEtiketi, gecerliDonem } from '@/utils/donem'
 
 /**
- * Bankalar ve kartları; incelemeyi bekleyen ekstreler en üstte. Kart sayfasında ekstreler, işlemler ve faturalar.
+ * Bütçe → Kartlar (seçenek 5 "Borç ve taksit yükü", kullanıcı seçimi 2026-12-20): ay çarkı (ekstre dönemi) → koyu
+ * özet (dönem borcu, önceki döneme göre, bu ay taksit, kalan taksit borcu) → sekmeler Kartlar / Taksit yükü / Yıl
+ * (`?sekme=`) → incelemeyi bekleyen ekstreler → son ödeme hatırlatıcıları → Ekstre ekle / Kart ekle.
  */
 const aile = useAileStore()
+const route = useRoute()
+const router = useRouter()
 const ekstreler = ref<Ekstre[] | null>(null)
 const yuklemeHatasi = ref(false)
 const kartFormuAcik = ref(false)
 const yukleAcik = ref(false)
 const elleAcik = ref(false)
 const yukleTuru = ref<'kart' | 'yapistir'>('kart')
-/** Kartın kendi düğmelerinden açılınca o kart önceden seçili gelir; üstteki genel düğmelerde null */
+/** Kartın kendi düğmelerinden açılınca o kart önceden seçili gelir; alttaki genel düğmede null */
 const islemKartId = ref<number | null>(null)
-/** Kaydırıcıda görünen kart sırası */
-const sira = ref(0)
 
 function yukleAc(tur: 'kart' | 'yapistir', kartId: number | null = null): void {
   yukleTuru.value = tur
@@ -45,8 +50,6 @@ function elleAc(kartId: number | null = null): void {
   islemKartId.value = kartId
   elleAcik.value = true
 }
-
-const bankaAdi = (k: Kart): string => aile.bankaAdi(k.banka_id)
 
 async function yukle(): Promise<void> {
   yuklemeHatasi.value = false
@@ -97,8 +100,6 @@ function ekstreSil(e: Ekstre): void {
     },
   })
 }
-/** Kartlar banka sırasıyla, aynı bankanın kartları yan yana (kart şeridiyle aynı sıra) */
-const kartlar = computed(() => aile.siraliKartlar)
 
 /** Hatırlatıcıda güncellenen ekstre (ödendi / toplamda) listede yerine konur */
 function ekstreDegisti(yeni: Ekstre): void {
@@ -124,17 +125,108 @@ const donemModeli = computed({
   },
 })
 
-/** Kartın seçili dönemdeki onaylı ekstresi (aynı dönemde birden çoksa en yenisi) */
-function sonEkstre(kartId: number): Ekstre | undefined {
-  return (ekstreler.value ?? [])
-    .filter((e) => e.kart_id === kartId && e.durum === 'onaylandi' && e.donem === aktifDonem.value)
-    .sort((a, b) => b.id - a.id)[0]
+/** Bir dönemin onaylı ekstreleri, kart başına en yenisi */
+function donemEkstreleri(donem: string | null): Map<number, Ekstre> {
+  const harita = new Map<number, Ekstre>()
+  if (!donem) return harita
+  for (const e of ekstreler.value ?? []) {
+    if (e.durum !== 'onaylandi' || e.donem !== donem) continue
+    const onceki = harita.get(e.kart_id)
+    if (!onceki || e.id > onceki.id) harita.set(e.kart_id, e)
+  }
+
+  return harita
+}
+const buDonem = computed(() => donemEkstreleri(aktifDonem.value))
+const oncekiDonem = computed(() =>
+  aktifDonem.value ? donemEkstreleri(donemEkle(aktifDonem.value, -1)) : new Map<number, Ekstre>(),
+)
+const borcToplami = (harita: Map<number, Ekstre>): number =>
+  [...harita.values()].reduce((t, e) => t + (e.donem_borcu ?? 0), 0)
+const donemBorcu = computed(() => borcToplami(buDonem.value))
+/** Önceki döneme göre değişim (%); önceki dönemde ekstre yoksa null */
+const degisim = computed(() => {
+  const onceki = borcToplami(oncekiDonem.value)
+  if (!oncekiDonem.value.size || onceki <= 0) return null
+
+  return ((donemBorcu.value - onceki) / onceki) * 100
+})
+
+/** Taksit verisi: seçili dönemin Bütçe özeti (kart başına bu ay taksit, sonraki aylar, kalan) */
+const sonIstek = useSonIstek()
+const ozet = ref<AylikOzet | null>(null)
+const ozetHatasi = ref(false)
+async function ozetYukle(): Promise<void> {
+  ozet.value = null
+  ozetHatasi.value = false
+  if (!aktifDonem.value) return
+  try {
+    const sonuc = await sonIstek(() => aileApi.ozet(aktifDonem.value!))
+    if (sonuc !== undefined) ozet.value = sonuc
+  } catch {
+    ozetHatasi.value = true
+  }
+}
+watch(aktifDonem, () => void ozetYukle(), { immediate: true })
+
+/** Kart başına bu ay taksit (aya düşen) */
+const kartTaksiti = computed(() => {
+  const harita = new Map<number, number>()
+  for (const t of ozet.value?.gider.taksitler ?? []) {
+    harita.set(t.kart_id, (harita.get(t.kart_id) ?? 0) + t.aya_dusen)
+  }
+
+  return harita
+})
+const buAyTaksit = computed(() => [...kartTaksiti.value.values()].reduce((t, v) => t + v, 0))
+const taksitPayi = computed(() =>
+  donemBorcu.value > 0 ? Math.round((buAyTaksit.value / donemBorcu.value) * 100) : null,
+)
+const kalanTaksit = computed(() => {
+  const kalanlar = ozet.value?.gider.sonraki_taksitler ?? []
+  const aylar = (ozet.value?.gider.sonraki_taksit_aylari ?? []).filter((a) => a.toplam > 0)
+
+  return {
+    toplam: kalanlar.reduce((t, k) => t + k.toplam, 0),
+    kalem: kalanlar.reduce((t, k) => t + k.kalem_sayisi, 0),
+    tahmini: kalanlar.some((k) => k.tahmini),
+    bitis: aylar[aylar.length - 1]?.etiket ?? null,
+  }
+})
+
+/** Kartlar sekmesi: bu dönem ekstresi olan kartlar çubukta; olmayan aktif kartlar altta */
+const yukler = computed<KartYuku[]>(() =>
+  aile.siraliKartlar
+    .filter((k) => buDonem.value.has(k.id))
+    .map((k) => ({
+      kart: k,
+      ekstre: buDonem.value.get(k.id)!,
+      taksit: kartTaksiti.value.get(k.id) ?? 0,
+    })),
+)
+const ekstresizler = computed(() =>
+  aile.siraliKartlar.filter((k) => k.aktif && !buDonem.value.has(k.id)),
+)
+
+type Sekme = 'kartlar' | 'taksit' | 'yil'
+const SEKMELER: { deger: Sekme; etiket: string }[] = [
+  { deger: 'kartlar', etiket: 'Kartlar' },
+  { deger: 'taksit', etiket: 'Taksit yükü' },
+  { deger: 'yil', etiket: 'Yıl' },
+]
+const sekme = computed<Sekme>(() => {
+  const s = route.query.sekme
+
+  return s === 'taksit' || s === 'yil' ? s : 'kartlar'
+})
+function sekmeSec(s: Sekme): void {
+  void router.replace({ query: { ...route.query, sekme: s === 'kartlar' ? undefined : s } })
 }
 </script>
 
 <template>
   <div class="flex flex-col gap-4">
-    <!-- Ekstre dönemi çarkı: kartlardaki ekstre borcu / son ödeme seçilen dönemin ekstresinden gelir -->
+    <!-- Ekstre dönemi çarkı: özet ve kartlar seçilen dönemin ekstrelerinden -->
     <div
       v-if="enYeni && aile.kartlar.length"
       class="ay-carki-yapiskan"
@@ -154,62 +246,6 @@ function sonEkstre(kartId: number): Ekstre | undefined {
         </template>
       </AySecici>
     </div>
-    <div class="flex flex-wrap justify-end gap-2">
-      <RouterLink
-        :to="{ name: 'aile-ekstreler' }"
-        class="mr-auto inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold text-primary-600 ring-1 ring-primary-200"
-        data-test="ekstreler-baglanti"
-        ><i class="pi pi-inbox text-xs" /> Ekstreler</RouterLink
-      >
-      <Button
-        label="Kart ekle"
-        icon="pi pi-plus"
-        severity="secondary"
-        outlined
-        @click="kartFormuAcik = true"
-      />
-    </div>
-
-    <section v-if="bekleyenler.length" class="kart border-amber-200 bg-amber-50/60 p-4">
-      <h2 class="bolum-etiketi mb-2 !text-amber-800">İncelemeyi bekleyen ekstreler</h2>
-      <ul class="flex flex-col gap-2">
-        <li
-          v-for="e in bekleyenler"
-          :key="e.id"
-          class="flex items-center gap-1 rounded-2xl bg-surface-0 ring-1 ring-amber-200"
-        >
-          <RouterLink
-            :to="{ name: 'aile-ekstre', params: { id: e.id } }"
-            class="flex min-w-0 flex-1 items-center justify-between gap-3 p-3"
-          >
-            <span class="min-w-0">
-              <span class="flex items-center gap-1 truncate font-semibold"
-                ><KartEtiketi :kart-id="e.kart_id" /> ·
-                {{ e.donem_etiketi ?? 'Dönem okunamadı' }}</span
-              >
-              <span class="block text-xs text-surface-500"
-                >{{ e.satir_sayisi }} satır · {{ e.dosya_adi }}</span
-              >
-            </span>
-            <span class="text-sm font-semibold whitespace-nowrap text-primary-600"
-              >İncele <i class="pi pi-arrow-right text-xs"
-            /></span>
-          </RouterLink>
-          <Button
-            icon="pi pi-trash"
-            severity="danger"
-            text
-            rounded
-            size="small"
-            class="mr-1 shrink-0"
-            aria-label="Ekstreyi sil"
-            title="Ekstreyi sil"
-            data-test="ekstre-sil"
-            @click="ekstreSil(e)"
-          />
-        </li>
-      </ul>
-    </section>
 
     <div
       v-if="yuklemeHatasi"
@@ -219,7 +255,13 @@ function sonEkstre(kartId: number): Ekstre | undefined {
       data-test="kartlar-yukleme-hatasi"
     >
       <p>Kartlar ve ekstreler yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
-      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yenidenYukle" />
+      <Button
+        label="Tekrar dene"
+        icon="pi pi-refresh"
+        severity="secondary"
+        outlined
+        @click="yenidenYukle"
+      />
     </div>
     <div v-else-if="ekstreler === null" class="flex flex-col gap-3">
       <Skeleton v-for="n in 3" :key="n" height="5rem" border-radius="1.5rem" />
@@ -233,99 +275,221 @@ function sonEkstre(kartId: number): Ekstre | undefined {
       <Button label="Kart ekle" icon="pi pi-plus" @click="kartFormuAcik = true" />
     </BosDurum>
     <template v-else>
-      <KaydirmaliPaneller
-        v-model:sira="sira"
-        :ogeler="kartlar"
-        :sutun="3"
-        :anahtar="(k) => k.id"
-        :etiket="(k) => k.ad"
-        data-test="kart-kaydirici"
-      >
-        <template #panel="{ oge: k }">
-          <div class="flex flex-col gap-2" data-test="kart-paneli">
-            <!-- Kredi kartı görünümü: kartın rengi; dokununca kart sayfası -->
+      <!-- Koyu özet: dönem borcu, önceki döneme göre, bu ay taksit, kalan taksit borcu -->
+      <section class="koyu-kart p-4 sm:p-5" data-test="kart-yuk-ozeti">
+        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <p class="text-sm font-medium text-white/85">
+            {{ aktifDonem ? donemEtiketi(aktifDonem).split(' ')[0] : 'Bu dönem' }} dönem borcu
+          </p>
+          <span
+            v-if="degisim !== null"
+            class="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-bold tabular-nums"
+            :class="degisim > 0 ? 'koyu-kirmizi' : 'koyu-yesil'"
+            data-test="donem-degisimi"
+            >{{ donemEtiketi(donemEkle(aktifDonem!, -1)).split(' ')[0] }} ayına göre
+            {{ yuzde(degisim) }}</span
+          >
+        </div>
+        <AkiskanTutar :metin="tl(donemBorcu)" class="font-extrabold" data-test="donem-borcu" />
+        <div class="mt-3 grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-2">
+          <div class="koyu-kutu px-3 py-2.5">
+            <p class="text-xs text-white/80">Bu ay taksit</p>
+            <AkiskanTutar
+              :metin="ozet ? tl(buAyTaksit) : '—'"
+              boyut="kutu"
+              class="font-bold"
+              data-test="bu-ay-taksit"
+            />
+            <p v-if="ozet && taksitPayi !== null" class="koyu-mavi text-xs">
+              borçta payı %{{ taksitPayi }}
+            </p>
+          </div>
+          <div class="koyu-kutu px-3 py-2.5">
+            <p class="text-xs text-white/80">Kalan taksit borcu</p>
+            <AkiskanTutar
+              :metin="ozet ? (kalanTaksit.tahmini ? '~' : '') + tl(kalanTaksit.toplam) : '—'"
+              boyut="kutu"
+              class="font-bold"
+              data-test="kalan-taksit"
+            />
+            <p v-if="ozet && kalanTaksit.kalem" class="koyu-sari text-xs">
+              {{ kalanTaksit.kalem }} kalem<template v-if="kalanTaksit.bitis">
+                · son {{ kalanTaksit.bitis }}</template
+              >
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <nav class="flex gap-2" aria-label="Kart görünümü" data-test="kart-sekmeleri">
+        <button
+          v-for="s in SEKMELER"
+          :key="s.deger"
+          type="button"
+          class="hap-sekme flex-1 justify-center"
+          :aria-pressed="sekme === s.deger"
+          :data-test="`kart-sekme-${s.deger}`"
+          @click="sekmeSec(s.deger)"
+        >
+          {{ s.etiket }}
+        </button>
+      </nav>
+
+      <!-- Kartlar: kart başına borç çubuğu -->
+      <section v-if="sekme === 'kartlar'" class="kart flex flex-col gap-3.5 p-4">
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 class="bolum-etiketi">Kart başına yük</h2>
+          <span class="inline-flex items-center gap-1.5 text-xs text-surface-500"
+            ><span
+              class="h-2 w-3.5 rounded-sm bg-[repeating-linear-gradient(45deg,var(--p-surface-600)_0_2px,transparent_2px_4px)]"
+              aria-hidden="true"
+            />taksit</span
+          >
+        </div>
+        <KartYukCubuklari v-if="yukler.length" :satirlar="yukler" />
+        <p v-else class="text-sm text-surface-500">Bu dönem onaylı ekstre yok.</p>
+        <ul
+          v-if="ekstresizler.length"
+          class="flex flex-col border-t border-surface-200"
+          data-test="ekstresiz-kartlar"
+        >
+          <li
+            v-for="k in ekstresizler"
+            :key="k.id"
+            class="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-surface-100 py-2.5 last:border-b-0"
+            data-test="kart-satiri"
+          >
             <RouterLink
               :to="{ name: 'aile-kart', params: { id: k.id } }"
-              class="flex h-52 flex-col rounded-3xl p-5 text-white shadow-md"
-              :class="k.aktif ? '' : 'opacity-60 grayscale'"
-              :style="{ background: kartDegradesi(k) }"
-              data-test="kart-satiri"
+              class="flex min-w-0 flex-1 flex-col"
             >
-              <span class="flex items-start justify-between gap-2">
-                <span class="truncate text-xs font-semibold tracking-wide uppercase opacity-90">{{
-                  bankaAdi(k)
-                }}</span>
-                <span v-if="!k.aktif" class="rounded-full bg-white/25 px-2 py-0.5 text-xs"
-                  >Pasif</span
-                >
-                <i v-else class="pi pi-credit-card text-lg opacity-90" />
-              </span>
-              <span class="mt-auto block truncate text-xl font-bold">{{ k.ad }}</span>
-              <span class="mt-0.5 block truncate text-xs opacity-90">
-                {{ aile.uyeAdi(k.sahip_uye_id) }}
-                <template v-if="k.kesim_gunu"> · kesim {{ k.kesim_gunu }}</template>
-                <template v-if="k.son_odeme_gunu"> · son ödeme {{ k.son_odeme_gunu }}</template>
-              </span>
-              <span class="mt-4 flex min-h-[2.75rem] items-end justify-between gap-3">
-                <span v-if="sonEkstre(k.id)">
-                  <span class="block text-xs opacity-80" data-test="kart-ekstre-etiketi"
-                    >{{ donemEtiketi(aktifDonem) }} ekstre borcu</span
-                  >
-                  <span class="block text-lg font-semibold tabular-nums">{{
-                    tl(sonEkstre(k.id)!.donem_borcu)
-                  }}</span>
-                </span>
-                <span v-else class="text-xs opacity-80">{{
-                  ekstreler?.length ? 'Bu dönem ekstre yok' : 'Henüz ekstre yok'
-                }}</span>
-                <span v-if="sonEkstre(k.id)?.son_odeme_tarihi" class="text-right text-xs opacity-90"
-                  >son ödeme<br />{{ tarih(sonEkstre(k.id)!.son_odeme_tarihi) }}</span
-                >
-              </span>
+              <KartEtiketi :kart-id="k.id" class="text-sm font-semibold" />
+              <span class="text-xs text-surface-500">{{
+                ekstreler?.length ? 'Bu dönem ekstre yok' : 'Henüz ekstre yok'
+              }}</span>
             </RouterLink>
-            <!-- Bu karta ekstre girişi -->
-            <div class="grid grid-cols-3 gap-2">
-              <Button
-                label="PDF yükle"
-                aria-label="Bu karta PDF ekstre yükle"
-                icon="pi pi-upload"
-                size="small"
-                severity="secondary"
-                outlined
-                data-test="kart-ekstre-yukle"
-                @click="yukleAc('kart', k.id)"
-              />
-              <Button
-                label="JSON yapıştır"
-                aria-label="Bu karta dış yapay zekâ (JSON) ile ekstre gir"
-                icon="pi pi-clipboard"
-                size="small"
-                severity="secondary"
-                outlined
-                data-test="kart-ekstre-json"
-                @click="yukleAc('yapistir', k.id)"
-              />
-              <Button
-                label="Elle gir"
-                aria-label="Bu karta ekstreyi yalnızca tutarla gir"
-                icon="pi pi-pencil"
-                size="small"
-                severity="secondary"
-                outlined
-                data-test="kart-ekstre-elle"
-                @click="elleAc(k.id)"
-              />
-            </div>
-          </div>
-        </template>
-      </KaydirmaliPaneller>
+            <Button
+              label="Ekstre ekle"
+              icon="pi pi-upload"
+              size="small"
+              severity="secondary"
+              outlined
+              :aria-label="`${k.ad}: ekstre ekle (PDF ya da JSON)`"
+              data-test="kart-ekstre-yukle"
+              @click="yukleAc('kart', k.id)"
+            />
+            <Button
+              label="Elle gir"
+              icon="pi pi-pencil"
+              size="small"
+              severity="secondary"
+              text
+              :aria-label="`${k.ad}: ekstreyi yalnızca tutarla gir`"
+              data-test="kart-ekstre-elle"
+              @click="elleAc(k.id)"
+            />
+          </li>
+        </ul>
+      </section>
 
-      <!-- Dönem dönem dönem sonu ödemeler -->
-      <KartGrafigi />
+      <!-- Taksit yükü: önümüzdeki 6 ay -->
+      <section v-else-if="sekme === 'taksit'" class="kart flex flex-col gap-3 p-4">
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 class="bolum-etiketi">Önümüzdeki 6 ay taksit</h2>
+          <RouterLink
+            :to="{ name: 'aile-taksitler' }"
+            class="text-sm font-semibold text-primary-600"
+            data-test="taksit-takibi-baglanti"
+            >Taksit takibi ›</RouterLink
+          >
+        </div>
+        <p v-if="ozetHatasi" class="text-sm text-surface-500">
+          Taksitler yüklenemedi.
+          <button type="button" class="font-semibold text-primary-600" @click="ozetYukle">
+            Tekrar dene
+          </button>
+        </p>
+        <Skeleton v-else-if="!ozet && aktifDonem" height="12rem" border-radius="1rem" />
+        <p v-else-if="!ozet" class="text-sm text-surface-500">Onaylı ekstre yok.</p>
+        <TaksitYukGrafigi
+          v-else
+          :aylar="ozet.gider.sonraki_taksit_aylari"
+          :kalanlar="ozet.gider.sonraki_taksitler"
+        />
+      </section>
 
-      <!-- Son ödeme hatırlatıcıları: kartların altında akordiyon (sıra, Borç öde, toplam) -->
+      <!-- Yıl: dönem sonu ödemeler -->
+      <KartGrafigi v-else />
+
+      <section v-if="bekleyenler.length" class="kart border-amber-200 bg-amber-50/60 p-4">
+        <h2 class="bolum-etiketi mb-2 !text-amber-800">İncelemeyi bekleyen ekstreler</h2>
+        <ul class="flex flex-col gap-2">
+          <li
+            v-for="e in bekleyenler"
+            :key="e.id"
+            class="flex items-center gap-1 rounded-2xl bg-surface-0 ring-1 ring-amber-200"
+          >
+            <RouterLink
+              :to="{ name: 'aile-ekstre', params: { id: e.id } }"
+              class="flex min-w-0 flex-1 items-center justify-between gap-3 p-3"
+            >
+              <span class="min-w-0">
+                <span class="flex items-center gap-1 truncate font-semibold"
+                  ><KartEtiketi :kart-id="e.kart_id" /> ·
+                  {{ e.donem_etiketi ?? 'Dönem okunamadı' }}</span
+                >
+                <span class="block text-xs text-surface-500"
+                  >{{ e.satir_sayisi }} satır · {{ e.dosya_adi }}</span
+                >
+              </span>
+              <span class="text-sm font-semibold whitespace-nowrap text-primary-600"
+                >İncele <i class="pi pi-arrow-right text-xs"
+              /></span>
+            </RouterLink>
+            <Button
+              icon="pi pi-trash"
+              severity="danger"
+              text
+              rounded
+              size="small"
+              class="mr-1 shrink-0"
+              aria-label="Ekstreyi sil"
+              title="Ekstreyi sil"
+              data-test="ekstre-sil"
+              @click="ekstreSil(e)"
+            />
+          </li>
+        </ul>
+      </section>
+
+      <!-- Son ödeme hatırlatıcıları: akordiyon (sıra, Borç öde, toplam) -->
       <SonOdemeHatirlaticilari :ekstreler="ekstreler ?? []" @degisti="ekstreDegisti" />
     </template>
+
+    <div v-if="!yuklemeHatasi && ekstreler !== null" class="flex flex-wrap gap-2">
+      <Button
+        v-if="aile.kartlar.length"
+        label="Ekstre ekle"
+        icon="pi pi-upload"
+        class="flex-1"
+        data-test="ekstre-ekle"
+        @click="yukleAc('kart')"
+      />
+      <Button
+        label="Kart ekle"
+        icon="pi pi-plus"
+        severity="secondary"
+        outlined
+        class="flex-1"
+        @click="kartFormuAcik = true"
+      />
+      <RouterLink
+        :to="{ name: 'aile-ekstreler' }"
+        class="inline-flex basis-full items-center justify-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold text-primary-600"
+        data-test="ekstreler-baglanti"
+        ><i class="pi pi-inbox text-xs" /> Bütün ekstreler</RouterLink
+      >
+    </div>
 
     <KartFormu v-model:visible="kartFormuAcik" @kaydedildi="yukle" />
     <EkstreYukleDialog

@@ -4,7 +4,57 @@ import { createPinia, setActivePinia } from 'pinia'
 import PrimeVue from 'primevue/config'
 import ConfirmationService from 'primevue/confirmationservice'
 import ToastService from 'primevue/toastservice'
-import type { Ekstre } from '@/api/aile'
+import { reactive } from 'vue'
+import type { AylikOzet, Ekstre } from '@/api/aile'
+
+// Yönlendirici: sekme ?sekme= ile; testte sade nesne
+const rota = reactive({ query: {} as Record<string, unknown> })
+vi.mock('vue-router', async (asil) => ({
+  ...(await asil<typeof import('vue-router')>()),
+  useRoute: () => rota,
+  useRouter: () => ({
+    replace: (r: { query: Record<string, unknown> }) => {
+      rota.query = r.query
+      return Promise.resolve()
+    },
+  }),
+}))
+
+function ozetVerisi() {
+  return {
+    gider: {
+      taksitler: [
+        {
+          islem_id: 1,
+          aciklama: 'TV',
+          kart_id: 1,
+          taksit_no: 2,
+          taksit_sayisi: 6,
+          aya_dusen: 1000,
+          toplam_borc: 6000,
+          toplam_tahmini: false,
+        },
+      ],
+      sonraki_taksit_aylari: [
+        {
+          donem: '2026-12',
+          etiket: 'Aralık 2026',
+          toplam: 1000,
+          kartlar: [{ kart_id: 1, ad: 'Bonus', tutar: 1000 }],
+        },
+        {
+          donem: '2027-01',
+          etiket: 'Ocak 2027',
+          toplam: 600,
+          kartlar: [{ kart_id: 1, ad: 'Bonus', tutar: 600 }],
+        },
+      ],
+      sonraki_taksitler: [
+        { kart_id: 1, ad: 'Bonus', toplam: 1600, tahmini: false, kalem_sayisi: 1, kalemler: [] },
+      ],
+    },
+  } as unknown as AylikOzet
+}
 
 const gun = (fark: number): string => {
   const d = new Date()
@@ -54,6 +104,7 @@ vi.mock('@/api/aile', async (asil) => ({
     gelirTurleri: () => Promise.resolve([]),
     kaynaklar: () => Promise.resolve([]),
     giderKaynaklari: () => Promise.resolve([]),
+    ozet: () => Promise.resolve(ozetVerisi()),
   },
 }))
 
