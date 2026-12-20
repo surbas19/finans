@@ -27,7 +27,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Finans" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <!-- Açılış ekranı (yalnız oturumun ilk açılışında): logo gelir, bütçe halkası dönerek açılır, orta nokta atar, ad belirir -->
+    <!-- Açılış ekranı (yalnız oturumun ilk açılışında): "Merkezden nabız": orta nokta atar, dalga halkanın yarıçapına yayılır, bütçe halkası yaylanarak oturur, zemin açılır, ad belirir (1 sn) -->
     <style>
       #acilis {
         position: fixed;
@@ -54,111 +54,200 @@
       #acilis svg {
         width: 76px;
         height: 76px;
-        animation: acilis-logo 380ms cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+        overflow: visible;
       }
-      #acilis .halka {
-        transform-origin: 32px 32px;
-        animation: acilis-halka 560ms 220ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
-      }
-      #acilis .nokta {
+      #acilis .zemin,
+      #acilis .halka,
+      #acilis .nokta,
+      #acilis .dalga,
+      #acilis .yanki {
         transform-box: fill-box;
         transform-origin: center;
-        animation: acilis-nokta 360ms 760ms ease-out backwards;
+      }
+      #acilis .dalga,
+      #acilis .yanki {
+        opacity: 0;
+      }
+      #acilis .nokta {
+        animation: ac-nokta 320ms ease-out both;
+      }
+      #acilis .dalga {
+        animation: ac-dalga 480ms 200ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+      }
+      #acilis .yanki {
+        animation: ac-yanki 460ms 300ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+      }
+      #acilis .halka {
+        animation: ac-halka 300ms 520ms ease-out both;
+      }
+      #acilis .zemin {
+        animation: ac-zemin 260ms 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
       }
       #acilis .ad {
         font-size: 24px;
         font-weight: 800;
         letter-spacing: -0.02em;
-        animation: acilis-ad 320ms 640ms ease-out backwards;
+        animation: ac-ad 240ms 760ms ease-out both;
       }
-      @keyframes acilis-logo {
-        from {
-          opacity: 0;
-          transform: scale(0.6);
-        }
-      }
-      @keyframes acilis-halka {
-        from {
-          opacity: 0;
-          transform: rotate(-120deg) scale(0.7);
-        }
-      }
-      @keyframes acilis-nokta {
+      @keyframes ac-nokta {
         0% {
           opacity: 0;
           transform: scale(0);
         }
-        60% {
+        40% {
           opacity: 1;
-          transform: scale(1.6);
+          transform: scale(1);
+        }
+        65% {
+          transform: scale(1.45);
+        }
+        100% {
+          transform: scale(1);
         }
       }
-      @keyframes acilis-ad {
-        from {
+      @keyframes ac-dalga {
+        0% {
           opacity: 0;
-          transform: translateY(6px);
+          transform: scale(0.256);
+        }
+        20% {
+          opacity: 0.75;
+        }
+        70% {
+          opacity: 0.6;
+          transform: scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: scale(1.03);
+        }
+      }
+      @keyframes ac-yanki {
+        0% {
+          opacity: 0.5;
+          transform: scale(0.13);
+        }
+        100% {
+          opacity: 0;
+          transform: scale(1);
+        }
+      }
+      @keyframes ac-halka {
+        0% {
+          opacity: 0;
+          transform: scale(0.55);
+        }
+        55% {
+          opacity: 1;
+          transform: scale(1.08);
+        }
+        80% {
+          transform: scale(0.98);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      @keyframes ac-zemin {
+        0% {
+          opacity: 0;
+          transform: scale(0.3);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      @keyframes ac-ad {
+        0% {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        100% {
+          opacity: 1;
+          transform: none;
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        #acilis svg,
-        #acilis .halka,
-        #acilis .nokta,
-        #acilis .ad {
-          animation: none;
-        }
-        #acilis {
-          transition: none;
+        #acilis,
+        #acilis * {
+          animation: none !important;
+          transition: none !important;
         }
       }
     </style>
   </head>
   <body>
     <div id="acilis" aria-hidden="true">
-      <svg viewBox="0 0 64 64">
+      <svg viewBox="0 0 1024 1024">
         <defs>
           <linearGradient id="acilis-zemin" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stop-color="#f0fdf4" />
             <stop offset="1" stop-color="#bbf7d0" />
           </linearGradient>
+          <filter id="acilis-yumusak" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="14" />
+          </filter>
         </defs>
-        <rect width="64" height="64" rx="14" fill="url(#acilis-zemin)" />
+        <rect class="zemin" width="1024" height="1024" rx="230" fill="url(#acilis-zemin)" />
+        <circle
+          class="yanki"
+          cx="512"
+          cy="512"
+          r="500"
+          fill="none"
+          stroke="#6ee7b7"
+          stroke-width="20"
+          filter="url(#acilis-yumusak)"
+        />
+        <circle
+          class="dalga"
+          cx="512"
+          cy="512"
+          r="250"
+          fill="none"
+          stroke="#10b981"
+          stroke-width="128"
+          filter="url(#acilis-yumusak)"
+        />
         <g class="halka">
-          <g transform="rotate(-90 32 32)" fill="none" stroke-width="8">
+          <g transform="rotate(-90 512 512)" fill="none" stroke-width="128">
             <circle
-              cx="32"
-              cy="32"
-              r="15.625"
+              cx="512"
+              cy="512"
+              r="250"
               stroke="#047857"
-              stroke-dasharray="37.31 98.175"
-              stroke-dashoffset="-1.96"
+              stroke-dasharray="596.9 1570.8"
+              stroke-dashoffset="-31.4"
             />
             <circle
-              cx="32"
-              cy="32"
-              r="15.625"
+              cx="512"
+              cy="512"
+              r="250"
               stroke="#10b981"
-              stroke-dasharray="23.56 98.175"
-              stroke-dashoffset="-43.2"
+              stroke-dasharray="377 1570.8"
+              stroke-dashoffset="-691.2"
             />
             <circle
-              cx="32"
-              cy="32"
-              r="15.625"
+              cx="512"
+              cy="512"
+              r="250"
               stroke="#6ee7b7"
-              stroke-dasharray="13.74 98.175"
-              stroke-dashoffset="-70.69"
+              stroke-dasharray="219.9 1570.8"
+              stroke-dashoffset="-1131"
             />
             <circle
-              cx="32"
-              cy="32"
-              r="15.625"
+              cx="512"
+              cy="512"
+              r="250"
               stroke="#f59e0b"
-              stroke-dasharray="7.86 98.175"
-              stroke-dashoffset="-88.36"
+              stroke-dasharray="125.7 1570.8"
+              stroke-dashoffset="-1413.7"
             />
           </g>
         </g>
-        <circle class="nokta" cx="32" cy="32" r="4" fill="#065f46" />
+        <circle class="nokta" cx="512" cy="512" r="64" fill="#065f46" />
       </svg>
       <div class="ad">Finans</div>
     </div>
@@ -172,7 +261,7 @@
         } catch (e) {}
         window.__acilis = {
           basla: Date.now(),
-          en_az: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 250 : 1200,
+          en_az: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 250 : 1000,
         }
       })()
     </script>
