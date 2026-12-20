@@ -201,8 +201,7 @@ async function kaydet(): Promise<void> {
   <div v-if="satirlar.length" class="flex flex-col gap-3">
     <section class="kart p-2" data-test="son-odeme-akordiyon">
       <Accordion
-        :value="['son-odeme']"
-        multiple
+        value="son-odeme"
         class="[&_.p-accordioncontent-wrapper]:min-w-0 [&_.p-accordioncontent-wrapper]:overflow-hidden"
       >
         <AccordionPanel value="son-odeme">

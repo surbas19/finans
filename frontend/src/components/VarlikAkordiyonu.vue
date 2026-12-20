@@ -24,7 +24,8 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ dahilDegistir: [p: Pozisyon, dahil: boolean]; aktar: [p: Pozisyon] }>()
 
-const acik = ref<string[]>([])
+/** Tek açık grup (uygulama kuralı: bir akordiyonda aynı anda yalnız bir panel açık) */
+const acik = ref<string | null>(null)
 
 const genelToplam = computed(() =>
   props.pozisyonlar.filter((p) => p.dahil !== false).reduce((t, p) => t + (p.deger ?? 0), 0),
@@ -65,7 +66,6 @@ const yuzde = (n: number): string => `%${n.toLocaleString('tr-TR', { maximumFrac
 <template>
   <Accordion
     v-model:value="acik"
-    multiple
     class="varlik-akordiyonu [&_.p-accordioncontent-content]:!px-0 [&_.p-accordioncontent-wrapper]:min-w-0 [&_.p-accordioncontent-wrapper]:overflow-hidden"
     data-test="varlik-akordiyonu"
   >

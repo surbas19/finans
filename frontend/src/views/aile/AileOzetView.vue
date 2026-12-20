@@ -588,8 +588,7 @@ const gunMetni = (gun: number | null | undefined) =>
           data-test="taksit-akordiyon"
         >
           <Accordion
-            :value="['taksitler']"
-            multiple
+            value="taksitler"
             class="[&_.p-accordioncontent-wrapper]:min-w-0 [&_.p-accordioncontent-wrapper]:overflow-hidden"
           >
             <AccordionPanel v-if="ozet.gider.taksitler.length" value="taksitler">

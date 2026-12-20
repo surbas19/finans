@@ -20,7 +20,7 @@ const emit = defineEmits<{ degisti: []; diger: [islem: KartIslemi] }>()
 
 const aile = useAileStore()
 const { ata: kategoriAta } = useKategoriAta()
-const acik = ref<string[]>(['kategorisiz'])
+const acik = ref<string | null>('kategorisiz')
 const tumu = ref(false)
 const gonderilen = ref<number | null>(null)
 const ILK = 15
@@ -42,7 +42,6 @@ async function ata(islem: KartIslemi, kategoriId: number): Promise<void> {
   <section class="kart border-amber-200 bg-amber-50/40 p-2" data-test="kategorisiz-bolumu">
     <Accordion
       v-model:value="acik"
-      multiple
       class="[&_.p-accordioncontent-wrapper]:min-w-0 [&_.p-accordioncontent-wrapper]:overflow-hidden"
     >
       <AccordionPanel value="kategorisiz">

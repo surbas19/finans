@@ -18,7 +18,7 @@ const props = defineProps<{
   kapali?: boolean
 }>()
 /** Açılış durumu yalnız ilk kurulumda okunur; sonra kullanıcı açar / kapar */
-const ilkDeger = props.kapali ? [] : ['grafik']
+const ilkDeger = props.kapali ? null : 'grafik'
 const yil = defineModel<number>('yil', { required: true })
 </script>
 
@@ -26,7 +26,6 @@ const yil = defineModel<number>('yil', { required: true })
   <section class="kart p-2" data-test="grafik-karti">
     <Accordion
       :value="ilkDeger"
-      multiple
       class="[&_.p-accordioncontent-wrapper]:min-w-0 [&_.p-accordioncontent-wrapper]:overflow-hidden"
     >
       <AccordionPanel value="grafik">

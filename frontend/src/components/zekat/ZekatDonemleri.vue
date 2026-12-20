@@ -17,8 +17,7 @@ const emit = defineEmits<{ ekle: [donem: ZekatDonemi]; sil: [odeme: ZekatOdemesi
 
 <template>
   <Accordion
-    :value="donemler.filter((d) => d.guncel).map((d) => d.baslangic)"
-    multiple
+    :value="donemler.find((d) => d.guncel)?.baslangic ?? null"
     class="[&_.p-accordioncontent-wrapper]:min-w-0 [&_.p-accordioncontent-wrapper]:overflow-hidden"
     data-test="zekat-donemleri"
   >

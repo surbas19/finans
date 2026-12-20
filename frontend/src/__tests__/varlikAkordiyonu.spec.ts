@@ -86,5 +86,8 @@ describe('VarlikAkordiyonu', () => {
     await w.get('[data-test="varlik-grubu-hisse"]').trigger('click')
     expect(w.findAll('.p-accordionpanel-active')).toHaveLength(1)
     expect(w.text()).toContain('V2')
+    // Tek panel kuralı: başka grup açılınca öbürü kapanır
+    await w.get('[data-test="varlik-grubu-altin"]').trigger('click')
+    expect(w.findAll('.p-accordionpanel-active')).toHaveLength(1)
   })
 })

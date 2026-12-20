@@ -38,7 +38,7 @@ async function yukle(): Promise<void> {
 onMounted(yukle)
 watch(yil, () => {
   veri.value = null
-  acik.value = []
+  acik.value = null
   void yukle()
 })
 
@@ -59,8 +59,8 @@ function tasarrufDuzenle(k: Tasarruf): void {
 
 /** Aylar bugüne en yakından başlar (bu ay, sonra geçmiş aylar yeniden eskiye); akordiyonların hepsi kapalı başlar */
 const aylar = computed(() => yakinAydanSirala(veri.value?.aylar ?? []))
-/** Açık ay akordiyonları (dönemler); sütuna dokununca o ay eklenir */
-const acik = ref<string[]>([])
+/** Açık ay (tek; bir akordiyonda aynı anda yalnız bir panel açık); sütuna dokununca o ay açılır, öbürü kapanır */
+const acik = ref<string | null>(null)
 
 const simdi = buAy()
 /** Sütun grafiği: ocaktan aralığa; yükseklik ayın tasarrufu / yılın en yüksek ayı (eksi 0); bu ay vurgulu */
@@ -85,7 +85,7 @@ const halka = computed(() => {
   return `${(cevre * o) / 100} ${cevre}`
 })
 async function ayiAc(donem: string): Promise<void> {
-  if (!acik.value.includes(donem)) acik.value = [...acik.value, donem]
+  acik.value = donem
   await nextTick()
   const az = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   document
@@ -238,7 +238,6 @@ const oranMetni = (o: number | null): string =>
         <Accordion
           :key="veri.yil"
           v-model:value="acik"
-          multiple
           class="[&_.p-accordioncontent-wrapper]:min-w-0 [&_.p-accordioncontent-wrapper]:overflow-hidden"
         >
           <AccordionPanel v-for="a in aylar" :key="a.donem" :value="a.donem" :data-donem="a.donem">

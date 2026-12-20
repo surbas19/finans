@@ -17,6 +17,7 @@
 - [ ] TCMB döviz yedeği
 
 ## Son tamamlananlar
+- (2026-12-20) Akordiyon kuralı: uygulamanın bütün akordiyonlarında aynı anda yalnız bir panel açık (Varlıklarım, Bütçe İşlemler kart grupları, Tasarruf ayları, Özet taksitleri, son ödeme, kategorisiz, grafik kartı, zekât yılları); `sablonKurali.spec.ts` denetler. Ön yüz 260 test.
 - (2026-12-20) Hesaplar arası geçiş efekti "Yönlü kayma" (5 seçenekten 1.): hesap değişince sayfa yeniden kurulmaz, şerit yerinde kalır, içerik kaydırılan yönden kayar. Bütçe → Tasarruf yeni tasarım "Grafik + liste" (5 seçenekten 3.): oran halkası + 12 aylık sütun, en yakın aydan başlayan kapalı ay akordiyonları. Migration yok.
 - (2026-12-20) Bütçe → Tasarruf: aylar en yakın aydan başlar (bu ay → geçmiş), ay akordiyonları kapalı başlar. Testler: arka uç 344, ön yüz 256.
 - (2026-12-20) Yeni Finans sürümü (Codex dalı `codex/yeni-finans-surumu`, kullanıcı kararıyla bütün kararları): orman yeşili, açılış Hane özeti, Hane / Bütçe / Portföy / Kayıtlar kenar menüsü, telefonda Bütçe · Portföy · + · Hesaplar · Menü (takvimli), hızlı ekle'de Portföy işlemi, Gelir / Gider seçicisi, yeni giriş ekranı, hata durumlarında "Tekrar dene". Devralınca: 11 eski test güncellendi, demo verisiyle bütün sayfalar telefon / tablet / masaüstü, açık / koyu denetlendi; hesap detayı içeriğinin görünmemesi, koyu temada koyu kartın açılması, 4 px yatay taşma, olmayan simgeler, hex renkler, giriş süslemesi ve fazla istekler düzeltildi. Arka uç değişmedi, migration yok. Geri dönüş etiketi `canli-2026-12-19`.

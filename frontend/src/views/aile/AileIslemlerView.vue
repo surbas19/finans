@@ -31,8 +31,8 @@ import { tl } from '@/utils/bicim'
 import { buAy, donemEtiketi, gecerliDonem } from '@/utils/donem'
 
 /**
- * Kart işlemleri: bütün ekstre işlemleri kart adının altında akordiyon (süzgeçsizken ilk kart açık). Süzgeç (arama,
- * kişi, banka, kart, kategori, tür; Bütçe Özet'ten gelince ay çipi) uygulanınca bütün kart grupları açık gelir.
+ * Kart işlemleri: bütün ekstre işlemleri kart adının altında akordiyon; aynı anda tek kart açık (uygulama kuralı), ilk
+ * yüklemede ve süzgeç (arama, kişi, banka, kart, kategori, tür; Bütçe Özet'ten gelince ay çipi) değişince ilk kart açılır.
  * En üstte ekstre dönemi çarkı (ekstrenin ayı: son ödeme ayı; varsayılan en yeni ekstre dönemi, ondan ileri yok; "Tümü" bütün dönemler).
  * Satıra basılı tutunca kategori seçilir. Süzgeçler adreste.
  */
@@ -68,7 +68,7 @@ const duzenlenen = ref<KartIslemi | null>(null)
 const kategoriAcik = ref(false)
 const kategorilenen = ref<KartIslemi | null>(null)
 /** Açık kart grupları (kart kimliği, metin) */
-const acik = ref<string[]>([])
+const acik = ref<string | null>(null)
 let acikSifirla = true
 
 const TURLER = (Object.keys(KART_ISLEM_TURLERI) as KartIslemTuru[]).map((t) => ({
@@ -135,8 +135,8 @@ async function yukle(): Promise<void> {
     // Süzgeç değişince / ilk yüklemede açık gruplar yeniden belirlenir; kategori vb. yenilemede kullanıcının seçimi korunur
     if (acikSifirla) {
       acikSifirla = false
-      const idler = gruplar.value.map((g) => String(g.kart))
-      acik.value = suzgecVar.value ? idler : idler.slice(0, 1)
+      const ilk = gruplar.value[0]
+      acik.value = ilk ? String(ilk.kart) : null
     }
   } catch {
     yuklemeHatasi.value = true
@@ -350,7 +350,13 @@ function kategoriSec(i: KartIslemi): void {
 
     <div v-if="yuklemeHatasi" class="kart flex flex-col items-start gap-3 p-4" role="alert">
       <p>Kart işlemleri yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
-      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yenidenYukle" />
+      <Button
+        label="Tekrar dene"
+        icon="pi pi-refresh"
+        severity="secondary"
+        outlined
+        @click="yenidenYukle"
+      />
     </div>
     <div v-else-if="islemler === null" class="kart flex flex-col gap-2 p-4">
       <Skeleton v-for="n in 5" :key="n" height="3rem" />
@@ -383,7 +389,6 @@ function kategoriSec(i: KartIslemi): void {
       <section class="kart p-2" data-test="kart-gruplari">
         <Accordion
           v-model:value="acik"
-          multiple
           class="[&_.p-accordioncontent-wrapper]:min-w-0 [&_.p-accordioncontent-wrapper]:overflow-hidden"
         >
           <AccordionPanel v-for="g in gruplar" :key="g.kart" :value="String(g.kart)">

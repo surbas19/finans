@@ -162,7 +162,7 @@ describe('Bütçe → İşlemler: arama ve tarih aralığı', () => {
     w.unmount()
   })
 
-  it('kart başına akordiyon: süzgeçsizken yalnız ilk kart açık; arama yapılınca hepsi açık', async () => {
+  it('kart başına akordiyon: tek kart açık (ilk); arama yapılınca da ilk kart; başka kart açılınca öbürü kapanır', async () => {
     sorgu.mockResolvedValue(iki)
     const w = await kur()
     expect(w.findAll('[data-test="kart-grubu-baslik"]')).toHaveLength(2)
@@ -170,13 +170,17 @@ describe('Bütçe → İşlemler: arama ve tarih aralığı', () => {
     expect(aktif()).toBe(1)
     expect(w.get('[data-test="kart-grubu-baslik"]').text()).toContain('2 satır')
     expect(w.get('[data-test="kart-grubu-baslik"]').text()).toContain('Kasım 2026 ekstresi')
-    // Süzgeç uygulanınca (arama) bütün gruplar açık
+    // Süzgeç uygulanınca (arama) yine yalnız ilk grup açık
     sorgu.mockClear()
     await w.get('[data-test="islem-ara"]').setValue('satir')
     vi.advanceTimersByTime(400)
     await flushPromises()
     expect(sorgu.mock.calls[0]![0]).toMatchObject({ ara: 'satir' })
-    expect(aktif()).toBe(2)
+    expect(aktif()).toBe(1)
+    // İkinci kart açılınca ilki kapanır
+    await w.findAll('[data-test="kart-grubu-baslik"]')[1]!.trigger('click')
+    expect(aktif()).toBe(1)
+    expect(w.findAll('.p-accordionpanel')[1]!.classes()).toContain('p-accordionpanel-active')
     w.unmount()
   })
 
@@ -224,8 +228,8 @@ describe('Bütçe → İşlemler: arama ve tarih aralığı', () => {
     expect(sorgu.mock.calls[0]![0]).toMatchObject({ ay: '2026-02' })
     expect(sorgu.mock.calls[0]![0].donem_turu ?? null).toBeNull()
     expect(w.get('[data-test="ay-cipi"]').text()).toContain('Şubat 2026')
-    // Süzgeç olduğundan bütün kart grupları açık
-    expect(w.findAll('.p-accordionpanel-active')).toHaveLength(2)
+    // Süzgeç olsa da tek kart açık
+    expect(w.findAll('.p-accordionpanel-active')).toHaveLength(1)
     sorgu.mockClear()
     await w.get('[data-test="ay-cipi"]').trigger('click')
     await flushPromises()
