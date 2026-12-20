@@ -1,4 +1,4 @@
-import type { RouteRecordNameGeneric } from 'vue-router'
+import type { RouteLocationNormalizedLoaded, RouteRecordNameGeneric } from 'vue-router'
 
 /**
  * Sayfa geçişinin yönü. Alt çubuktaki ve Bütçe sekmelerindeki sıra: sağdaki sayfaya geçerken yeni sayfa sağdan gelir (+1),
@@ -78,4 +78,15 @@ export function gecisYonu(
   }
 
   return sayfaYonu(eski, yeniGeri, yeni)
+}
+
+/**
+ * RouterView anahtarı: yol değişince sayfa yeniden kurulur. `meta.kayitGecisi` olan sayfa (hesap detayı) kaydı değişince
+ * yeniden kurulmaz (anahtar rota adı); geçişi kendisi canlandırır. `yenileme` hızlı işlemden sonra her sayfayı yeniden kurar.
+ */
+export function sayfaAnahtari(
+  r: Pick<RouteLocationNormalizedLoaded, 'path' | 'name' | 'meta'>,
+  yenileme: number,
+): string {
+  return r.meta.kayitGecisi ? `${String(r.name)}:${yenileme}` : `${r.path}:${yenileme}`
 }

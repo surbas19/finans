@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref } from 'vue'
+import { nextTick, onMounted, ref, watch } from 'vue'
 import type { HesapOzeti } from '@/api/finans'
 import { hesapRengi } from '@/utils/halka'
 
@@ -11,12 +11,24 @@ const props = defineProps<{ hesaplar: HesapOzeti[]; seciliId: number }>()
 const emit = defineEmits<{ sec: [id: number, yon: number] }>()
 
 const serit = ref<HTMLElement | null>(null)
-onMounted(async () => {
-  await nextTick()
+function seciliyiOrtala(behavior: ScrollBehavior): void {
   serit.value
     ?.querySelector<HTMLElement>('[aria-current="page"]')
-    ?.scrollIntoView?.({ inline: 'center', block: 'nearest' })
+    ?.scrollIntoView?.({ inline: 'center', block: 'nearest', behavior })
+}
+onMounted(async () => {
+  await nextTick()
+  seciliyiOrtala('auto')
 })
+// Sayfa yeniden kurulmadan hesap değişince (kaydırma / çip) yeni seçili çip ortaya kayar; hareketi azaltta anlık
+watch(
+  () => props.seciliId,
+  async () => {
+    await nextTick()
+    const az = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    seciliyiOrtala(az ? 'auto' : 'smooth')
+  },
+)
 
 function sec(id: number): void {
   if (id === props.seciliId) return

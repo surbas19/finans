@@ -13,6 +13,8 @@ declare module 'vue-router' {
     geri?: string
     /** Sayfanın kendi başlığı var: telefonda genel üst çubuk, masaüstünde ‹ geri bağlantısı gizlenir */
     kendiBasligi?: boolean
+    /** Aynı sayfanın başka kaydına geçişte (hesap → hesap) sayfa yeniden kurulmaz; geçişi sayfa kendisi canlandırır */
+    kayitGecisi?: boolean
     /** Giriş yapmadan açılır */
     misafir?: boolean
     yonetici?: boolean
@@ -67,7 +69,13 @@ export const rotalar: RouteRecordRaw[] = [
         name: 'hesap',
         component: () => import('@/views/HesapDetayView.vue'),
         props: (r) => ({ id: Number(r.params.id) }),
-        meta: { baslik: 'Hesap', bolum: 'portfoy', geri: 'hesaplar', kendiBasligi: true },
+        meta: {
+          baslik: 'Hesap',
+          bolum: 'portfoy',
+          geri: 'hesaplar',
+          kendiBasligi: true,
+          kayitGecisi: true,
+        },
       },
       {
         path: 'izleme',

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import Accordion from 'primevue/accordion'
 import AccordionContent from 'primevue/accordioncontent'
 import AccordionHeader from 'primevue/accordionheader'
@@ -9,15 +9,16 @@ import Skeleton from 'primevue/skeleton'
 import TasarrufFormu from '@/components/aile/TasarrufFormu.vue'
 import TasarrufKalemi from '@/components/aile/TasarrufKalemi.vue'
 import TasarrufOzetiDialog from '@/components/aile/TasarrufOzetiDialog.vue'
-import { aileApi, type Tasarruf, type TasarrufAyi, type TasarrufOzeti } from '@/api/aile'
+import { aileApi, type Tasarruf, type TasarrufOzeti } from '@/api/aile'
 import { useSonIstek } from '@/composables/useSonIstek'
 import { useTasarrufEylemleri } from '@/composables/useTasarrufEylemleri'
 import { tl } from '@/utils/bicim'
-import { yakinAydanSirala } from '@/utils/donem'
+import { buAy, yakinAydanSirala } from '@/utils/donem'
 
 /**
- * Bütçe → Tasarruf: yılın aylarında gelir, gider ve tasarruf (gelire göre oranlar), dönem dönem tasarruf kalemleri ve
- * toplamları. Başkasına verilen gün alımları da ay kalemlerindedir ("Verildi"; hiçbir hesapta yoktur).
+ * Bütçe → Tasarruf (kullanıcı seçimi 2026-12-20 "Grafik + liste"): üstte yıllık tasarruf oranı halkası, toplamlar ve
+ * 12 aylık tasarruf sütunları; altında en yakın aydan başlayan, kapalı ay akordiyonları (oran hapı, tutar; içinde ayın
+ * gelir / gider / kalanı, kalemleri ve toplamı). Başkasına verilen gün alımları da ay kalemlerindedir ("Verildi"; hiçbir hesapta yoktur).
  */
 const yil = ref(new Date().getFullYear())
 const veri = ref<TasarrufOzeti | null>(null)
@@ -37,6 +38,7 @@ async function yukle(): Promise<void> {
 onMounted(yukle)
 watch(yil, () => {
   veri.value = null
+  acik.value = []
   void yukle()
 })
 
@@ -57,16 +59,42 @@ function tasarrufDuzenle(k: Tasarruf): void {
 
 /** Aylar bugüne en yakından başlar (bu ay, sonra geçmiş aylar yeniden eskiye); akordiyonların hepsi kapalı başlar */
 const aylar = computed(() => yakinAydanSirala(veri.value?.aylar ?? []))
+/** Açık ay akordiyonları (dönemler); sütuna dokununca o ay eklenir */
+const acik = ref<string[]>([])
+
+const simdi = buAy()
+/** Sütun grafiği: ocaktan aralığa; yükseklik ayın tasarrufu / yılın en yüksek ayı (eksi 0); bu ay vurgulu */
+const sutunlar = computed(() => {
+  const a = [...(veri.value?.aylar ?? [])].sort((x, y) => x.donem.localeCompare(y.donem))
+  const enCok = Math.max(0, ...a.map((x) => x.tasarruf))
+
+  return a.map((x) => ({
+    donem: x.donem,
+    etiket: x.etiket,
+    harf: x.etiket.charAt(0),
+    tutar: x.tasarruf,
+    yuzde: enCok > 0 ? (Math.max(0, x.tasarruf) / enCok) * 100 : 0,
+    buAy: x.donem === simdi,
+  }))
+})
+/** Halka: yıllık tasarruf oranı (0–100'e sıkıştırılır) */
+const halka = computed(() => {
+  const o = Math.max(0, Math.min(100, veri.value?.toplam.tasarruf_orani ?? 0))
+  const cevre = 2 * Math.PI * 34
+
+  return `${(cevre * o) / 100} ${cevre}`
+})
+async function ayiAc(donem: string): Promise<void> {
+  if (!acik.value.includes(donem)) acik.value = [...acik.value, donem]
+  await nextTick()
+  const az = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  document
+    .querySelector(`[data-donem="${donem}"]`)
+    ?.scrollIntoView?.({ block: 'nearest', behavior: az ? 'auto' : 'smooth' })
+}
 
 const oranMetni = (o: number | null): string =>
   o === null ? '—' : `%${o.toLocaleString('tr-TR', { maximumFractionDigits: 1 })}`
-
-/** Yığılmış çubuk genişlikleri (gelire göre %; taşan / eksi değerler 0–100'e sıkıştırılır) */
-function cubuk(a: Pick<TasarrufAyi, 'gider_orani' | 'tasarruf_orani' | 'kalan_orani'>) {
-  const k = (o: number | null): number => Math.max(0, Math.min(100, o ?? 0))
-
-  return { gider: k(a.gider_orani), tasarruf: k(a.tasarruf_orani), kalan: k(a.kalan_orani) }
-}
 </script>
 
 <template>
@@ -115,94 +143,123 @@ function cubuk(a: Pick<TasarrufAyi, 'gider_orani' | 'tasarruf_orani' | 'kalan_or
       data-test="tasarruf-yukleme-hatasi"
     >
       <p>Tasarruf özeti yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
-      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yukle" />
+      <Button
+        label="Tekrar dene"
+        icon="pi pi-refresh"
+        severity="secondary"
+        outlined
+        @click="yukle"
+      />
     </div>
     <Skeleton v-else-if="!veri" height="10rem" border-radius="1.5rem" />
     <template v-else>
-      <!-- Yıl özeti -->
-      <section class="koyu-kart p-4 sm:p-5" data-test="yil-ozeti">
-        <h2 class="mb-2 text-sm font-medium text-white/85">{{ veri.yil }} özeti</h2>
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div class="koyu-kutu p-3">
-            <p class="text-xs text-white/75">Gelir</p>
-            <p class="koyu-yesil font-bold tabular-nums" data-test="yil-gelir">
-              {{ tl(veri.toplam.gelir) }}
-            </p>
-          </div>
-          <div class="koyu-kutu p-3">
-            <p class="text-xs text-white/75">Gider</p>
-            <p class="koyu-kirmizi font-bold tabular-nums">{{ tl(veri.toplam.gider) }}</p>
-            <p class="text-xs text-white/75">{{ oranMetni(veri.toplam.gider_orani) }}</p>
-          </div>
-          <div class="koyu-kutu p-3">
-            <p class="text-xs text-white/75">Tasarruf</p>
-            <p class="koyu-mavi font-bold tabular-nums" data-test="yil-tasarruf">
+      <!-- Yıl özeti: tasarruf oranı halkası, toplamlar ve 12 aylık tasarruf sütunları (sütuna dokununca o ay açılır) -->
+      <section class="koyu-kart flex flex-col gap-4 p-4 sm:p-5" data-test="yil-ozeti">
+        <div class="flex items-center gap-4">
+          <svg
+            viewBox="0 0 84 84"
+            class="size-21 shrink-0"
+            role="img"
+            :aria-label="`${veri.yil} tasarruf oranı ${oranMetni(veri.toplam.tasarruf_orani)}`"
+          >
+            <circle
+              cx="42"
+              cy="42"
+              r="34"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="10"
+              class="text-white/15"
+            />
+            <circle
+              v-if="(veri.toplam.tasarruf_orani ?? 0) > 0"
+              cx="42"
+              cy="42"
+              r="34"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="10"
+              stroke-linecap="round"
+              class="koyu-mavi"
+              :stroke-dasharray="halka"
+              transform="rotate(-90 42 42)"
+            />
+            <text
+              x="42"
+              y="47"
+              text-anchor="middle"
+              fill="currentColor"
+              class="text-white"
+              font-size="15"
+              font-weight="800"
+              data-test="yil-tasarruf-orani"
+            >
+              {{ oranMetni(veri.toplam.tasarruf_orani) }}
+            </text>
+          </svg>
+          <div class="min-w-0">
+            <h2 class="text-sm font-medium text-white/85">{{ veri.yil }} tasarrufu</h2>
+            <p class="koyu-mavi text-2xl font-extrabold tabular-nums" data-test="yil-tasarruf">
               {{ tl(veri.toplam.tasarruf) }}
             </p>
-            <p class="text-xs text-white/75" data-test="yil-tasarruf-orani">
-              {{ oranMetni(veri.toplam.tasarruf_orani) }}
+            <p class="text-xs text-white/80 tabular-nums">
+              Gelir
+              <span class="koyu-yesil font-semibold" data-test="yil-gelir">{{
+                tl(veri.toplam.gelir)
+              }}</span>
+              · Gider <span class="koyu-kirmizi font-semibold">{{ tl(veri.toplam.gider) }}</span> ·
+              Kalan
+              {{ tl(veri.toplam.kalan) }}
             </p>
-          </div>
-          <div class="koyu-kutu p-3">
-            <p class="text-xs text-white/75">Kalan</p>
-            <p class="font-bold tabular-nums">{{ tl(veri.toplam.kalan) }}</p>
-            <p class="text-xs text-white/75">{{ oranMetni(veri.toplam.kalan_orani) }}</p>
           </div>
         </div>
-      </section>
-
-      <!-- Aylık oranlar -->
-      <section class="kart p-4 sm:p-5" data-test="aylik-oranlar">
-        <h2 class="bolum-etiketi mb-2">Aylık gelir, gider ve tasarruf</h2>
-        <p class="mb-2 flex flex-wrap gap-x-3 text-xs text-surface-500">
-          <span><span class="mr-1 inline-block h-2 w-2 rounded-full bg-red-500" />Gider</span>
-          <span><span class="mr-1 inline-block h-2 w-2 rounded-full bg-sky-500" />Tasarruf</span>
-          <span><span class="mr-1 inline-block h-2 w-2 rounded-full bg-emerald-500" />Kalan</span>
-          <span>(oranlar gelire göre)</span>
-        </p>
-        <ul class="flex flex-col gap-3">
-          <li v-for="a in aylar" :key="a.donem" data-test="ay-orani">
-            <div class="flex items-baseline justify-between gap-2 text-sm">
-              <span class="font-semibold">{{ a.etiket }}</span>
-              <span class="text-xs text-surface-500 tabular-nums"
-                >Gelir {{ tl(a.gelir) }} · Gider {{ tl(a.gider) }} · Tasarruf
-                {{ tl(a.tasarruf) }}</span
-              >
-            </div>
-            <div
-              class="mt-1 flex h-2.5 w-full overflow-hidden rounded-full bg-surface-100"
-              role="img"
-              :aria-label="`${a.etiket}: gider ${oranMetni(a.gider_orani)}, tasarruf ${oranMetni(a.tasarruf_orani)}, kalan ${oranMetni(a.kalan_orani)}`"
-            >
-              <span class="h-full bg-red-500" :style="{ width: `${cubuk(a).gider}%` }" />
-              <span class="h-full bg-sky-500" :style="{ width: `${cubuk(a).tasarruf}%` }" />
-              <span class="h-full bg-emerald-500" :style="{ width: `${cubuk(a).kalan}%` }" />
-            </div>
-            <p class="mt-0.5 text-xs text-surface-500 tabular-nums" data-test="oran-metni">
-              Gider {{ oranMetni(a.gider_orani) }} · Tasarruf {{ oranMetni(a.tasarruf_orani) }} ·
-              Kalan {{ oranMetni(a.kalan_orani) }}
-            </p>
-          </li>
-        </ul>
+        <div class="flex h-24 items-end gap-1.5" data-test="aylik-sutunlar">
+          <button
+            v-for="s in sutunlar"
+            :key="s.donem"
+            type="button"
+            class="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1 rounded-md focus-visible:outline-2 focus-visible:outline-white"
+            :aria-label="`${s.etiket}: ${tl(s.tutar)}`"
+            data-test="ay-sutunu"
+            @click="ayiAc(s.donem)"
+          >
+            <span
+              class="w-full rounded-t-md rounded-b-sm"
+              :class="s.buAy ? 'koyu-mavi bg-current' : 'bg-white/35'"
+              :style="{ height: `max(${s.yuzde * 0.72}%, 3px)` }"
+            />
+            <span class="text-xs text-white/80">{{ s.harf }}</span>
+          </button>
+        </div>
       </section>
 
       <!-- Dönem dönem tasarruf kalemleri -->
       <section class="kart p-2" data-test="donem-akordiyonu">
         <Accordion
           :key="veri.yil"
+          v-model:value="acik"
           multiple
           class="[&_.p-accordioncontent-wrapper]:min-w-0 [&_.p-accordioncontent-wrapper]:overflow-hidden"
         >
-          <AccordionPanel v-for="a in aylar" :key="a.donem" :value="a.donem">
+          <AccordionPanel v-for="a in aylar" :key="a.donem" :value="a.donem" :data-donem="a.donem">
             <AccordionHeader data-test="donem-baslik">
-              <span class="flex w-full items-baseline justify-between gap-2 pr-2">
-                <span>{{ a.etiket }}</span>
-                <span class="text-sm font-normal text-surface-500 tabular-nums"
-                  >{{ tl(a.tasarruf) }} · {{ oranMetni(a.tasarruf_orani) }}</span
+              <span class="flex w-full items-center gap-2 pr-2">
+                <span class="flex-1 text-left">{{ a.etiket }}</span>
+                <span
+                  class="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-bold text-sky-700 tabular-nums"
+                  data-test="ay-orani"
+                  >{{ oranMetni(a.tasarruf_orani) }}</span
                 >
+                <span class="min-w-20 text-right text-sm font-semibold tabular-nums">{{
+                  tl(a.tasarruf)
+                }}</span>
               </span>
             </AccordionHeader>
             <AccordionContent>
+              <p class="pb-1 text-xs text-surface-500 tabular-nums" data-test="oran-metni">
+                Gelir {{ tl(a.gelir) }} · Gider {{ tl(a.gider) }} ({{ oranMetni(a.gider_orani) }}) ·
+                Kalan {{ tl(a.kalan) }} ({{ oranMetni(a.kalan_orani) }})
+              </p>
               <p v-if="!a.kalemler.length" class="py-1 text-sm text-surface-500">
                 Bu ay tasarruf yok.
               </p>

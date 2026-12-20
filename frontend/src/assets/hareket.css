@@ -171,6 +171,26 @@
   animation: hareket-sayfa-geri 280ms var(--egri-cikis) backwards;
 }
 
+/* Hesaplar arası geçiş ("Yönlü kayma"): şerit dışında başlık, değer kartı ve içerik kaydırılan yönden birlikte kayar */
+@keyframes hareket-hesap-ileri {
+  from {
+    opacity: 0;
+    transform: translateX(56px);
+  }
+}
+@keyframes hareket-hesap-geri {
+  from {
+    opacity: 0;
+    transform: translateX(-56px);
+  }
+}
+@utility hesap-gecis-ileri {
+  animation: hareket-hesap-ileri 340ms var(--egri-cikis) backwards;
+}
+@utility hesap-gecis-geri {
+  animation: hareket-hesap-geri 340ms var(--egri-cikis) backwards;
+}
+
 /* Sayfa geçişi: yalnızca kısa solma (transform yok: sayfadaki sabit öğeler kaymaz), çıkış animasyonu yok */
 @utility sayfa-giris {
   animation: hareket-sayfa-giris 140ms var(--egri-standart) backwards;

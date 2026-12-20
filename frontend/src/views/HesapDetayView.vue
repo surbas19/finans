@@ -119,17 +119,18 @@ async function yukle(): Promise<void> {
 }
 
 /** Performans serisi (Tümü; dönemler ve son 7 gün istemcide kesilir) ve genel toplam (hesap payı için) */
+async function seriYukle(): Promise<void> {
+  try {
+    const s = await seriIstegi(() => finansApi.performans('T', props.id))
+    if (s !== undefined) seri.value = s
+  } catch {
+    seri.value = []
+  }
+}
 async function ekYukle(): Promise<void> {
   // İki istek birbirini beklemez: hesap payı grafik serisini beklemeden görünür
   await Promise.all([
-    (async () => {
-      try {
-        const s = await seriIstegi(() => finansApi.performans('T', props.id))
-        if (s !== undefined) seri.value = s
-      } catch {
-        seri.value = []
-      }
-    })(),
+    seriYukle(),
     (async () => {
       try {
         genelToplam.value = (await finansApi.ozet(null)).toplam.deger
@@ -165,8 +166,39 @@ onMounted(() => {
 })
 
 /**
+ * Hesaplar arası geçiş ("Yönlü kayma", kullanıcı seçimi 2026-12-20): sayfa yeniden kurulmaz (rota `meta.kayitGecisi`),
+ * şerit yerinde kalır. Yeni hesabın verisi gelene dek eski içerik soluk durur; gelince başlık, değer kartı ve içerik
+ * kaydırılan yönden kayarak girer (`hesap-gecis-ileri` / `-geri`, hareket.css; hareketi azaltta anlık).
+ */
+const gecisNo = ref(0)
+const gecisYonu = ref(0)
+const geciliyor = ref(false)
+const gecisSinifi = computed(() =>
+  gecisYonu.value > 0 ? 'hesap-gecis-ileri' : gecisYonu.value < 0 ? 'hesap-gecis-geri' : '',
+)
+let gecisSayaci = 0
+watch(
+  () => props.id,
+  async () => {
+    const benim = ++gecisSayaci
+    const yon = Number((window.history.state as { sayfaYonu?: unknown } | null)?.sayfaYonu) || 0
+    geciliyor.value = true
+    let seriHazir = false
+    void seriYukle().then(() => (seriHazir = true))
+    void temettuYukle()
+    await yukle()
+    if (benim !== gecisSayaci) return
+    geciliyor.value = false
+    // Yeni hesabın serisi henüz gelmediyse eski hesabın eğrisi gösterilmez
+    if (!seriHazir) seri.value = null
+    gecisYonu.value = yon
+    gecisNo.value++
+  },
+)
+
+/**
  * Hesaplar arası gezinme: aynı sayfa başka hesapla yeniden kurulur (RouterView anahtarı yola bağlı). `replace`: geri
- * tuşu hesaplar arasında dolaşmaz, geldiği yere döner. Açık sekme korunur; yön sayfa geçişini sağdan / soldan kaydırır.
+ * tuşu hesaplar arasında dolaşmaz, geldiği yere döner. Açık sekme korunur; yön içeriği sağdan / soldan kaydırır.
  */
 function hesaba(id: number, yon: number): void {
   void router.replace({
@@ -284,263 +316,278 @@ const temettuSayfasi = () => router.push({ name: 'temettu' })
         :secili-id="id"
         @sec="hesaba"
       />
-      <!-- Başlık ve değer kartı: parmakla sola kaydırınca sonraki, sağa kaydırınca önceki hesap -->
-      <div class="flex touch-pan-y flex-col gap-3" data-test="hesap-kaydirma" v-bind="kaydirma">
-        <!-- Üst başlık (telefonda genel üst çubuk bu sayfada gizli: meta.kendiBasligi) -->
-        <header
-          class="flex items-center gap-3"
-          :class="{ 'pt-[env(safe-area-inset-top)]': hesaplar.length < 2 }"
-          data-test="hesap-basligi"
-        >
-          <button
-            type="button"
-            class="-ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-teal-700 hover:bg-surface-100"
-            aria-label="Geri"
-            data-test="hesap-geri"
-            @click="geriGit"
+      <!-- Hesap değişince şerit yerinde kalır; altındaki her şey kaydırılan yönden kayarak gelir (yeni veri gelince) -->
+      <div
+        :key="gecisNo"
+        class="flex flex-col gap-3 transition-opacity"
+        :class="[gecisSinifi, { 'opacity-60': geciliyor }]"
+        :aria-busy="geciliyor || undefined"
+        data-test="hesap-gecis"
+      >
+        <!-- Başlık ve değer kartı: parmakla sola kaydırınca sonraki, sağa kaydırınca önceki hesap -->
+        <div class="flex touch-pan-y flex-col gap-3" data-test="hesap-kaydirma" v-bind="kaydirma">
+          <!-- Üst başlık (telefonda genel üst çubuk bu sayfada gizli: meta.kendiBasligi) -->
+          <header
+            class="flex items-center gap-3"
+            :class="{ 'pt-[env(safe-area-inset-top)]': hesaplar.length < 2 }"
+            data-test="hesap-basligi"
           >
-            <i class="pi pi-arrow-left text-xl" />
-          </button>
-          <span
-            v-if="hesap"
-            class="ikon-kutusu size-12 text-xl"
-            :style="{ '--ikon-renk': `var(${hesapRengi(hesap)})` }"
-          >
-            <i :class="HESAP_TURLERI[hesap.tur].ikon" />
-          </span>
-          <Skeleton v-else width="3rem" height="3rem" border-radius="1rem" />
-          <div class="min-w-0 flex-1">
-            <Skeleton v-if="!hesap" width="10rem" height="1.5rem" />
-            <template v-else>
-              <h1
-                class="truncate text-xl leading-tight font-extrabold tracking-tight text-surface-900"
-              >
-                {{ hesap.ad }}
-              </h1>
-              <button
-                type="button"
-                class="flex max-w-full items-center gap-1 text-left text-sm text-surface-600"
-                @click="hesapFormuAcik = true"
-              >
-                <span class="truncate">{{ altBaslik }}</span>
-                <i class="pi pi-chevron-right text-xs" />
-              </button>
-            </template>
-          </div>
-          <Button
-            icon="pi pi-ellipsis-v"
-            text
-            rounded
-            severity="secondary"
-            aria-label="Hesap seçenekleri"
-            aria-haspopup="true"
-            :disabled="!hesap"
-            data-test="hesap-menu"
-            @click="menu?.toggle($event)"
-          />
-          <Menu ref="menu" :model="menuOgeleri" popup />
-        </header>
-
-        <HesapDegerKarti v-if="hesap" :hesap="hesap" :seri="seri" />
-        <Skeleton v-else height="10rem" border-radius="1.5rem" />
-      </div>
-
-      <template v-if="!yuklemeHatasi">
-        <!-- Hap sekmeler; dar ekranda yana kayar -->
-        <nav
-          class="-mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]"
-          ref="sekmeSeridi"
-          aria-label="Hesap bölümleri"
-          data-test="hesap-sekmeleri"
-        >
-          <button
-            v-for="s in SEKMELER"
-            :key="s.deger"
-            type="button"
-            class="hap-sekme"
-            :aria-current="sekme === s.deger ? 'page' : undefined"
-            :data-test="`sekme-${s.deger}`"
-            @click="sekmeSec(s.deger)"
-          >
-            <i :class="s.ikon" class="text-base" />{{ s.etiket }}
-          </button>
-        </nav>
-
-        <!-- Özet -->
-        <template v-if="sekme === 'ozet' && hesap">
-          <BosDurum
-            v-if="pozisyonlar.length === 0"
-            kucuk
-            :baslik="besHesabi ? 'Henüz tutar girilmedi' : 'Bu hesapta varlık yok'"
-            :aciklama="
-              besHesabi
-                ? 'Toplam birikimi ve kâr yüzdesini girin.'
-                : 'Alış ya da elde olan varlığınızı girin.'
-            "
-            :ikon="besHesabi ? 'pi pi-shield' : 'pi pi-wallet'"
-          >
-            <Button
-              v-if="besHesabi"
-              label="Tutarı gir"
-              icon="pi pi-plus"
-              size="small"
-              @click="islemEkle('bes')"
-            />
-            <Button v-else label="İşlem ekle" icon="pi pi-plus" size="small" @click="islemEkle()" />
-          </BosDurum>
-          <template v-else>
-            <EnDegerliVarliklar
-              :pozisyonlar="pozisyonlar"
-              :hesap-degeri="hesap.deger"
-              @tumu="sekmeSec('varliklar')"
-            />
-            <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
-              <HesapDagilimi :pozisyonlar="pozisyonlar" :hesap-degeri="hesap.deger" />
-              <HesapPerformansi :seri="seri" />
+            <button
+              type="button"
+              class="-ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-teal-700 hover:bg-surface-100"
+              aria-label="Geri"
+              data-test="hesap-geri"
+              @click="geriGit"
+            >
+              <i class="pi pi-arrow-left text-xl" />
+            </button>
+            <span
+              v-if="hesap"
+              class="ikon-kutusu size-12 text-xl"
+              :style="{ '--ikon-renk': `var(${hesapRengi(hesap)})` }"
+            >
+              <i :class="HESAP_TURLERI[hesap.tur].ikon" />
+            </span>
+            <Skeleton v-else width="3rem" height="3rem" border-radius="1rem" />
+            <div class="min-w-0 flex-1">
+              <Skeleton v-if="!hesap" width="10rem" height="1.5rem" />
+              <template v-else>
+                <h1
+                  class="truncate text-xl leading-tight font-extrabold tracking-tight text-surface-900"
+                >
+                  {{ hesap.ad }}
+                </h1>
+                <button
+                  type="button"
+                  class="flex max-w-full items-center gap-1 text-left text-sm text-surface-600"
+                  @click="hesapFormuAcik = true"
+                >
+                  <span class="truncate">{{ altBaslik }}</span>
+                  <i class="pi pi-chevron-right text-xs" />
+                </button>
+              </template>
             </div>
-            <HesapIstatistikleri :hesap="hesap" :genel-toplam="genelToplam" />
-          </template>
-        </template>
-
-        <!-- Varlıklar: tüm pozisyonlar (dahil / hariç, aktar) -->
-        <section
-          v-else-if="sekme === 'varliklar'"
-          class="kart p-2 sm:p-4"
-          data-test="sekme-icerik-varliklar"
-        >
-          <div v-if="hesap" class="flex flex-wrap justify-end gap-2 p-2">
             <Button
-              v-if="besHesabi"
-              label="Tutarı güncelle"
-              icon="pi pi-refresh"
-              size="small"
-              @click="islemEkle('bes')"
+              icon="pi pi-ellipsis-v"
+              text
+              rounded
+              severity="secondary"
+              aria-label="Hesap seçenekleri"
+              aria-haspopup="true"
+              :disabled="!hesap"
+              data-test="hesap-menu"
+              @click="menu?.toggle($event)"
             />
-            <template v-else>
-              <Button
-                label="Toplu ekle"
-                icon="pi pi-file-import"
-                size="small"
-                severity="secondary"
-                outlined
-                @click="topluAcik = true"
-              />
-              <Button
-                label="Nakit"
-                icon="pi pi-money-bill"
-                size="small"
-                severity="secondary"
-                outlined
-                @click="islemEkle('nakit')"
-              />
-              <Button label="İşlem ekle" icon="pi pi-plus" size="small" @click="islemEkle()" />
-            </template>
-          </div>
-          <BosDurum
-            v-if="hesap && pozisyonlar.length === 0"
-            kucuk
-            baslik="Bu hesapta varlık yok"
-            aciklama="Alış ya da elde olan varlığınızı girin."
-            ikon="pi pi-wallet"
-          />
-          <VarlikAkordiyonu
-            v-else
-            :pozisyonlar="pozisyonlar"
-            degistirilebilir
-            @dahil-degistir="dahilDegistir"
-            @aktar="aktarAc"
-          />
-        </section>
+            <Menu ref="menu" :model="menuOgeleri" popup />
+          </header>
 
-        <!-- Hareketler: hesabın bütün işlemleri -->
-        <section
-          v-else-if="sekme === 'hareketler'"
-          class="kart p-2 sm:p-4"
-          data-test="sekme-icerik-hareketler"
-        >
-          <div v-if="hesap && !besHesabi" class="flex justify-end p-2">
-            <Button label="İşlem ekle" icon="pi pi-plus" size="small" @click="islemEkle()" />
-          </div>
-          <p v-if="islemler.length === 0" class="py-6 text-center text-sm text-surface-500">
-            Henüz işlem yok.
-          </p>
-          <IslemListesi
-            v-else
-            :islemler="islemler"
-            @duzenle="islemDuzenle"
-            @silindi="islemDegisti"
-          />
-        </section>
+          <HesapDegerKarti v-if="hesap" :hesap="hesap" :seri="seri" />
+          <Skeleton v-else height="10rem" border-radius="1.5rem" />
+        </div>
 
-        <!-- Temettü: bu hesabın planları ve alınan temettüler -->
-        <div
-          v-else-if="sekme === 'temettu'"
-          class="flex flex-col gap-4"
-          data-test="sekme-icerik-temettu"
-        >
-          <section class="kart p-4">
-            <div class="mb-2 flex items-center justify-between gap-2">
-              <h2 class="bolum-etiketi">Temettü planları</h2>
+        <template v-if="!yuklemeHatasi">
+          <!-- Hap sekmeler; dar ekranda yana kayar -->
+          <nav
+            class="-mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]"
+            ref="sekmeSeridi"
+            aria-label="Hesap bölümleri"
+            data-test="hesap-sekmeleri"
+          >
+            <button
+              v-for="s in SEKMELER"
+              :key="s.deger"
+              type="button"
+              class="hap-sekme"
+              :aria-current="sekme === s.deger ? 'page' : undefined"
+              :data-test="`sekme-${s.deger}`"
+              @click="sekmeSec(s.deger)"
+            >
+              <i :class="s.ikon" class="text-base" />{{ s.etiket }}
+            </button>
+          </nav>
+
+          <!-- Özet -->
+          <template v-if="sekme === 'ozet' && hesap">
+            <BosDurum
+              v-if="pozisyonlar.length === 0"
+              kucuk
+              :baslik="besHesabi ? 'Henüz tutar girilmedi' : 'Bu hesapta varlık yok'"
+              :aciklama="
+                besHesabi
+                  ? 'Toplam birikimi ve kâr yüzdesini girin.'
+                  : 'Alış ya da elde olan varlığınızı girin.'
+              "
+              :ikon="besHesabi ? 'pi pi-shield' : 'pi pi-wallet'"
+            >
               <Button
-                label="Temettü planla"
+                v-if="besHesabi"
+                label="Tutarı gir"
                 icon="pi pi-plus"
                 size="small"
-                text
-                @click="temettuSayfasi"
+                @click="islemEkle('bes')"
               />
-            </div>
-            <p v-if="temettuPlanlari.length === 0" class="text-sm text-surface-500">
-              Bu hesap için planlanmış temettü yok.
-            </p>
-            <div v-else class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <TemettuKarti
-                v-for="p in temettuPlanlari"
-                :key="p.id"
-                :plan="p"
-                :yatan="p.durum === 'yatti'"
-                @yatti="temettuSayfasi"
-                @duzenle="temettuSayfasi"
-                @sil="temettuSayfasi"
+              <Button
+                v-else
+                label="İşlem ekle"
+                icon="pi pi-plus"
+                size="small"
+                @click="islemEkle()"
               />
+            </BosDurum>
+            <template v-else>
+              <EnDegerliVarliklar
+                :pozisyonlar="pozisyonlar"
+                :hesap-degeri="hesap.deger"
+                @tumu="sekmeSec('varliklar')"
+              />
+              <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+                <HesapDagilimi :pozisyonlar="pozisyonlar" :hesap-degeri="hesap.deger" />
+                <HesapPerformansi :seri="seri" />
+              </div>
+              <HesapIstatistikleri :hesap="hesap" :genel-toplam="genelToplam" />
+            </template>
+          </template>
+
+          <!-- Varlıklar: tüm pozisyonlar (dahil / hariç, aktar) -->
+          <section
+            v-else-if="sekme === 'varliklar'"
+            class="kart p-2 sm:p-4"
+            data-test="sekme-icerik-varliklar"
+          >
+            <div v-if="hesap" class="flex flex-wrap justify-end gap-2 p-2">
+              <Button
+                v-if="besHesabi"
+                label="Tutarı güncelle"
+                icon="pi pi-refresh"
+                size="small"
+                @click="islemEkle('bes')"
+              />
+              <template v-else>
+                <Button
+                  label="Toplu ekle"
+                  icon="pi pi-file-import"
+                  size="small"
+                  severity="secondary"
+                  outlined
+                  @click="topluAcik = true"
+                />
+                <Button
+                  label="Nakit"
+                  icon="pi pi-money-bill"
+                  size="small"
+                  severity="secondary"
+                  outlined
+                  @click="islemEkle('nakit')"
+                />
+                <Button label="İşlem ekle" icon="pi pi-plus" size="small" @click="islemEkle()" />
+              </template>
             </div>
+            <BosDurum
+              v-if="hesap && pozisyonlar.length === 0"
+              kucuk
+              baslik="Bu hesapta varlık yok"
+              aciklama="Alış ya da elde olan varlığınızı girin."
+              ikon="pi pi-wallet"
+            />
+            <VarlikAkordiyonu
+              v-else
+              :pozisyonlar="pozisyonlar"
+              degistirilebilir
+              @dahil-degistir="dahilDegistir"
+              @aktar="aktarAc"
+            />
           </section>
-          <section class="kart p-2 sm:p-4">
-            <h2 class="bolum-etiketi p-2">Alınan temettüler</h2>
-            <p
-              v-if="temettuIslemleri.length === 0"
-              class="py-4 text-center text-sm text-surface-500"
-            >
-              Henüz temettü kaydı yok.
+
+          <!-- Hareketler: hesabın bütün işlemleri -->
+          <section
+            v-else-if="sekme === 'hareketler'"
+            class="kart p-2 sm:p-4"
+            data-test="sekme-icerik-hareketler"
+          >
+            <div v-if="hesap && !besHesabi" class="flex justify-end p-2">
+              <Button label="İşlem ekle" icon="pi pi-plus" size="small" @click="islemEkle()" />
+            </div>
+            <p v-if="islemler.length === 0" class="py-6 text-center text-sm text-surface-500">
+              Henüz işlem yok.
             </p>
             <IslemListesi
               v-else
-              :islemler="temettuIslemleri"
+              :islemler="islemler"
               @duzenle="islemDuzenle"
               @silindi="islemDegisti"
             />
           </section>
-        </div>
 
-        <!-- Analiz: ayrıntılı performans (K/Z) ve tür dağılımı -->
-        <div
-          v-else-if="sekme === 'analiz' && hesap"
-          class="grid grid-cols-1 items-start gap-4 lg:grid-cols-5"
-          data-test="sekme-icerik-analiz"
-        >
-          <section class="kart p-4 sm:p-5 lg:col-span-3">
-            <h2 class="bolum-etiketi mb-2">Performans</h2>
-            <PerformansGrafigi :hesap-id="id" :yenile="yenile" />
-          </section>
-          <DagilimKarti
-            v-if="dagilim.length > 0"
-            :dagilim="dagilim"
-            :toplam-deger="hesap.deger"
-            class="lg:col-span-2"
-          />
-        </div>
+          <!-- Temettü: bu hesabın planları ve alınan temettüler -->
+          <div
+            v-else-if="sekme === 'temettu'"
+            class="flex flex-col gap-4"
+            data-test="sekme-icerik-temettu"
+          >
+            <section class="kart p-4">
+              <div class="mb-2 flex items-center justify-between gap-2">
+                <h2 class="bolum-etiketi">Temettü planları</h2>
+                <Button
+                  label="Temettü planla"
+                  icon="pi pi-plus"
+                  size="small"
+                  text
+                  @click="temettuSayfasi"
+                />
+              </div>
+              <p v-if="temettuPlanlari.length === 0" class="text-sm text-surface-500">
+                Bu hesap için planlanmış temettü yok.
+              </p>
+              <div v-else class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <TemettuKarti
+                  v-for="p in temettuPlanlari"
+                  :key="p.id"
+                  :plan="p"
+                  :yatan="p.durum === 'yatti'"
+                  @yatti="temettuSayfasi"
+                  @duzenle="temettuSayfasi"
+                  @sil="temettuSayfasi"
+                />
+              </div>
+            </section>
+            <section class="kart p-2 sm:p-4">
+              <h2 class="bolum-etiketi p-2">Alınan temettüler</h2>
+              <p
+                v-if="temettuIslemleri.length === 0"
+                class="py-4 text-center text-sm text-surface-500"
+              >
+                Henüz temettü kaydı yok.
+              </p>
+              <IslemListesi
+                v-else
+                :islemler="temettuIslemleri"
+                @duzenle="islemDuzenle"
+                @silindi="islemDegisti"
+              />
+            </section>
+          </div>
 
-        <p v-if="hesap?.not" class="px-1 text-sm text-surface-500">{{ hesap.not }}</p>
-      </template>
+          <!-- Analiz: ayrıntılı performans (K/Z) ve tür dağılımı -->
+          <div
+            v-else-if="sekme === 'analiz' && hesap"
+            class="grid grid-cols-1 items-start gap-4 lg:grid-cols-5"
+            data-test="sekme-icerik-analiz"
+          >
+            <section class="kart p-4 sm:p-5 lg:col-span-3">
+              <h2 class="bolum-etiketi mb-2">Performans</h2>
+              <PerformansGrafigi :hesap-id="id" :yenile="yenile" />
+            </section>
+            <DagilimKarti
+              v-if="dagilim.length > 0"
+              :dagilim="dagilim"
+              :toplam-deger="hesap.deger"
+              class="lg:col-span-2"
+            />
+          </div>
+
+          <p v-if="hesap?.not" class="px-1 text-sm text-surface-500">{{ hesap.not }}</p>
+        </template>
+      </div>
 
       <HesapFormu v-model:visible="hesapFormuAcik" :hesap="hesap" @kaydedildi="yukle" />
       <IslemFormu

@@ -6,7 +6,7 @@ import KisiResmi from '@/components/KisiResmi.vue'
 import SayfaBasinaDon from '@/components/SayfaBasinaDon.vue'
 import GeriAlBildirimi from '@/components/GeriAlBildirimi.vue'
 import UygulamaPenceresi from '@/components/UygulamaPenceresi.vue'
-import { gecisYonu } from '@/composables/useSayfaYonu'
+import { gecisYonu, sayfaAnahtari } from '@/composables/useSayfaYonu'
 import { useOzelBaslik } from '@/composables/useSayfaBasligi'
 import { useAuthStore } from '@/stores/auth'
 
@@ -122,7 +122,11 @@ watch(
   () => route.fullPath,
   () => {
     const yeni = route.name
-    yon.value = gecisYonu(oncekiAd, yeni, route.meta.geri, window.history.state)
+    // Kendi geçişini yapan sayfada (hesap → hesap, sekme değişimi) sayfanın giriş sınıfı değişmez: değişirse animasyon
+    // baştan oynar
+    if (!(yeni === oncekiAd && route.meta.kayitGecisi)) {
+      yon.value = gecisYonu(oncekiAd, yeni, route.meta.geri, window.history.state)
+    }
     oncekiAd = yeni
   },
 )
@@ -293,7 +297,7 @@ function menudenGit(ad: string): void {
             <i class="pi pi-arrow-left" /> {{ geriAdi }}
           </button>
           <RouterView v-slot="{ Component, route: r }">
-            <component :is="Component" :key="`${r.path}:${yenileme}`" :class="girisSinifi" />
+            <component :is="Component" :key="sayfaAnahtari(r, yenileme)" :class="girisSinifi" />
           </RouterView>
         </div>
       </main>

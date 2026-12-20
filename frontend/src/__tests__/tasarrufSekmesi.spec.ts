@@ -139,18 +139,27 @@ describe('Bütçe → Tasarruf sekmesi', () => {
 
     expect(w.get('[data-test="yil-tasarruf"]').text()).toContain('21.000')
     expect(w.get('[data-test="yil-tasarruf-orani"]').text()).toContain('%42')
-    const oranlar = w.findAll('[data-test="ay-orani"]')
-    expect(oranlar).toHaveLength(2)
-    // En yakın ay önce (Kasım, sonra Ekim)
-    expect(oranlar[0]!.text()).toContain('Kasım 2026')
-    expect(oranlar[0]!.get('[data-test="oran-metni"]').text()).toContain('Gider %40')
-    expect(oranlar[0]!.text()).toContain('Tasarruf %42')
-    // Geliri olmayan ayda oran yok
-    expect(oranlar[1]!.get('[data-test="oran-metni"]').text()).toContain('—')
-    // Dönem akordiyonu: aynı sıra, hepsi kapalı
+    expect(w.get('[data-test="yil-gelir"]').text()).toContain('50.000')
+    // Dönem akordiyonu: en yakın ay önce (Kasım, sonra Ekim), hepsi kapalı; başlıkta tasarruf oranı hapı
     const basliklar = w.findAll('[data-test="donem-baslik"]')
     expect(basliklar.map((x) => x.text().split(' ')[0])).toEqual(['Kasım', 'Ekim'])
     expect(w.findAll('.p-accordionpanel-active')).toHaveLength(0)
+    const oranlar = w.findAll('[data-test="ay-orani"]')
+    expect(oranlar.map((o) => o.text())).toEqual(['%42', '—'])
+    const metinler = w.findAll('[data-test="oran-metni"]')
+    expect(metinler[0]!.text()).toContain('Gider')
+    expect(metinler[0]!.text()).toContain('%40')
+    // Sütunlar ocaktan aralığa (burada Ekim, Kasım); sütuna dokununca o ay açılır
+    const sutunlar = w.findAll('[data-test="ay-sutunu"]')
+    expect(sutunlar.map((x) => x.attributes('aria-label'))).toEqual([
+      'Ekim 2026: ₺0',
+      'Kasım 2026: ₺21.000',
+    ])
+    await sutunlar[1]!.trigger('click')
+    await flushPromises()
+    const acik = w.findAll('.p-accordionpanel-active')
+    expect(acik).toHaveLength(1)
+    expect(acik[0]!.attributes('data-donem')).toBe('2026-11')
 
     // Kalemler: hesaba alınan + verilen
     const alinan = w.get('[data-test="tasarruf-kalemi"]')
