@@ -235,6 +235,8 @@ export interface Tasarruf {
   tarih: string
   donem: string
   tutar: number
+  /** Bugünkü değer (yalnız Tasarruf sekmesinin listesinde) */
+  deger?: TasarrufKalemDegeri | null
   not: string | null
 }
 
@@ -283,6 +285,30 @@ export interface AyGunu {
   tasarruf_id: number | null
 }
 
+/**
+ * Tasarrufun bugünkü değeri durumu: kâr / zarar / değişmedi; sabit = nakit, BES (fark yok); bilinmiyor = güncel ya da
+ * alış fiyatı yok (sıfır sayılmaz, toplama girmez)
+ */
+export type DegerDurumu = 'kar' | 'zarar' | 'notr' | 'sabit' | 'bilinmiyor'
+
+/** Tasarruf kaleminin bugünkü değeri (yalnız Tasarruf sekmesinde) */
+export interface TasarrufKalemDegeri {
+  bugun: number | null
+  fark: number | null
+  fark_yuzde: number | null
+  durum: DegerDurumu
+}
+
+/** Ayın / yılın bugünkü değeri: ayrılan ve bugün yalnız fiyatı bilinen kalemlerden; `eksik` fiyatı bilinmeyen kalem sayısı */
+export interface TasarrufDegeri {
+  ayrilan: number | null
+  bugun: number | null
+  fark: number | null
+  fark_yuzde: number | null
+  eksik: number
+  durum: DegerDurumu
+}
+
 /** Bütçe → Tasarruf sekmesi: yılın ayları, oranlar (gelire göre %) ve ay kalemleri */
 export interface TasarrufAyi {
   donem: string
@@ -295,6 +321,8 @@ export interface TasarrufAyi {
   tasarruf_orani: number | null
   kalan_orani: number | null
   kalemler: Tasarruf[]
+  /** Kalemi yoksa null */
+  deger: TasarrufDegeri | null
 }
 
 export interface TasarrufOzeti {
@@ -308,6 +336,7 @@ export interface TasarrufOzeti {
     gider_orani: number | null
     tasarruf_orani: number | null
     kalan_orani: number | null
+    deger: TasarrufDegeri | null
   }
 }
 

@@ -1,15 +1,19 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import Button from 'primevue/button'
 import Tag from 'primevue/tag'
 import type { Tasarruf } from '@/api/aile'
 import IslemNo from '@/components/IslemNo.vue'
 import { miktar as miktarMetni, tarih, tarihSaat, tl } from '@/utils/bicim'
+import { degerGorunumu } from '@/utils/tasarrufDegeri'
 
 /**
  * Tasarruf kalemi (Özet ve Tasarruf sekmesi): ne alındı, adet, tutar, hesap ya da "Verildi", gün adı ve açıklama,
  * işlem numaraları (kırmızı, küçük), alım tarihi ve işlem (kayıt) zamanı. Kaleme dokununca özet kartı (`TasarrufOzetiDialog`) açılır.
  */
-defineProps<{ kalem: Tasarruf }>()
+const props = defineProps<{ kalem: Tasarruf }>()
+/** Tasarruf sekmesinde bugünkü değer (varsa): büyük sayı bugünkü değer, altında ayrılan ve fark */
+const gorunum = computed(() => (props.kalem.deger ? degerGorunumu(props.kalem.deger) : null))
 const emit = defineEmits<{
   sil: [k: Tasarruf]
   dahil: [k: Tasarruf, dahil: boolean]
@@ -68,7 +72,21 @@ const emit = defineEmits<{
         >
       </span>
     </button>
-    <span class="font-semibold text-sky-700 tabular-nums">{{ tl(kalem.tutar) }}</span>
+    <span
+      v-if="kalem.deger && gorunum"
+      class="flex flex-col items-end whitespace-nowrap tabular-nums"
+      :aria-label="`Bugünkü değeri ${tl(kalem.deger.bugun ?? kalem.tutar)}, ${gorunum.etiket}`"
+      data-test="kalem-degeri"
+    >
+      <span class="font-extrabold" :class="gorunum.renk">{{
+        tl(kalem.deger.bugun ?? kalem.tutar)
+      }}</span>
+      <span class="text-xs text-surface-500">ayrılan {{ tl(kalem.tutar) }}</span>
+      <span v-if="gorunum.fark" class="text-xs font-semibold" :class="gorunum.renk">{{
+        gorunum.fark
+      }}</span>
+    </span>
+    <span v-else class="font-semibold text-sky-700 tabular-nums">{{ tl(kalem.tutar) }}</span>
     <span class="flex shrink-0 flex-col items-center">
       <Button
         v-if="kalem.islem_id !== null"

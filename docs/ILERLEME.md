@@ -17,6 +17,7 @@
 - [ ] TCMB döviz yedeği
 
 ## Son tamamlananlar
+- (2026-12-20) Bütçe → Tasarruf: ayların bugünkü değeri (3 seçenekten C): kapalı ay başlığında durum dairesi (kâr yeşil ▲, zarar kırmızı ▼, fark yok / fiyat bilinmiyor / kısmi gri), bugünkü değer + fark, ay adı altında ayrılan; koyu kartta yılın ayrılan / bugünkü değeri; kalemlerde bugünkü değer. Arka uç `TasarrufDegeri` (ay / yıl / kalem `deger`, fiyatsız kalem sıfır sayılmaz). Migration yok. Testler: arka uç 345, ön yüz 262.
 - (2026-12-20) Akordiyon kuralı: uygulamanın bütün akordiyonlarında aynı anda yalnız bir panel açık (Varlıklarım, Bütçe İşlemler kart grupları, Tasarruf ayları, Özet taksitleri, son ödeme, kategorisiz, grafik kartı, zekât yılları); `sablonKurali.spec.ts` denetler. Ön yüz 260 test.
 - (2026-12-20) Hesaplar arası geçiş efekti "Yönlü kayma" (5 seçenekten 1.): hesap değişince sayfa yeniden kurulmaz, şerit yerinde kalır, içerik kaydırılan yönden kayar. Bütçe → Tasarruf yeni tasarım "Grafik + liste" (5 seçenekten 3.): oran halkası + 12 aylık sütun, en yakın aydan başlayan kapalı ay akordiyonları. Migration yok.
 - (2026-12-20) Bütçe → Tasarruf: aylar en yakın aydan başlar (bu ay → geçmiş), ay akordiyonları kapalı başlar. Testler: arka uç 344, ön yüz 256.

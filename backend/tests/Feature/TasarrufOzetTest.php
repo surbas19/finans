@@ -7,6 +7,7 @@ use App\Models\Gelir;
 use App\Models\GelirTuru;
 use App\Models\HaneUyesi;
 use App\Models\Hesap;
+use App\Models\Tasarruf;
 use App\Models\User;
 use App\Services\Aile\HaneYonetimi;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -89,6 +90,48 @@ class TasarrufOzetTest extends TestCase
         $this->assertSame(90000, $r->json('toplam.gelir'));
         $this->assertSame(16000, $r->json('toplam.tasarruf'));
         $this->assertEquals(17.8, $r->json('toplam.tasarruf_orani')); // 16.000 / 90.000
+    }
+
+    public function test_bugunku_deger_kalem_ay_ve_yil_kar_zarar_nakit_fiyatsiz(): void
+    {
+        $altin = $this->varlik('GRAM', 'altin', 3000);
+        $ceyrek = $this->varlik('CEYREK', 'altin', 5000);
+        $nakit = $this->varlik('TL', 'nakit', null);
+        $fon = $this->varlik('FON1', 'fon', null);
+        // Kasım: altın alış (kâr), verilen çeyrek (zarar), nakit (sabit), fiyatı bilinmeyen fon (eksik)
+        $this->postJson('/api/v1/aile/tasarruflar', ['hesap_id' => $this->hesap->id, 'varlik_id' => $altin->id, 'miktar' => 2, 'birim_fiyat' => 2800, 'komisyon' => 10, 'tarih' => '2026-11-03'])->assertCreated();
+        foreach ([[$ceyrek, '5200.00'], [$fon, '1000.00']] as [$v, $tutar]) {
+            Tasarruf::create(['hane_id' => $this->ben->hane_id, 'varlik_id' => $v->id, 'miktar' => 1, 'tarih' => '2026-11-05', 'donem' => '2026-11', 'tutar_tl' => $tutar, 'not' => 'Ayşe', 'olusturan_id' => $this->ben->id]);
+        }
+        $this->postJson('/api/v1/aile/tasarruflar', ['hesap_id' => $this->hesap->id, 'varlik_id' => $nakit->id, 'miktar' => 5000, 'tarih' => '2026-11-07'])->assertCreated();
+        // Ekim: yalnız nakit
+        $this->postJson('/api/v1/aile/tasarruflar', ['hesap_id' => $this->hesap->id, 'varlik_id' => $nakit->id, 'miktar' => 1000, 'tarih' => '2026-10-07'])->assertCreated();
+
+        $r = $this->getJson('/api/v1/aile/tasarruf-ozeti?yil=2026')->assertOk();
+        $kasim = collect($r->json('aylar'))->firstWhere('donem', '2026-11');
+        $kalem = fn (string $kod) => collect($kasim['kalemler'])->firstWhere('varlik_kod', $kod)['deger'];
+        $this->assertEquals(['bugun' => 6000, 'fark' => 390, 'fark_yuzde' => 7.0, 'durum' => 'kar'], $kalem('GRAM'));     // 2 × 2.800 + 10 → 2 × 3.000
+        $this->assertEquals(['bugun' => 5000, 'fark' => -200, 'fark_yuzde' => -3.8, 'durum' => 'zarar'], $kalem('CEYREK'));
+        $this->assertEquals(['bugun' => 5000, 'fark' => null, 'fark_yuzde' => null, 'durum' => 'sabit'], $kalem('TL'));
+        $this->assertEquals(['bugun' => null, 'fark' => null, 'fark_yuzde' => null, 'durum' => 'bilinmiyor'], $kalem('FON1'));
+        // Ay: fiyatı bilinmeyen fon sıfır sayılmaz, toplamlara girmez (eksik 1)
+        $this->assertEquals(['ayrilan' => 15810, 'bugun' => 16000, 'fark' => 190, 'fark_yuzde' => 1.2, 'eksik' => 1, 'durum' => 'kar'], $kasim['deger']);
+        // Ayrılan tutar (Bütçe toplamı) değişmez
+        $this->assertSame(16810, $kasim['tasarruf']);
+        // Yalnız nakit olan ay: fark yok
+        $ekim = collect($r->json('aylar'))->firstWhere('donem', '2026-10');
+        $this->assertSame('sabit', $ekim['deger']['durum']);
+        $this->assertNull($ekim['deger']['fark']);
+        $this->assertSame(1000, $ekim['deger']['bugun']);
+        // Tasarrufsuz ay: değer yok
+        $this->assertNull(collect($r->json('aylar'))->firstWhere('donem', '2026-01')['deger']);
+        // Yıl: 16.810 ayrılan (bilinen) → 17.000
+        $this->assertEquals(['ayrilan' => 16810, 'bugun' => 17000, 'fark' => 190, 'fark_yuzde' => 1.1, 'eksik' => 1, 'durum' => 'kar'], $r->json('toplam.deger'));
+
+        // Başka hane bu değerleri görmez
+        $yabanci = User::factory()->create();
+        app(HaneYonetimi::class)->hazirla($yabanci);
+        $this->actingAs($yabanci)->getJson('/api/v1/aile/tasarruf-ozeti?yil=2026')->assertOk()->assertJsonPath('toplam.deger', null);
     }
 
     public function test_baska_hane_gormez_ve_yil_dogrulanir(): void

@@ -76,6 +76,7 @@ function veri(): TasarrufOzeti {
     tasarruf_orani: null,
     kalan_orani: null,
     kalemler: [] as Tasarruf[],
+    deger: null as TasarrufOzeti['aylar'][number]['deger'],
   })
   const kasim = {
     ...bos('2026-11', 'Kasım 2026'),
@@ -86,8 +87,18 @@ function veri(): TasarrufOzeti {
     gider_orani: 40,
     tasarruf_orani: 42,
     kalan_orani: 18,
+    deger: {
+      ayrilan: 21000,
+      bugun: 22500,
+      fark: 1500,
+      fark_yuzde: 7.1,
+      eksik: 0,
+      durum: 'kar' as const,
+    },
     kalemler: [
-      kalem(1),
+      kalem(1, {
+        deger: { bugun: 16800, fark: 1800, fark_yuzde: 12, durum: 'kar' },
+      }),
       kalem(2, {
         hesap_id: null,
         hesap_ad: null,
@@ -99,6 +110,7 @@ function veri(): TasarrufOzeti {
         not: 'Ayşe teyze',
         miktar: 2,
         tutar: 6000,
+        deger: { bugun: 5700, fark: -300, fark_yuzde: -5, durum: 'zarar' },
       }),
     ],
   }
@@ -114,6 +126,14 @@ function veri(): TasarrufOzeti {
       gider_orani: 40,
       tasarruf_orani: 42,
       kalan_orani: 18,
+      deger: {
+        ayrilan: 21000,
+        bugun: 22500,
+        fark: 1500,
+        fark_yuzde: 7.1,
+        eksik: 1,
+        durum: 'kar',
+      },
     },
   }
 }
@@ -140,6 +160,16 @@ describe('Bütçe → Tasarruf sekmesi', () => {
     expect(w.get('[data-test="yil-tasarruf"]').text()).toContain('21.000')
     expect(w.get('[data-test="yil-tasarruf-orani"]').text()).toContain('%42')
     expect(w.get('[data-test="yil-gelir"]').text()).toContain('50.000')
+    // Yılın bugünkü değeri ve fiyatı bilinmeyen kalem notu
+    expect(w.get('[data-test="yil-degeri"]').text()).toContain('22.500')
+    expect(w.get('[data-test="yil-degeri"]').text()).toContain('+₺1.500')
+    expect(w.find('[data-test="yil-eksik"]').exists()).toBe(true)
+    // Kapalı başlıkta bugünkü değer: kârlı ay yeşil, değeri olmayan ay gri
+    const bugunler = w.findAll('[data-test="ay-bugun"]')
+    expect(bugunler[0]!.text()).toContain('22.500')
+    expect(bugunler[0]!.element.parentElement!.className).toContain('text-emerald-700')
+    expect(bugunler[1]!.element.parentElement!.className).toContain('text-surface-600')
+    expect(w.findAll('[data-test="ay-fark"]')[0]!.text()).toContain('+₺1.500')
     // Dönem akordiyonu: en yakın ay önce (Kasım, sonra Ekim), hepsi kapalı; başlıkta tasarruf oranı hapı
     const basliklar = w.findAll('[data-test="donem-baslik"]')
     expect(basliklar.map((x) => x.text().split(' ')[0])).toEqual(['Kasım', 'Ekim'])
@@ -176,6 +206,13 @@ describe('Bütçe → Tasarruf sekmesi', () => {
     expect(alinan.find('[data-test="tasarruf-dahil"]').exists()).toBe(true)
     // Ay toplamı
     expect(w.get('[data-test="ay-toplami"]').text()).toContain('21.000')
+    // Bugünkü değer: kalem kârda yeşil, zararda kırmızı
+    const degerler = w.findAll('[data-test="kalem-degeri"]')
+    expect(degerler).toHaveLength(2)
+    expect(degerler[0]!.text()).toContain('16.800')
+    expect(degerler[0]!.html()).toContain('text-emerald-700')
+    expect(degerler[1]!.text()).toContain('5.700')
+    expect(degerler[1]!.html()).toContain('text-red-700')
     w.unmount()
     vi.useRealTimers()
   })

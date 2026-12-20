@@ -34,7 +34,7 @@ class ButceRaporu
     /** Kategori dağılımında ekstre borcu ile satır toplamı arasındaki fark (devreden borç, ödeme, bonus…) */
     private const EKSTREDEKI_DIGER = -1;
 
-    public function __construct(private GelirTakvimi $takvim, private GiderTakvimi $giderTakvimi, private ZekatHatirlatici $zekat, private GunTakvimi $gunTakvimi) {}
+    public function __construct(private GelirTakvimi $takvim, private GiderTakvimi $giderTakvimi, private ZekatHatirlatici $zekat, private GunTakvimi $gunTakvimi, private TasarrufDegeri $tasarrufDegeri) {}
 
     /**
      * @return array<string, mixed>
@@ -355,6 +355,10 @@ class ButceRaporu
         $oran = fn (int $pay, int $gelir): ?float => $gelir > 0 ? round($pay / $gelir * 100, 1) : null;
         $aylar = [];
         $toplam = ['gelir' => 0, 'gider' => 0, 'tasarruf' => 0];
+        // Bugünkü değer: yılın kalemleri tek sorguda, fiyatlarıyla (kaleme dokununca açılan özetle aynı hesap)
+        $degerler = Tasarruf::where('hane_id', $haneId)->where('donem', 'like', $yil.'-%')
+            ->with(['hesap', 'gun', 'islem.varlik.fiyat', 'islem.hesap', 'varlik.fiyat'])->get()
+            ->mapWithKeys(fn (Tasarruf $t): array => [$t->id => $this->tasarrufDegeri->kalem($t)]);
         for ($ay = 1; $ay <= 12; $ay++) {
             $donem = sprintf('%04d-%02d', $yil, $ay);
             $gelir = $kurus($this->gelirOzeti($haneId, $donem)['toplam']);
@@ -362,6 +366,7 @@ class ButceRaporu
             $tasarruf = $this->tasarrufOzeti($haneId, $donem);
             $tas = $kurus($tasarruf['toplam']);
             $kalan = $gelir - $gider - $tas;
+            $ayDegerleri = $tasarruf['kalemler']->map(fn (array $k): ?array => $degerler->get($k['id']))->filter()->values()->all();
             $toplam['gelir'] += $gelir;
             $toplam['gider'] += $gider;
             $toplam['tasarruf'] += $tas;
@@ -375,7 +380,11 @@ class ButceRaporu
                 'gider_orani' => $oran($gider, $gelir),
                 'tasarruf_orani' => $oran($tas, $gelir),
                 'kalan_orani' => $oran($kalan, $gelir),
-                'kalemler' => $tasarruf['kalemler'],
+                'kalemler' => $tasarruf['kalemler']->map(fn (array $k): array => [
+                    ...$k,
+                    'deger' => $degerler->has($k['id']) ? TasarrufDegeri::kalemCiktisi($degerler[$k['id']]) : null,
+                ])->values(),
+                'deger' => TasarrufDegeri::toplam($ayDegerleri),
             ];
         }
         $kalanYil = $toplam['gelir'] - $toplam['gider'] - $toplam['tasarruf'];
@@ -391,6 +400,7 @@ class ButceRaporu
                 'gider_orani' => $oran($toplam['gider'], $toplam['gelir']),
                 'tasarruf_orani' => $oran($toplam['tasarruf'], $toplam['gelir']),
                 'kalan_orani' => $oran($kalanYil, $toplam['gelir']),
+                'deger' => TasarrufDegeri::toplam($degerler->values()->all()),
             ],
         ];
     }

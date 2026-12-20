@@ -18,6 +18,9 @@ use App\Models\Varlik;
  */
 class IslemOzeti
 {
+    /** USD/TRY kuru: aynı istekte bir kez okunur (tasarruf listesi gibi çok kalemli hesaplarda) */
+    private float|false|null $usd = false;
+
     public function __construct(private PortfoyHesabi $portfoy) {}
 
     /**
@@ -58,7 +61,7 @@ class IslemOzeti
     {
         $varlik?->loadMissing('fiyat');
         $karsilastirilir = $varlik !== null && $miktar !== null && ! $varlik->tur->sabitFiyatli();
-        $guncel = $karsilastirilir ? PortfoyHesabi::tlFiyat($varlik, $this->portfoy->usdKuru()) : null;
+        $guncel = $karsilastirilir ? PortfoyHesabi::tlFiyat($varlik, $this->usd === false ? $this->usd = $this->portfoy->usdKuru() : $this->usd) : null;
         $oGun = $karsilastirilir ? $oGun : null;
         $bugun = $guncel !== null ? $miktar * $guncel : null;
         $fark = $oGun !== null && $bugun !== null ? $bugun - $oGun : null;
