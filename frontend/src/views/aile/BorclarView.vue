@@ -115,7 +115,10 @@ function oran(b: Borc): number {
     </div>
     <Skeleton v-else-if="borclar === null" height="8rem" border-radius="1.5rem" />
     <template v-else>
-      <section class="koyu-kart grid grid-cols-3 gap-2 p-4 sm:p-5" data-test="borc-ozet">
+      <section
+        class="koyu-kart grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-2 p-4 sm:p-5"
+        data-test="borc-ozet"
+      >
         <div class="koyu-kutu p-3">
           <p class="text-xs text-white/75">Borcum</p>
           <AkiskanTutar

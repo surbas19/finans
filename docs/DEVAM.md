@@ -2,10 +2,10 @@
 
 > Kural: CLAUDE.md → "Kaldığın yeri kaydet". Oturum başında `git pull`'dan sonra burayı oku; dolu bir iş varsa oradan devam et.
 
-## Özet kartları: akışkan yazı ([planlar/ozet-kartlari-akiskan.md](planlar/ozet-kartlari-akiskan.md))
-Kullanıcı seçimi 2026-12-20: seçenek A. **Sıradaki adım:** 4. 9 haneli tutarla ekran denetimi (1–3 bitti: `AkiskanTutar` portföy ve bütçe kartlarında). Komutlar: `cd frontend && npm run type-check && npm run lint && npx vitest run`; `cd backend && php artisan test`.
+## Sıradaki işler (kullanıcı seçimleri 2026-12-20)
+1. Uygulama simgesi seçimi 2026-12-20 **3. Bütçe halkası** (pano https://claude.ai/artifact/VUDV9ioFCd951kFVFuYB3r): `favicon.svg`, `icon-192/512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, manifest, index.html `#acilis` logosu, `AnaDuzen` marka işareti.
 
-**Sırada (A bitince):** uygulama simgesi seçimi 2026-12-20 **3. Bütçe halkası** (pano https://claude.ai/artifact/VUDV9ioFCd951kFVFuYB3r): `favicon.svg`, `icon-192/512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, manifest, index.html `#acilis` logosu, `AnaDuzen` marka işareti.
+2. Kartlar sayfası seçimi 2026-12-20 **5** (pano https://claude.ai/artifact/BPrJedCWgzLN9xgZ3iScYp); önce panodaki 5. seçeneği oku, plan `docs/planlar/kartlar-sayfasi.md`.
 
 ## Yayın bekleyenler
 Yayın bekleyen yok. Canlı sürüm: yeni Finans sürümü (2026-12-20); önceki sürüm etiketi `canli-2026-12-19` (`c88b41a`), geri dönüş için.

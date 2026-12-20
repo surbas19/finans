@@ -323,7 +323,10 @@ function kategoriSec(i: KartIslemi): void {
       />
     </div>
 
-    <section v-if="toplam" class="koyu-kart grid grid-cols-3 gap-3 p-4">
+    <section
+      v-if="toplam"
+      class="koyu-kart grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-3 p-4"
+    >
       <div>
         <p class="text-xs text-white/75">Gider</p>
         <AkiskanTutar
@@ -345,7 +348,7 @@ function kategoriSec(i: KartIslemi): void {
         <p class="text-xs text-white/75">Satır</p>
         <p class="text-lg leading-tight font-bold tabular-nums">{{ toplam.adet }}</p>
       </div>
-      <p class="col-span-3 text-xs text-white/70" data-test="islem-not">
+      <p class="col-span-full text-xs text-white/70" data-test="islem-not">
         Gider: harcama ve faiz / ücret eklenir, iade düşülür. Kart borcu ödemesi, transfer ve nakit
         avans gider sayılmaz (ekstredeki harcamalar zaten sayıldı).
       </p>
