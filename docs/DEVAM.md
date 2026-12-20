@@ -2,8 +2,8 @@
 
 > Kural: CLAUDE.md → "Kaldığın yeri kaydet". Oturum başında `git pull`'dan sonra burayı oku; dolu bir iş varsa oradan devam et.
 
-## Sıradaki işler (kullanıcı seçimleri 2026-12-20)
-1. Kartlar sayfası seçimi 2026-12-20 **5** (pano https://claude.ai/artifact/BPrJedCWgzLN9xgZ3iScYp); önce panodaki 5. seçeneği oku, plan `docs/planlar/kartlar-sayfasi.md`.
+## Kartlar sayfası: borç ve taksit yükü ([planlar/kartlar-sayfasi.md](planlar/kartlar-sayfasi.md))
+Kullanıcı seçimi 2026-12-20: seçenek 5. **Sıradaki adım:** 1. bileşenler + `KartlarView` yeni düzen. Komutlar: `cd frontend && npm run type-check && npm run lint && npx vitest run`.
 
 ## Yayın bekleyenler
 Yayın bekleyen yok. Canlı sürüm: yeni Finans sürümü (2026-12-20); önceki sürüm etiketi `canli-2026-12-19` (`c88b41a`), geri dönüş için.
