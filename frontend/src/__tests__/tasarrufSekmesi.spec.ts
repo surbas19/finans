@@ -130,6 +130,8 @@ describe('Bütçe → Tasarruf sekmesi', () => {
   })
 
   it('yıl özeti, aylık oranlar ve dönem akordiyonu; verilen alım adet + açıklamayla görünür', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 11, 20))
     ozetSon.mockResolvedValue(veri())
     const { default: TasarrufView } = await import('@/views/aile/TasarrufView.vue')
     const w = mount(TasarrufView, { global: genel })
@@ -139,10 +141,16 @@ describe('Bütçe → Tasarruf sekmesi', () => {
     expect(w.get('[data-test="yil-tasarruf-orani"]').text()).toContain('%42')
     const oranlar = w.findAll('[data-test="ay-orani"]')
     expect(oranlar).toHaveLength(2)
-    expect(oranlar[1]!.get('[data-test="oran-metni"]').text()).toContain('Gider %40')
-    expect(oranlar[1]!.text()).toContain('Tasarruf %42')
+    // En yakın ay önce (Kasım, sonra Ekim)
+    expect(oranlar[0]!.text()).toContain('Kasım 2026')
+    expect(oranlar[0]!.get('[data-test="oran-metni"]').text()).toContain('Gider %40')
+    expect(oranlar[0]!.text()).toContain('Tasarruf %42')
     // Geliri olmayan ayda oran yok
-    expect(oranlar[0]!.get('[data-test="oran-metni"]').text()).toContain('—')
+    expect(oranlar[1]!.get('[data-test="oran-metni"]').text()).toContain('—')
+    // Dönem akordiyonu: aynı sıra, hepsi kapalı
+    const basliklar = w.findAll('[data-test="donem-baslik"]')
+    expect(basliklar.map((x) => x.text().split(' ')[0])).toEqual(['Kasım', 'Ekim'])
+    expect(w.findAll('.p-accordionpanel-active')).toHaveLength(0)
 
     // Kalemler: hesaba alınan + verilen
     const alinan = w.get('[data-test="tasarruf-kalemi"]')
@@ -160,6 +168,7 @@ describe('Bütçe → Tasarruf sekmesi', () => {
     // Ay toplamı
     expect(w.get('[data-test="ay-toplami"]').text()).toContain('21.000')
     w.unmount()
+    vi.useRealTimers()
   })
 
   it('işlem numaraları kırmızı, küçük, kalıcı; işlem zamanı alım tarihinden ayrı yazılır', async () => {

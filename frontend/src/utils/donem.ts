@@ -59,3 +59,14 @@ export function donemdenTarih(donem: string): Date {
 export function tarihMetnindenDonem(tarih: string | null | undefined): string | null {
   return tarih && /^\d{4}-\d{2}-\d{2}/.test(tarih) ? tarih.slice(0, 7) : null
 }
+
+/**
+ * Ayları bugüne en yakından başlayarak sıralar: önce bu ay ve geçmiş aylar (yeniden eskiye), sonra gelecek aylar
+ * (yakından uzağa).
+ */
+export function yakinAydanSirala<T extends { donem: string }>(aylar: T[], simdi: string = buAy()): T[] {
+  const gecmis = aylar.filter((a) => a.donem <= simdi).sort((a, b) => b.donem.localeCompare(a.donem))
+  const gelecek = aylar.filter((a) => a.donem > simdi).sort((a, b) => a.donem.localeCompare(b.donem))
+
+  return [...gecmis, ...gelecek]
+}

@@ -13,6 +13,7 @@ import { aileApi, type Tasarruf, type TasarrufAyi, type TasarrufOzeti } from '@/
 import { useSonIstek } from '@/composables/useSonIstek'
 import { useTasarrufEylemleri } from '@/composables/useTasarrufEylemleri'
 import { tl } from '@/utils/bicim'
+import { yakinAydanSirala } from '@/utils/donem'
 
 /**
  * Bütçe → Tasarruf: yılın aylarında gelir, gider ve tasarruf (gelire göre oranlar), dönem dönem tasarruf kalemleri ve
@@ -54,10 +55,8 @@ function tasarrufDuzenle(k: Tasarruf): void {
   duzeltmeAcik.value = true
 }
 
-/** Kalemi olan aylar açık başlar */
-const acikAylar = computed(() =>
-  (veri.value?.aylar ?? []).filter((a) => a.kalemler.length).map((a) => a.donem),
-)
+/** Aylar bugüne en yakından başlar (bu ay, sonra geçmiş aylar yeniden eskiye); akordiyonların hepsi kapalı başlar */
+const aylar = computed(() => yakinAydanSirala(veri.value?.aylar ?? []))
 
 const oranMetni = (o: number | null): string =>
   o === null ? '—' : `%${o.toLocaleString('tr-TR', { maximumFractionDigits: 1 })}`
@@ -162,7 +161,7 @@ function cubuk(a: Pick<TasarrufAyi, 'gider_orani' | 'tasarruf_orani' | 'kalan_or
           <span>(oranlar gelire göre)</span>
         </p>
         <ul class="flex flex-col gap-3">
-          <li v-for="a in veri.aylar" :key="a.donem" data-test="ay-orani">
+          <li v-for="a in aylar" :key="a.donem" data-test="ay-orani">
             <div class="flex items-baseline justify-between gap-2 text-sm">
               <span class="font-semibold">{{ a.etiket }}</span>
               <span class="text-xs text-surface-500 tabular-nums"
@@ -191,11 +190,10 @@ function cubuk(a: Pick<TasarrufAyi, 'gider_orani' | 'tasarruf_orani' | 'kalan_or
       <section class="kart p-2" data-test="donem-akordiyonu">
         <Accordion
           :key="veri.yil"
-          :value="acikAylar"
           multiple
           class="[&_.p-accordioncontent-wrapper]:min-w-0 [&_.p-accordioncontent-wrapper]:overflow-hidden"
         >
-          <AccordionPanel v-for="a in veri.aylar" :key="a.donem" :value="a.donem">
+          <AccordionPanel v-for="a in aylar" :key="a.donem" :value="a.donem">
             <AccordionHeader data-test="donem-baslik">
               <span class="flex w-full items-baseline justify-between gap-2 pr-2">
                 <span>{{ a.etiket }}</span>
