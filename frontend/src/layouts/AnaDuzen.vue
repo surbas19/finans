@@ -9,6 +9,7 @@ import UygulamaPenceresi from '@/components/UygulamaPenceresi.vue'
 import { gecisYonu, sayfaAnahtari } from '@/composables/useSayfaYonu'
 import { useOzelBaslik } from '@/composables/useSayfaBasligi'
 import { useAuthStore } from '@/stores/auth'
+import { bekleyenSurum, surumuDenetle, uygulamayiGuncelle } from '@/utils/surumDenetimi'
 
 /** Ev ve Portföy sayfaları için ortak kabuk. Alan navigasyonu masaüstü rayında, telefonda alt çubuk + sayfa menüsündedir. */
 const auth = useAuthStore()
@@ -138,6 +139,10 @@ const girisSinifi = computed(() =>
 const yenileme = ref(0)
 const hizli = ref<InstanceType<typeof HizliIslemler> | null>(null)
 const menuAcik = ref(false)
+// Menü açılınca yeni sürüm sorulur; varsa "Uygulamayı güncelle"nin yanında rozet çıkar.
+watch(menuAcik, (acik) => {
+  if (acik) void surumuDenetle().catch(() => undefined)
+})
 const bugun = new Date()
 const seciliTarih = ref(new Date(bugun.getFullYear(), bugun.getMonth(), bugun.getDate()))
 const gorunenAy = ref(new Date(bugun.getFullYear(), bugun.getMonth(), 1))
@@ -427,6 +432,15 @@ function menudenGit(ad: string): void {
           >
             <i class="pi pi-user" /><span>Profil ve görünüm</span>
             <i class="pi pi-angle-right finans-menu-ok" aria-hidden="true" />
+          </button>
+          <button type="button" data-test="menu-guncelle" @click="uygulamayiGuncelle">
+            <i class="pi pi-refresh" /><span>Uygulamayı güncelle</span>
+            <span
+              v-if="bekleyenSurum"
+              class="ml-auto rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800"
+              data-test="menu-yeni-surum"
+              >Yeni sürüm</span
+            >
           </button>
         </section>
         <button type="button" class="finans-menu-cikis" data-test="menu-cikis" @click="cikis">

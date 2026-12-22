@@ -1,3 +1,4 @@
+import { ref } from 'vue'
 import type { Router } from 'vue-router'
 import { finansApi } from '@/api/finans'
 
@@ -22,6 +23,41 @@ const ACIK_KATMANLAR =
   '.p-dialog-mask, .p-overlay-mask, .p-select-overlay, .p-datepicker-panel, .p-popover'
 
 type Depo = Pick<Storage, 'getItem' | 'setItem'>
+
+/** Sunucuda bulunan, bu derlemeden yeni sürüm (yoksa null). Menü ve Profil "Güncelle"de gösterir. */
+export const bekleyenSurum = ref<string | null>(null)
+
+/** Bu derlemenin sürümü (yerelde boş) */
+export function istemciSurumu(): string {
+  return __SURUM__
+}
+
+/** Sunucunun sürümünü sorar; yeni sürüm varsa `bekleyenSurum`'a yazar ve döndürür */
+export async function surumuDenetle(): Promise<string | null> {
+  const sunucu = await finansApi.surum()
+  if (yeniSurumMu(sunucu, istemciSurumu())) bekleyenSurum.value = sunucu ?? null
+
+  return sunucu ?? null
+}
+
+/**
+ * Kullanıcının "Güncelle" komutu: service worker'ı yeniler, döngü korumasını sıfırlar ve sayfayı sunucudan
+ * yeniden yükler (index.html önbelleğe alınmaz; yeni sürümün dosyaları gelir).
+ */
+export async function uygulamayiGuncelle(): Promise<void> {
+  try {
+    const kayitlar = (await navigator.serviceWorker?.getRegistrations()) ?? []
+    await Promise.all(kayitlar.map((k) => k.update().catch(() => undefined)))
+  } catch {
+    // Service worker yok / izin yok: yalnız yeniden yükleme yeter.
+  }
+  try {
+    window.sessionStorage.removeItem(ANAHTAR)
+  } catch {
+    // Depolama kapalı.
+  }
+  window.location.reload()
+}
 
 /** Sunucuda bu derlemeden farklı bir sürüm var mı (biri bilinmiyorsa hayır) */
 export function yeniSurumMu(sunucu: string | null | undefined, istemci: string): boolean {
@@ -82,7 +118,7 @@ function oturumDeposu(): Depo | null {
 
 /** main.ts'te bir kez çağrılır */
 export function surumDenetiminiKur(router: Router): void {
-  const istemci = __SURUM__
+  const istemci = istemciSurumu()
   const etkin = !import.meta.env.DEV && istemci !== ''
   let bekleyen: string | null = null
   let sonDenetim = Date.now()
@@ -111,6 +147,7 @@ export function surumDenetiminiKur(router: Router): void {
       const sunucu = await finansApi.surum()
       if (yeniSurumMu(sunucu, istemci)) {
         bekleyen = sunucu
+        bekleyenSurum.value = sunucu
         uygunsaYenile()
       }
     } catch {

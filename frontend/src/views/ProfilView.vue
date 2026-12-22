@@ -11,6 +11,7 @@ import FormAlani from '@/components/FormAlani.vue'
 import KisiResmi from '@/components/KisiResmi.vue'
 import KurtarmaKodlariKarti from '@/components/KurtarmaKodlariKarti.vue'
 import SayfaBasligi from '@/components/SayfaBasligi.vue'
+import SurumKarti from '@/components/SurumKarti.vue'
 import UygulamaKurKarti from '@/components/UygulamaKurKarti.vue'
 import UygulamaPenceresi from '@/components/UygulamaPenceresi.vue'
 import { finansApi } from '@/api/finans'
@@ -212,6 +213,8 @@ async function cikis(): Promise<void> {
     </UygulamaPenceresi>
 
     <UygulamaKurKarti />
+
+    <SurumKarti />
 
     <KurtarmaKodlariKarti v-if="auth.yonetici" />
 
