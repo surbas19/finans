@@ -151,14 +151,31 @@ describe('İşlem özeti (o gün → bugün)', () => {
     expect(w.find('[data-test="ozet-sil"]').exists()).toBe(true)
   })
 
-  it('karşılaştırılmayan kayıtta (temettü) yalnız bilgi ve not', async () => {
-    const i = islem({ tur: 'temettu', tutar: 450, stopaj: 50, brut: 500, not: 'Mayıs ödemesi' })
+  it('temettüde fark yok; pay sayısı, pay başına, brüt, stopaj, net ve not', async () => {
+    const i = islem({
+      tur: 'temettu',
+      tutar: 450,
+      stopaj: 50,
+      brut: 500,
+      lot: 200,
+      hisse_basi: 2.5,
+      not: 'Mayıs ödemesi',
+    })
     const w = await kur(
       i,
       yanit(i, { karsilastirilir: false, o_gun: null, bugun: null, fark: null }),
     )
     expect(w.find('[data-test="ozet-fark"]').exists()).toBe(false)
-    expect(w.get('[data-test="ozet-sade"]').text()).toContain('Net ₺450')
+    const satirlar = w.findAll('[data-test="ozet-temettu"] dt').map((d) => d.text())
+    const degerler = w.findAll('[data-test="ozet-temettu"] dd').map((d) => d.text())
+    expect(satirlar).toEqual([
+      'Pay sayısı',
+      'Pay başına temettü (brüt)',
+      'Brüt',
+      'Stopaj',
+      'Yatan (net)',
+    ])
+    expect(degerler).toEqual(['200', '₺2,50', '₺500', '−₺50', '₺450'])
     expect(w.get('[data-test="ozet-not"]').text()).toContain('Mayıs ödemesi')
   })
 })

@@ -59,6 +59,8 @@ const yatan = (id: number, alan: Partial<Islem> = {}): Islem =>
     tutar: 1020,
     stopaj: 180,
     brut: 1200,
+    lot: 1500,
+    hisse_basi: 0.8,
     tarih: '2026-09-01',
     not: null,
     no: `İ-${id}`,
@@ -101,7 +103,7 @@ describe('Temettü sayfası', () => {
     expect(kart.get('[data-test="temettu-gun"]').text()).toContain('3 gün')
     expect(kart.get('[data-test="temettu-net"]').text()).toContain('4.248')
     const ayrinti = kart.get('[data-test="temettu-ayrinti"]').text()
-    expect(ayrinti).toContain('500 lot')
+    expect(ayrinti).toContain('500 pay · pay başına ₺9,44')
     expect(ayrinti).toContain('%2,8')
     expect(ayrinti).toContain('472')
     // Yatanlar: gerçek temettü işlemi, tutarı ve bu yılın toplamı görünür; "Yattı" düğmesi yok
@@ -110,6 +112,7 @@ describe('Temettü sayfası', () => {
     const satir = yatanlar.get('[data-test="islem-karti"]').text()
     expect(satir).toContain('ASELS')
     expect(satir).toContain('1.020')
+    expect(satir).toContain('1.500 pay · pay başına ₺0,80')
     expect(satir).toContain('Yatırım')
     expect(yatanlar.get('[data-test="temettu-bu-yil"]').text()).toContain('1.020')
     w.unmount()

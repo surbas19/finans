@@ -45,7 +45,7 @@ const ayrinti = computed((): string | null => {
         .join(' ')
     case 'temettu':
       return o.kayit.lot !== null
-        ? `${miktar(o.kayit.lot)} lot · ${o.kayit.hesap_ad}`
+        ? `${miktar(o.kayit.lot)} pay · ${o.kayit.hesap_ad}`
         : o.kayit.hesap_ad
     case 'borc':
     case 'alacak':

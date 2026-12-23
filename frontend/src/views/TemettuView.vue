@@ -16,7 +16,7 @@ import { tl } from '@/utils/bicim'
 
 /**
  * Portföy → Temettü: önceden planlanan temettüler (yaklaşan en üstte; ödeme gününe 3 gün kalan ve günü geçenler amber
- * rozetli). Her kartta hisse, lot, temettü oranı ve yatacak net para; "Yattı" gerçek temettüye çevirir. Altta yatanlar:
+ * rozetli). Her kartta hisse, pay sayısı, pay başına, temettü oranı ve yatacak net para; "Yattı" gerçek temettüye çevirir. Altta yatanlar:
  * bütün temettü işlemleri (plandan ya da hisse satırından doğrudan girilen), satıra dokununca işlem özeti.
  */
 const confirm = useConfirm()
@@ -122,7 +122,7 @@ function sil(p: TemettuPlani): void {
             v-if="!veri.bekleyenler.length"
             kucuk
             baslik="Planlı temettü yok"
-            aciklama="Hisse başı temettü tutarı ve ödeme tarihini girin; günü yaklaşınca Özet'te hatırlatılır."
+            aciklama="Pay başına temettü tutarını ve ödeme tarihini girin; günü yaklaşınca Özet'te hatırlatılır."
             ikon="pi pi-calendar"
           />
           <TemettuKarti

@@ -114,6 +114,8 @@ class TemettuPlaniTest extends TestCase
         $this->assertCount(1, $liste['yatanlar']);
         $this->assertEquals(4248, $liste['yatanlar'][0]['tutar']);
         $this->assertEquals(472, $liste['yatanlar'][0]['stopaj']);
+        $this->assertEquals(500, $liste['yatanlar'][0]['lot']);
+        $this->assertEquals(9.44, $liste['yatanlar'][0]['hisse_basi']);
     }
 
     public function test_yatanlar_dogrudan_girilen_temettuyu_de_verir_silinince_kalkar_hesap_disi_olani_vermez(): void

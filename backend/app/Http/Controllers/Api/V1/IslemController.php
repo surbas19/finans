@@ -11,6 +11,7 @@ use App\Models\Varlik;
 use App\Services\Portfoy\IslemOzeti;
 use App\Services\Portfoy\PortfoyHesabi;
 use App\Services\Portfoy\TemettuKaydi;
+use App\Services\Portfoy\TemettuPaylari;
 use App\Services\Portfoy\YetersizMiktar;
 use App\Support\Bicim;
 use Illuminate\Http\JsonResponse;
@@ -28,7 +29,7 @@ class IslemController extends Controller
 {
     public function __construct(private PortfoyHesabi $portfoy) {}
 
-    public function index(Request $request): JsonResponse
+    public function index(Request $request, TemettuPaylari $paylar): JsonResponse
     {
         $veri = $request->validate([
             'hesap_id' => ['nullable', 'integer'],
@@ -40,10 +41,12 @@ class IslemController extends Controller
             ->when($veri['varlik_id'] ?? null, fn ($q, $id) => $q->where('varlik_id', $id))
             ->with(['varlik', 'hesap'])
             ->orderByDesc('tarih')->orderByDesc('id')->limit(1000)->get();
+        $pay = $paylar->bul($islemler);
 
         return response()->json([
             'islemler' => $islemler->map(fn (Islem $i): array => [
                 ...$i->ozet(),
+                ...$pay[$i->id] ?? [],
                 'varlik' => $i->varlik->ozet(),
                 'hesap_ad' => $i->hesap->ad,
             ]),

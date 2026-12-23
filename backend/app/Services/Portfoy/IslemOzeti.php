@@ -5,6 +5,7 @@ namespace App\Services\Portfoy;
 use App\Enums\IslemTuru;
 use App\Models\Islem;
 use App\Models\Varlik;
+use Illuminate\Support\Collection;
 
 /**
  * Tek bir alım / satım işleminin "o gün → bugün" özeti (işlem listesinde dokununca açılan kart).
@@ -21,7 +22,7 @@ class IslemOzeti
     /** USD/TRY kuru: aynı istekte bir kez okunur (tasarruf listesi gibi çok kalemli hesaplarda) */
     private float|false|null $usd = false;
 
-    public function __construct(private PortfoyHesabi $portfoy) {}
+    public function __construct(private PortfoyHesabi $portfoy, private TemettuPaylari $paylar) {}
 
     /**
      * @return array<string, mixed>
@@ -42,6 +43,7 @@ class IslemOzeti
         return [
             'islem' => [
                 ...$islem->ozet(),
+                ...$this->paylar->bul(new Collection([$islem]))[$islem->id] ?? [],
                 'varlik' => $varlik->ozet(),
                 'hesap_ad' => $islem->hesap->ad,
             ],

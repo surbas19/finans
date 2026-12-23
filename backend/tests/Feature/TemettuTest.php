@@ -239,4 +239,33 @@ class TemettuTest extends TestCase
         $this->deleteJson("/api/v1/islemler/{$id}")->assertForbidden();
         $this->assertSame(2, Islem::whereNotNull('aktarim_kodu')->count());
     }
+
+    public function test_pay_sayisi_odeme_anindaki_adet_pay_basina_brutten_uc_listede_ve_ozette_ayni(): void
+    {
+        $this->alis(300, 10, '2026-09-01');
+        $this->alis(100, null, '2026-09-15');
+        $ilk = $this->gir('temettu', 900, '2026-10-01', ['komisyon' => 100])->assertCreated()->json('islem.id');
+        // Sonraki bedelsiz, alış ve satış ilk temettünün pay sayısını değiştirmez
+        $this->gir('bedelsiz', 100, '2026-10-10')->assertCreated();
+        $this->alis(200, 12, '2026-10-20');
+        $this->gir('satis', 500, '2026-10-25', ['birim_fiyat' => 12])->assertCreated();
+        // Stopaj girilmedi: pay başına net
+        $ikinci = $this->gir('temettu', 250, '2026-11-01')->assertCreated()->json('islem.id');
+
+        $kaynaklar = [
+            $this->getJson('/api/v1/islemler')->assertOk()->json('islemler'),
+            $this->getJson("/api/v1/hesaplar/{$this->hesap->id}")->assertOk()->json('islemler'),
+            $this->getJson('/api/v1/temettu-planlari')->assertOk()->json('yatanlar'),
+            [$this->getJson("/api/v1/islemler/{$ilk}/ozet")->assertOk()->json('islem'), $this->getJson("/api/v1/islemler/{$ikinci}/ozet")->assertOk()->json('islem')],
+        ];
+        foreach ($kaynaklar as $liste) {
+            $satir = collect($liste)->keyBy('id');
+            $this->assertEquals(400, $satir[$ilk]['lot']);
+            $this->assertEquals(2.5, $satir[$ilk]['hisse_basi']);
+            $this->assertEquals(500, $satir[$ikinci]['lot']);
+            $this->assertEquals(0.5, $satir[$ikinci]['hisse_basi']);
+        }
+        // Temettü olmayan işlemde alan yok
+        $this->assertArrayNotHasKey('lot', collect($kaynaklar[0])->firstWhere('tur', 'alis'));
+    }
 }

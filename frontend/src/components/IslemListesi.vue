@@ -106,6 +106,13 @@ function ayrinti(i: Islem): string | null {
     : `${birim} · fiyat bilinmiyor`
 }
 
+/** Temettü: "500 pay · pay başına ₺9,44" (stopaj girilmediyse net); adet bilinmiyorsa yok */
+function payMetni(i: Islem): string | null {
+  if (i.tur !== 'temettu' || !i.lot) return null
+
+  return `${miktar(i.lot)} pay · pay başına ${fiyat(i.hisse_basi)}${i.stopaj ? '' : ' net'}`
+}
+
 /** Satırın alt yazısı: (telefonda tarih) · ayrıntı · komisyon · hesap */
 function ayrintiMetni(i: Islem, tarihli: boolean): string {
   return [
@@ -167,6 +174,12 @@ function ayrintiMetni(i: Islem, tarihli: boolean): string {
                     :ad="s.islem.varlik.ad"
                   />
                 </span>
+                <span
+                  v-if="payMetni(s.islem)"
+                  class="mt-1 block text-xs font-medium text-surface-700 tabular-nums"
+                  data-test="temettu-pay"
+                  >{{ payMetni(s.islem) }}</span
+                >
                 <span class="mt-1 line-clamp-2 text-xs text-surface-500 tabular-nums">
                   {{ ayrintiMetni(s.islem, false) }}
                 </span>
@@ -241,6 +254,9 @@ function ayrintiMetni(i: Islem, tarihli: boolean): string {
                 />
               </span>
               <span class="mt-0.5 block truncate text-xs text-surface-500">
+                <span v-if="payMetni(s.islem)" class="font-medium text-surface-700"
+                  >{{ payMetni(s.islem) }} ·
+                </span>
                 {{ ayrintiMetni(s.islem, false) }}
               </span>
               <span v-if="s.islem.not" class="mt-0.5 block truncate text-xs text-surface-400">

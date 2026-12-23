@@ -51,16 +51,35 @@ const miktarMetni = computed(() =>
   islem.value ? `${miktar(islem.value.miktar)} ${islem.value.varlik?.birim ?? ''}`.trim() : '',
 )
 
-/** Karşılaştırılmayan kayıtta (nakit, BES, temettü, bedelsiz) tek satırlık bilgi */
+/** Temettü: pay sayısı, pay başına, brüt, stopaj ve net (adet bilinmiyorsa pay satırları yok) */
+const temettuSatirlari = computed<{ ad: string; deger: string }[]>(() => {
+  const i = islem.value
+  if (i?.tur !== 'temettu') return []
+
+  return [
+    ...(i.lot
+      ? [
+          { ad: 'Pay sayısı', deger: miktar(i.lot) },
+          {
+            ad: `Pay başına temettü${i.stopaj ? ' (brüt)' : ' (net)'}`,
+            deger: fiyat(i.hisse_basi),
+          },
+        ]
+      : []),
+    ...(i.stopaj
+      ? [
+          { ad: 'Brüt', deger: tl(i.brut) },
+          { ad: 'Stopaj', deger: `−${tl(i.stopaj)}` },
+        ]
+      : []),
+  ]
+})
+
+/** Karşılaştırılmayan kayıtta (nakit, BES, bedelsiz) tek satırlık bilgi */
 const sadeBilgi = computed(() => {
   const i = islem.value
   if (!i) return ''
   if (i.tur === 'bedelsiz') return `Bedelsiz ${yuzde(i.oran_yuzde)} · maliyet aynı`
-  if (i.tur === 'temettu') {
-    return i.stopaj
-      ? `Net ${tl(i.tutar)} · brüt ${tl(i.brut)} · stopaj ${tl(i.stopaj)}`
-      : `Net ${tl(i.tutar)}`
-  }
 
   return `Tutar ${tl(i.tutar)}`
 })
@@ -185,6 +204,29 @@ function silmeyiSor(): void {
           >
         </section>
       </template>
+
+      <dl
+        v-else-if="islem?.tur === 'temettu'"
+        class="kart grid grid-cols-[1fr_auto] gap-y-1.5 p-4 text-sm"
+        data-test="ozet-temettu"
+      >
+        <template v-for="s in temettuSatirlari" :key="s.ad">
+          <dt class="text-surface-600">{{ s.ad }}</dt>
+          <dd class="ps-3 text-right font-semibold text-surface-900 tabular-nums">{{ s.deger }}</dd>
+        </template>
+        <dt
+          class="font-bold text-surface-900"
+          :class="temettuSatirlari.length ? 'border-t border-surface-200 pt-2' : ''"
+        >
+          Yatan (net)
+        </dt>
+        <dd
+          class="ps-3 text-right font-extrabold text-green-700 tabular-nums"
+          :class="temettuSatirlari.length ? 'border-t border-surface-200 pt-2' : ''"
+        >
+          {{ tl(islem.tutar) }}
+        </dd>
+      </dl>
 
       <section v-else class="kart p-4 text-sm font-semibold text-surface-800" data-test="ozet-sade">
         {{ sadeBilgi }}

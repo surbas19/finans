@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import Button from 'primevue/button'
 import TemettuYattiDialog from '@/components/TemettuYattiDialog.vue'
 import { finansApi, type TemettuPlani } from '@/api/finans'
-import { bugun, sayi, tl } from '@/utils/bicim'
+import { bugun, miktar, sayi, tl } from '@/utils/bicim'
 
 /**
  * Portföy Özet'in tepesindeki temettü şeridi: bekleyen planlı temettünün ödeme gününe 3 gün ve altı kala "N gün sonra",
@@ -87,7 +87,7 @@ function baslik(p: TemettuPlani): string {
         >
       </div>
       <p class="text-xs text-amber-900">
-        {{ p.lot }} lot · yatacak net {{ tl(p.net)
+        {{ miktar(p.lot) }} pay · yatacak net {{ tl(p.net)
         }}<template v-if="p.oran_yuzde !== null"> · oran %{{ sayi(p.oran_yuzde) }}</template>
       </p>
       <div class="mt-1 flex gap-2">

@@ -10,6 +10,7 @@ use App\Models\Islem;
 use App\Models\TemettuPlani;
 use App\Models\Varlik;
 use App\Services\Portfoy\PortfoyHesabi;
+use App\Services\Portfoy\TemettuPaylari;
 use App\Services\Portfoy\TemettuPlanlari;
 use App\Support\Kurus;
 use Illuminate\Http\JsonResponse;
@@ -25,7 +26,7 @@ use Illuminate\Validation\ValidationException;
  */
 class TemettuPlaniController extends Controller
 {
-    public function __construct(private TemettuPlanlari $planlar, private PortfoyHesabi $portfoy) {}
+    public function __construct(private TemettuPlanlari $planlar, private PortfoyHesabi $portfoy, private TemettuPaylari $paylar) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -33,12 +34,13 @@ class TemettuPlaniController extends Controller
             ->orderBy('tarih')->orderBy('id')->get()->map(fn (TemettuPlani $p): array => $this->planlar->ozet($p));
         $yatan = Islem::whereIn('hesap_id', Hesap::erisilebilir($request->user())->select('id'))->where('tur', IslemTuru::Temettu)
             ->with(['varlik', 'hesap'])->orderByDesc('tarih')->orderByDesc('id')->get();
+        $paylar = $this->paylar->bul($yatan);
         $buYil = $yatan->filter(fn (Islem $i): bool => ($i->dahil ?? true) && $i->tarih->year === now()->year)
             ->sum(fn (Islem $i): int => Kurus::kurus(number_format($i->miktar, 2, '.', '')));
 
         return response()->json([
             'bekleyenler' => $bekleyen,
-            'yatanlar' => $yatan->map(fn (Islem $i): array => [...$i->ozet(), 'varlik' => $i->varlik->ozet(), 'hesap_ad' => $i->hesap->ad]),
+            'yatanlar' => $yatan->map(fn (Islem $i): array => [...$i->ozet(), ...$paylar[$i->id], 'varlik' => $i->varlik->ozet(), 'hesap_ad' => $i->hesap->ad]),
             // Bu yıl yatan net toplam (genel toplama dahil edilmeyen işlem sayılmaz)
             'yatan_bu_yil' => Kurus::tl($buYil),
             'toplam_net' => round((float) $bekleyen->sum('net'), 2),

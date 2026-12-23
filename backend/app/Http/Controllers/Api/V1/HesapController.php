@@ -10,6 +10,7 @@ use App\Models\PozisyonAyari;
 use App\Models\Varlik;
 use App\Services\Portfoy\PortfoyHesabi;
 use App\Services\Portfoy\PozisyonAktarimi;
+use App\Services\Portfoy\TemettuPaylari;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -43,18 +44,18 @@ class HesapController extends Controller
     /**
      * Hesabın varlıkları (pozisyonlar) ve işlem geçmişi.
      */
-    public function show(Request $request, Hesap $hesap): JsonResponse
+    public function show(Request $request, Hesap $hesap, TemettuPaylari $paylar): JsonResponse
     {
         Gate::authorize('view', $hesap);
         $portfoy = $this->portfoy->hesapla($request->user(), $hesap->id);
+        $islemler = Islem::where('hesap_id', $hesap->id)->with('varlik')->orderByDesc('tarih')->orderByDesc('id')->get();
+        $pay = $paylar->bul($islemler);
 
         return response()->json([
             'hesap' => $portfoy['hesaplar'][0],
             'pozisyonlar' => $portfoy['pozisyonlar'],
             'dagilim' => $portfoy['dagilim'],
-            'islemler' => Islem::where('hesap_id', $hesap->id)->with('varlik')
-                ->orderByDesc('tarih')->orderByDesc('id')->get()
-                ->map(fn (Islem $i): array => [...$i->ozet(), 'varlik' => $i->varlik->ozet()]),
+            'islemler' => $islemler->map(fn (Islem $i): array => [...$i->ozet(), ...$pay[$i->id] ?? [], 'varlik' => $i->varlik->ozet()]),
         ]);
     }
 

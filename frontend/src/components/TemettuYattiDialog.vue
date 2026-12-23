@@ -7,7 +7,7 @@ import FormAlani from '@/components/FormAlani.vue'
 import UygulamaPenceresi from '@/components/UygulamaPenceresi.vue'
 import { finansApi, type TemettuPlani } from '@/api/finans'
 import { useFormGonder } from '@/composables/useFormGonder'
-import { tl } from '@/utils/bicim'
+import { miktar, tl } from '@/utils/bicim'
 
 /**
  * "Yattı": planı gerçek temettüye çevirir. Net tutar hesaplananla dolu gelir; bankanın hesaba yatırdığı tutar farklıysa
@@ -54,8 +54,8 @@ async function kaydet(): Promise<void> {
       @submit.prevent="kaydet"
     >
       <p class="text-sm text-surface-600">
-        <strong>{{ plan.varlik.kod }}</strong> · {{ plan.lot }} lot · {{ plan.hesap_ad }} hesabına
-        yatan net tutarı onaylayın.
+        <strong>{{ plan.varlik.kod }}</strong> · {{ miktar(plan.lot) }} pay ·
+        {{ plan.hesap_ad }} hesabına yatan net tutarı onaylayın.
       </p>
       <FormAlani
         etiket="Yatan net tutar (TL)"
