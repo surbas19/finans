@@ -2,7 +2,7 @@
 import AkiskanTutar from '@/components/AkiskanTutar.vue'
 import KartEtiketi from '@/components/aile/KartEtiketi.vue'
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import Accordion from 'primevue/accordion'
 import AccordionContent from 'primevue/accordioncontent'
 import AccordionHeader from 'primevue/accordionheader'
@@ -38,7 +38,7 @@ import { useSonIstek } from '@/composables/useSonIstek'
 import { useAuthStore } from '@/stores/auth'
 import { useAileStore } from '@/stores/aile'
 import { bugun, sayi, tarih, tl } from '@/utils/bicim'
-import { buAy, donemEtiketi } from '@/utils/donem'
+import { buAy, donemEtiketi, gecerliDonem } from '@/utils/donem'
 import { kartRengiCss } from '@/utils/kartRengi'
 
 /**
@@ -48,8 +48,19 @@ import { kartRengiCss } from '@/utils/kartRengi'
 const aile = useAileStore()
 const auth = useAuthStore()
 const router = useRouter()
+const route = useRoute()
 const sonIstek = useSonIstek()
-const donem = ref(buAy())
+/** `?ay=`: menü takviminden gelinen ay */
+const adrestekiAy = (): string | null => {
+  const ay = String(route.query.ay ?? '')
+
+  return gecerliDonem(ay) ? ay : null
+}
+const donem = ref(adrestekiAy() ?? buAy())
+watch(
+  () => route.query.ay,
+  () => (donem.value = adrestekiAy() ?? donem.value),
+)
 const ozet = ref<AylikOzet | null>(null)
 const yuklemeHatasi = ref(false)
 const kaynaklar = ref<GelirKaynagi[]>([])

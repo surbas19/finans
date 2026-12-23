@@ -80,6 +80,16 @@ export function tarih(deger: string | null | undefined): string {
   return d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' })
 }
 
+/** Grafik ekseni (telefonda etiketler çakışmasın): "22 Eyl"; bir yılı aşan aralıkta "Eyl 2026" */
+export function eksenTarihi(deger: string | null | undefined, uzunAralik = false): string {
+  if (!deger) return ''
+
+  return new Date(`${deger.slice(0, 10)}T00:00:00`).toLocaleDateString(
+    'tr-TR',
+    uzunAralik ? { month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' },
+  )
+}
+
 /** ISO → "13.11.2026 14:05" */
 export function tarihSaat(deger: string | null | undefined): string {
   if (!deger) return '—'

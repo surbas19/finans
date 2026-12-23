@@ -17,6 +17,7 @@
 - [ ] TCMB döviz yedeği
 
 ## Son tamamlananlar
+- (2026-12-23) Arayüz incelemesi ve 5 hata ([planlar/arayuz-inceleme.md](planlar/arayuz-inceleme.md)): Defter koyu temada okunur, Varlıklarım'da fazladan "K/Z —" yok, telefonda grafik tarihleri çakışmıyor ("22 Eyl"), alt çubukta tek sekme seçili, menü takviminde güne dokununca o ayın özeti. Testler: arka uç 345, ön yüz 275.
 - (2026-12-22) "Uygulamayı güncelle" komutu: telefonda Menü → Hesap'ta (yeni sürüm rozeti) ve Profil → Uygulama kartında (sürüm, Güncelle, ana ekran simgesi yönergesi).
 - (2026-12-20) Simge adreslerine sürüm (`?v=2`): telefonların eski simgeyi önbellekten göstermesi giderildi.
 - (2026-12-20) Açılış animasyonu "Merkezden nabız" (4 seçenekten 2.): nokta atar, dalga yayılır, bütçe halkası yaylanarak oturur, zemin açılır, ad belirir; 1 sn (en az süre 1200 → 1000 ms).

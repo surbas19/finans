@@ -5,6 +5,11 @@
 ## Yayın bekleyenler
 Yayın bekleyen yok. Canlı sürüm: yeni Finans sürümü (2026-12-20); önceki sürüm etiketi `canli-2026-12-19` (`c88b41a`), geri dönüş için.
 
+## Para takvimi + yaşayan halka ([planlar/arayuz-inceleme.md](planlar/arayuz-inceleme.md))
+İstek (2026-12-23): inceleme sonrası hatalar düzeltildi; ana sayfa ve para takvimi için 5 tasarım gösterilecek, kullanıcı seçecek.
+
+**Sıradaki adım:** 5 tasarım panosu (artifact) → kullanıcının seçimi → plan ve uygulama.
+
 ## Ekstre profilleri ([planlar/ekstre-profilleri.md](planlar/ekstre-profilleri.md))
 İstek: Garanti BBVA ve Yapı Kredi ekstreleri 0 satır okuyor (tarih ay adıyla, CP1254 karakterler, banka etiketleri). Plan: normalizasyon → banka tanıma → banka profilleri → mutabakat → teşhis; ayrıca fatura dönemi = kesim ayı, asgari = borç × kart oranı (varsayılan %40).
 

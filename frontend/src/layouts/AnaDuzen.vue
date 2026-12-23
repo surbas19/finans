@@ -9,6 +9,7 @@ import UygulamaPenceresi from '@/components/UygulamaPenceresi.vue'
 import { gecisYonu, sayfaAnahtari } from '@/composables/useSayfaYonu'
 import { useOzelBaslik } from '@/composables/useSayfaBasligi'
 import { useAuthStore } from '@/stores/auth'
+import { tarihtenDonem } from '@/utils/donem'
 import { bekleyenSurum, surumuDenetle, uygulamayiGuncelle } from '@/utils/surumDenetimi'
 
 /** Ev ve Portföy sayfaları için ortak kabuk. Alan navigasyonu masaüstü rayında, telefonda alt çubuk + sayfa menüsündedir. */
@@ -110,6 +111,11 @@ function sayfaAktifMi(ad: string): boolean {
   return simdiki === ad
 }
 
+/** Alt çubukta aynı anda tek sekme seçilidir: hesap sayfaları Portföy bölümünde olsa da "Hesaplar"ı yakar */
+const altHesaplarAktif = computed(() => sayfaAktifMi('hesaplar'))
+const altPortfoyAktif = computed(
+  () => !altHesaplarAktif.value && (bolum.value === 'portfoy' || bolum.value === 'izleme'),
+)
 const menuBolumuAktif = computed(() => bolum.value === 'profil' || bolum.value === 'yonetim')
 
 /**
@@ -188,6 +194,16 @@ async function cikis(): Promise<void> {
   menuAcik.value = false
   await auth.cikis()
   await router.push({ name: 'giris' })
+}
+
+/** Menü takviminde güne dokununca o günün ayının özeti açılır */
+function gunSec(tarih: Date): void {
+  seciliTarih.value = tarih
+  menuAcik.value = false
+  const ay = tarihtenDonem(tarih)
+  // Adres zaten bu aydaysa (çarkla başka aya geçilmiş olabilir) gezinme olmaz: sayfa yeniden kurulur
+  if (route.name === 'aile' && route.query.ay === ay) yenileme.value++
+  else void router.push({ name: 'aile', query: { ay } })
 }
 
 function menudenGit(ad: string): void {
@@ -322,8 +338,8 @@ function menudenGit(ad: string): void {
       </RouterLink>
       <RouterLink
         :to="{ name: 'ozet' }"
-        :class="{ 'finans-alt-secili': bolum === 'portfoy' || bolum === 'izleme' }"
-        :aria-current="bolum === 'portfoy' || bolum === 'izleme' ? 'page' : undefined"
+        :class="{ 'finans-alt-secili': altPortfoyAktif }"
+        :aria-current="altPortfoyAktif ? 'page' : undefined"
       >
         <i class="pi pi-chart-line" /><span>Portföy</span>
       </RouterLink>
@@ -339,8 +355,8 @@ function menudenGit(ad: string): void {
       </button>
       <RouterLink
         :to="{ name: 'hesaplar' }"
-        :class="{ 'finans-alt-secili': ['hesaplar', 'hesap'].includes(String(route.name)) }"
-        :aria-current="['hesaplar', 'hesap'].includes(String(route.name)) ? 'page' : undefined"
+        :class="{ 'finans-alt-secili': altHesaplarAktif }"
+        :aria-current="altHesaplarAktif ? 'page' : undefined"
       >
         <i class="pi pi-wallet" /><span>Hesaplar</span>
       </RouterLink>
@@ -387,11 +403,9 @@ function menudenGit(ad: string): void {
                 'finans-takvim-secili': gun.secili,
                 'finans-takvim-bugun': gun.bugun && !gun.secili,
               }"
-              :aria-label="
-                new Intl.DateTimeFormat('tr-TR', { dateStyle: 'full' }).format(gun.tarih)
-              "
+              :aria-label="`${new Intl.DateTimeFormat('tr-TR', { dateStyle: 'full' }).format(gun.tarih)}: ayın özetini aç`"
               :aria-pressed="gun.secili"
-              @click="seciliTarih = gun.tarih"
+              @click="gunSec(gun.tarih)"
             >
               {{ gun.gun }}
             </button>

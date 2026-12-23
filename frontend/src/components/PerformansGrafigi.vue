@@ -7,7 +7,7 @@ import Skeleton from 'primevue/skeleton'
 import DegisimEtiketi from '@/components/DegisimEtiketi.vue'
 import { finansApi, type PerformansNoktasi } from '@/api/finans'
 import { useSonIstek } from '@/composables/useSonIstek'
-import { isaretliTl, tarih, tl } from '@/utils/bicim'
+import { eksenTarihi, isaretliTl, tarih, tl } from '@/utils/bicim'
 import { donemKz } from '@/utils/performans'
 
 /**
@@ -94,6 +94,14 @@ const data = computed(() => {
   }
 })
 
+/** Bir yılı aşan geçmişte eksende gün yerine ay ve yıl yazar */
+const uzunAralik = computed(() => {
+  const g = gecmis.value ?? []
+  if (g.length < 2) return false
+
+  return Date.parse(g[g.length - 1]!.tarih) - Date.parse(g[0]!.tarih) > 370 * 86_400_000
+})
+
 const options = computed(() => {
   const metin = css('--p-surface-500', '#64748b')
   const cizgi = css('--p-surface-200', '#e2e8f0')
@@ -123,7 +131,14 @@ const options = computed(() => {
     },
     scales: {
       x: {
-        ticks: { color: metin, font: yazi, maxTicksLimit: 5, maxRotation: 0 },
+        ticks: {
+          color: metin,
+          font: yazi,
+          maxTicksLimit: 5,
+          maxRotation: 0,
+          autoSkipPadding: 12,
+          callback: (sira: number) => eksenTarihi(gecmis.value?.[sira]?.tarih, uzunAralik.value),
+        },
         grid: { display: false },
       },
       y: {

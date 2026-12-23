@@ -71,6 +71,9 @@ describe('VarlikAkordiyonu', () => {
     const altin = w.get('[data-test="varlik-grubu-altin"]').text()
     expect(altin).toContain('₺400')
     expect(altin).toContain('2 varlık')
+    // K/Z biliniyorsa altına ayrıca "K/Z —" yazılmaz
+    expect(altin).toContain('+₺100')
+    expect(altin).not.toContain('K/Z —')
     expect(w.get('[data-test="varlik-grubu-doviz"]').text()).toContain('K/Z —')
     expect(w.get('[data-test="varlik-grubu-hisse"]').text()).toContain('₺0')
     const kripto = w.get('[data-test="varlik-grubu-kripto"]')

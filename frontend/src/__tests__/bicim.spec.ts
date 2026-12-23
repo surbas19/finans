@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import DegisimEtiketi from '@/components/DegisimEtiketi.vue'
-import { bugun, degisimRengi, fiyat, isaretliTl, miktar, neZaman, tl, yuzde } from '@/utils/bicim'
+import {
+  bugun,
+  degisimRengi,
+  eksenTarihi,
+  fiyat,
+  isaretliTl,
+  miktar,
+  neZaman,
+  tl,
+  yuzde,
+} from '@/utils/bicim'
 
 // Intl çıktısındaki bölünmez boşlukları sadeleştirir
 const sade = (metin: string) => metin.replace(/ | /g, ' ')
@@ -39,6 +49,12 @@ describe('bicim', () => {
     expect(degisimRengi(2)).toBe('text-emerald-600')
     expect(degisimRengi(-2)).toBe('text-red-600')
     expect(degisimRengi(null)).toBe('text-surface-500')
+  })
+
+  it('grafik ekseni tarihi kısa: gün + ay, uzun aralıkta ay + yıl', () => {
+    expect(eksenTarihi('2026-09-22')).toBe('22 Eyl')
+    expect(eksenTarihi('2026-09-22', true)).toBe('Eyl 2026')
+    expect(eksenTarihi(undefined)).toBe('')
   })
 
   it('ne zaman ve bugün (yerel saat)', () => {

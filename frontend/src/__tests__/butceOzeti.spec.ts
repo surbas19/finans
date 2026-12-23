@@ -7,6 +7,12 @@ import ToastService from 'primevue/toastservice'
 import type { AylikOzet } from '@/api/aile'
 
 const ozet = vi.fn<(ay: string) => Promise<unknown>>()
+const rota = vi.hoisted(() => ({ query: {} as Record<string, string> }))
+vi.mock('vue-router', async (asil) => ({
+  ...(await asil<typeof import('vue-router')>()),
+  useRoute: () => rota,
+  useRouter: () => ({ push: vi.fn<() => void>() }),
+}))
 vi.mock('@/api/aile', async (asil) => ({
   ...(await asil<typeof import('@/api/aile')>()),
   aileApi: {
@@ -148,6 +154,30 @@ describe('Bütçe aylık özeti', () => {
     expect(sayfa.get('[data-test="tasarruf-bolumu"]').text()).toContain('Gram altın')
     expect(sayfa.get('[data-test="tasarruf-yap"]').text()).toContain('Tasarruf yap')
     sayfa.unmount()
+  })
+
+  it('adresteki ay açılır (menü takvimi); geçersizse içinde bulunulan ay', async () => {
+    const { buAy } = await import('@/utils/donem')
+    const { default: AileOzetView } = await import('@/views/aile/AileOzetView.vue')
+    for (const [ay, beklenen] of [
+      ['2026-10', '2026-10'],
+      ['bozuk', buAy()],
+    ] as const) {
+      ozet.mockClear()
+      ozet.mockResolvedValue(ornek())
+      rota.query = { ay }
+      setActivePinia(createPinia())
+      const sayfa = mount(AileOzetView, {
+        global: {
+          plugins: [PrimeVue, ConfirmationService, ToastService],
+          stubs: { RouterLink: { template: '<a><slot /></a>' }, VeriGrafigi: true },
+        },
+      })
+      await flushPromises()
+      expect(ozet).toHaveBeenCalledWith(beklenen)
+      sayfa.unmount()
+    }
+    rota.query = {}
   })
 
   it('taksitler ve sonraki taksitler akordiyon; kart başına kalan taksit toplamı', async () => {

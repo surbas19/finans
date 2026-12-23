@@ -190,7 +190,13 @@ function netHareketAdi(k: DefterKalemi): string {
       data-test="defter-yukleme-hatasi"
     >
       <p>Defter yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
-      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yukle" />
+      <Button
+        label="Tekrar dene"
+        icon="pi pi-refresh"
+        severity="secondary"
+        outlined
+        @click="yukle"
+      />
     </div>
     <div v-else-if="!yanit || !defter" class="flex flex-col gap-3">
       <Skeleton height="4rem" border-radius="1rem" />
@@ -510,17 +516,17 @@ function netHareketAdi(k: DefterKalemi): string {
 
 <style scoped>
 .art {
-  color: #1b7f4b;
+  color: var(--p-emerald-700);
 }
 .azal {
-  color: #c0252d;
+  color: var(--p-red-700);
 }
 .notr {
-  color: #1f4fbf;
+  color: var(--p-blue-700);
 }
 .iptal {
   text-decoration: line-through;
-  text-decoration-color: #c0252d;
+  text-decoration-color: var(--p-red-600);
   text-decoration-thickness: 2px;
   opacity: 0.6;
 }
@@ -580,7 +586,7 @@ function netHareketAdi(k: DefterKalemi): string {
 .altcip button:focus-visible,
 .seg button:focus-visible,
 .cipler button:focus-visible {
-  outline: 3px solid #1f4fbf;
+  outline: 3px solid var(--p-primary-500);
   outline-offset: 2px;
 }
 
@@ -683,7 +689,7 @@ function netHareketAdi(k: DefterKalemi): string {
   overflow-wrap: anywhere;
 }
 .kal p b {
-  color: #2b2a33;
+  color: var(--p-surface-900);
 }
 .kirilim {
   display: flex;
@@ -765,7 +771,7 @@ function netHareketAdi(k: DefterKalemi): string {
   cursor: pointer;
   color: #2b2a33;
 }
-.cipler button[aria-selected='true'] {
+.cipler button[aria-pressed='true'] {
   background: #2b2a33;
   color: #fffef8;
   border-color: #2b2a33;
@@ -981,7 +987,7 @@ function netHareketAdi(k: DefterKalemi): string {
   padding: 6px 12px;
 }
 
-.cipler button[aria-selected='true'] {
+.cipler button[aria-pressed='true'] {
   background: var(--p-primary-600, #16a34a);
   color: var(--p-primary-contrast, #fff);
   border-color: var(--p-primary-600, #16a34a);

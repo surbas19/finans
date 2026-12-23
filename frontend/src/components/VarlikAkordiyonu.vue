@@ -110,7 +110,11 @@ const yuzde = (n: number): string => `%${n.toLocaleString('tr-TR', { maximumFrac
             <span v-if="g.kismi" class="block text-xs text-amber-700" data-test="kz-kismi"
               >kısmi</span
             >
-            <span v-else-if="g.tur !== 'nakit'" class="block text-xs text-surface-400">K/Z —</span>
+            <span
+              v-else-if="g.kz === null && g.tur !== 'nakit'"
+              class="block text-xs text-surface-500"
+              >K/Z —</span
+            >
           </span>
         </span>
       </AccordionHeader>
