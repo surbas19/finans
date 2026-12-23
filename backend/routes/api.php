@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\V1\Aile\KartIslemiController;
 use App\Http\Controllers\Api\V1\Aile\KategoriController;
 use App\Http\Controllers\Api\V1\Aile\OdemeKaynaklariController;
 use App\Http\Controllers\Api\V1\Aile\OzetController as AileOzetController;
+use App\Http\Controllers\Api\V1\Aile\ParaTakvimiController;
 use App\Http\Controllers\Api\V1\Aile\SaglayiciController;
 use App\Http\Controllers\Api\V1\Aile\SilinenController;
 use App\Http\Controllers\Api\V1\Aile\TaksitController;
@@ -186,6 +187,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
             Route::post('faturalar/{fatura}/bagla', [FaturaController::class, 'bagla'])->name('faturalar.bagla');
             Route::post('faturalar/{fatura}/coz', [FaturaController::class, 'coz'])->name('faturalar.coz');
             Route::get('ozet', AileOzetController::class)->name('ozet');
+            Route::get('para-takvimi', ParaTakvimiController::class)->name('para-takvimi');
 
             // Zekât: ayar, hesap (önizleme), yıl kayıtları (taslak → kesinleşmiş), elle borç, verilen zekât
             Route::get('zekat/ayar', [ZekatAyarController::class, 'show'])->name('zekat.ayar');
