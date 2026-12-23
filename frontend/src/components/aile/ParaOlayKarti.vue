@@ -126,6 +126,7 @@ const geriAlinir = computed(
       :label="EYLEM[olay.tur]"
       rounded
       class="min-h-11 px-5"
+      :class="{ 'olay-eylemi': olay.durum !== 'gecti' }"
       :severity="olay.durum === 'gecti' ? 'secondary' : undefined"
       :loading="calisiyor"
       data-test="olay-yap"
@@ -144,3 +145,15 @@ const geriAlinir = computed(
     />
   </article>
 </template>
+
+<style scoped>
+/* Renkli zeminde beyaz yazı okunur kalsın: koyu yeşil (iki temada aynı; 600 tonu koyu temada dönmez) */
+.olay-eylemi:not(:disabled) {
+  color: white;
+  border-color: transparent;
+  background: color-mix(in srgb, var(--p-emerald-600) 72%, black);
+}
+.olay-eylemi:not(:disabled):hover {
+  background: color-mix(in srgb, var(--p-emerald-600) 60%, black);
+}
+</style>

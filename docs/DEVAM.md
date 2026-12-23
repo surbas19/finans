@@ -5,11 +5,6 @@
 ## Yayın bekleyenler
 Yayın bekleyen yok. Canlı sürüm: yeni Finans sürümü (2026-12-20); önceki sürüm etiketi `canli-2026-12-19` (`c88b41a`), geri dönüş için.
 
-## Ana sayfa "Ay saati" ([planlar/ay-saati.md](planlar/ay-saati.md))
-İstek (2026-12-23): 5 tasarımdan **1 · Ay saati** seçildi (pano https://claude.ai/artifact/JiRqhR8puyajfdMGn3AfEP).
-
-**Sıradaki adım:** plandaki ilk işaretsiz adım. Komutlar: `cd backend && php artisan test`; `cd frontend && npm run type-check && npm run lint && npx vitest run` (büyük harfli `E:` sürücüsünden).
-
 ## Ekstre profilleri ([planlar/ekstre-profilleri.md](planlar/ekstre-profilleri.md))
 İstek: Garanti BBVA ve Yapı Kredi ekstreleri 0 satır okuyor (tarih ay adıyla, CP1254 karakterler, banka etiketleri). Plan: normalizasyon → banka tanıma → banka profilleri → mutabakat → teşhis; ayrıca fatura dönemi = kesim ayı, asgari = borç × kart oranı (varsayılan %40).
 

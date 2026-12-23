@@ -22,5 +22,5 @@ Ana sayfa (`/aile`, "Bu ayın özeti") 12 karttan kısa bir sayfaya iner:
 ## Adımlar
 - [x] 1. `ParaTakvimi` + uç + test
 - [x] 2. `AySaati.vue`, `OlayKarti`, `YaklasanListesi`, ana sayfa sadeleşmesi + testler
-- [ ] 3. Telefonda açık / koyu görüntü denetimi (geçici veritabanıyla)
-- [ ] 4. Bütün testler, CLAUDE.md, ILERLEME, DEVAM kaydı silinir, yayın
+- [x] 3. Telefonda açık / koyu görüntü denetimi (geçici veritabanıyla)
+- [x] 4. Bütün testler, CLAUDE.md, ILERLEME, DEVAM kaydı silinir, yayın
