@@ -3,7 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import PrimeVue from 'primevue/config'
 import ConfirmationService from 'primevue/confirmationservice'
 import ToastService from 'primevue/toastservice'
-import type { TemettuListesi, TemettuPlani, TemettuSecenegi } from '@/api/finans'
+import type { Islem, TemettuListesi, TemettuPlani, TemettuSecenegi } from '@/api/finans'
 
 const temettuPlanlari = vi.fn<() => Promise<TemettuListesi>>()
 const temettuSecenekleri = vi.fn<() => Promise<TemettuSecenegi[]>>()
@@ -45,9 +45,31 @@ const plan = (id: number, alan: Partial<TemettuPlani> = {}): TemettuPlani => ({
   yatti_at: null,
   ...alan,
 })
+const yatan = (id: number, alan: Partial<Islem> = {}): Islem =>
+  ({
+    id,
+    hesap_id: 1,
+    hesap_ad: 'Yatırım',
+    varlik_id: 8,
+    varlik: { id: 8, kod: 'ASELS', ad: 'Aselsan', tur: 'hisse', birim: 'adet' },
+    tur: 'temettu',
+    miktar: 1020,
+    birim_fiyat: null,
+    komisyon: 180,
+    tutar: 1020,
+    stopaj: 180,
+    brut: 1200,
+    tarih: '2026-09-01',
+    not: null,
+    no: `İ-${id}`,
+    dahil: true,
+    islem_zamani: null,
+    ...alan,
+  }) as Islem
 const liste = (alan: Partial<TemettuListesi> = {}): TemettuListesi => ({
   bekleyenler: [plan(1)],
   yatanlar: [],
+  yatan_bu_yil: 0,
   toplam_net: 4248,
   serit: [],
   hatirlatma_gun: 3,
@@ -69,19 +91,7 @@ beforeEach(() => {
 
 describe('Temettü sayfası', () => {
   it('kartlarda hisse, kalan gün, yatacak net, lot, hisse başı, oran ve stopaj; toplam ve yatanlar', async () => {
-    temettuPlanlari.mockResolvedValue(
-      liste({
-        yatanlar: [
-          plan(2, {
-            durum: 'yatti',
-            gun_kaldi: -10,
-            lot: null,
-            net: 1020,
-            varlik: { id: 8, kod: 'ASELS', ad: 'Aselsan' },
-          }),
-        ],
-      }),
-    )
+    temettuPlanlari.mockResolvedValue(liste({ yatanlar: [yatan(2)], yatan_bu_yil: 1020 }))
     const { default: TemettuView } = await import('@/views/TemettuView.vue')
     const w = mount(TemettuView, { global: { plugins, stubs } })
     await flushPromises()
@@ -94,10 +104,14 @@ describe('Temettü sayfası', () => {
     expect(ayrinti).toContain('500 lot')
     expect(ayrinti).toContain('%2,8')
     expect(ayrinti).toContain('472')
-    // Yatanlarda eylem düğmesi yok
-    const yatan = w.get('[data-test="temettu-yatanlar"] [data-test="temettu-karti"]')
-    expect(yatan.find('[data-test="temettu-yatti"]').exists()).toBe(false)
-    expect(yatan.get('[data-test="temettu-kod"]').text()).toBe('ASELS')
+    // Yatanlar: gerçek temettü işlemi, tutarı ve bu yılın toplamı görünür; "Yattı" düğmesi yok
+    const yatanlar = w.get('[data-test="temettu-yatanlar"]')
+    expect(yatanlar.find('[data-test="temettu-yatti"]').exists()).toBe(false)
+    const satir = yatanlar.get('[data-test="islem-karti"]').text()
+    expect(satir).toContain('ASELS')
+    expect(satir).toContain('1.020')
+    expect(satir).toContain('Yatırım')
+    expect(yatanlar.get('[data-test="temettu-bu-yil"]').text()).toContain('1.020')
     w.unmount()
   })
 
@@ -107,6 +121,7 @@ describe('Temettü sayfası', () => {
     const w = mount(TemettuView, { global: { plugins, stubs } })
     await flushPromises()
     expect(w.text()).toContain('Planlı temettü yok')
+    expect(w.get('[data-test="temettu-yatanlar"]').text()).toContain('Yatan temettü yok')
     w.unmount()
   })
 })

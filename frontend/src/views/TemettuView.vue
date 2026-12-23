@@ -6,6 +6,7 @@ import { useConfirm } from 'primevue/useconfirm'
 import { useToast } from 'primevue/usetoast'
 import BosDurum from '@/components/BosDurum.vue'
 import AkiskanTutar from '@/components/AkiskanTutar.vue'
+import IslemListesi from '@/components/IslemListesi.vue'
 import TemettuKarti from '@/components/TemettuKarti.vue'
 import TemettuPlanFormu from '@/components/TemettuPlanFormu.vue'
 import TemettuYattiDialog from '@/components/TemettuYattiDialog.vue'
@@ -15,7 +16,8 @@ import { tl } from '@/utils/bicim'
 
 /**
  * Portföy → Temettü: önceden planlanan temettüler (yaklaşan en üstte; ödeme gününe 3 gün kalan ve günü geçenler amber
- * rozetli), yatanlar altta. Her kartta hisse, lot, temettü oranı ve yatacak net para; "Yattı" gerçek temettüye çevirir.
+ * rozetli). Her kartta hisse, lot, temettü oranı ve yatacak net para; "Yattı" gerçek temettüye çevirir. Altta yatanlar:
+ * bütün temettü işlemleri (plandan ya da hisse satırından doğrudan girilen), satıra dokununca işlem özeti.
  */
 const confirm = useConfirm()
 const toast = useToast()
@@ -132,13 +134,28 @@ function sil(p: TemettuPlani): void {
             @sil="sil(p)"
           />
         </section>
-        <section
-          v-if="veri.yatanlar.length"
-          class="flex flex-col gap-3"
-          data-test="temettu-yatanlar"
-        >
-          <h2 class="bolum-etiketi">Yatanlar</h2>
-          <TemettuKarti v-for="p in veri.yatanlar" :key="p.id" :plan="p" yatan />
+        <section class="flex flex-col gap-3" data-test="temettu-yatanlar">
+          <div class="flex items-baseline justify-between gap-2">
+            <h2 class="bolum-etiketi">Yatanlar</h2>
+            <p
+              v-if="veri.yatanlar.length"
+              class="text-sm text-surface-600"
+              data-test="temettu-bu-yil"
+            >
+              Bu yıl
+              <span class="font-bold text-green-700 tabular-nums">{{ tl(veri.yatan_bu_yil) }}</span>
+            </p>
+          </div>
+          <BosDurum
+            v-if="!veri.yatanlar.length"
+            kucuk
+            baslik="Yatan temettü yok"
+            aciklama="Planladığınız temettüye “Yattı” deyince ya da “İşlem ekle”de hisseyi seçip Temettü girince burada görünür."
+            ikon="pi pi-wallet"
+          />
+          <div v-else class="kart px-3 py-1 sm:px-4">
+            <IslemListesi :islemler="veri.yatanlar" hesap-goster @silindi="yukle" />
+          </div>
         </section>
       </template>
 

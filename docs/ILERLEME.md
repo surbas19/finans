@@ -17,6 +17,7 @@
 - [ ] TCMB döviz yedeği
 
 ## Son tamamlananlar
+- (2026-12-23) Portföy → Temettü "Yatanlar": yalnız plandan "Yattı" denenler, o da tutarsız ("—") görünüyordu; artık hisse satırından doğrudan girilenler dahil bütün temettüler tutarı, stopajı ve "Bu yıl" toplamıyla listelenir.
 - (2026-12-23) Ana sayfa "Ay saati" (5 tasarımdan 1; [planlar/ay-saati.md](planlar/ay-saati.md)): ayın günleri çemberde, ödeme / gelir işaretleri, içte gider / tasarruf / kalan halkası; "Ödedim" + "Geri al", önümüzdeki 10 gün, gecikenler, Birikimim ve en çok harcama; 12 kart yerine tek ayrıntı akordiyonu. Yeni uç `GET aile/para-takvimi`. Testler: arka uç 350, ön yüz 283.
 - (2026-12-23) Arayüz incelemesi ve 5 hata ([planlar/arayuz-inceleme.md](planlar/arayuz-inceleme.md)): Defter koyu temada okunur, Varlıklarım'da fazladan "K/Z —" yok, telefonda grafik tarihleri çakışmıyor ("22 Eyl"), alt çubukta tek sekme seçili, menü takviminde güne dokununca o ayın özeti. Testler: arka uç 345, ön yüz 275.
 - (2026-12-22) "Uygulamayı güncelle" komutu: telefonda Menü → Hesap'ta (yeni sürüm rozeti) ve Profil → Uygulama kartında (sürüm, Güncelle, ana ekran simgesi yönergesi).

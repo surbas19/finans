@@ -2,13 +2,13 @@
 import { computed } from 'vue'
 import Button from 'primevue/button'
 import type { TemettuPlani } from '@/api/finans'
-import { sayi, tarih, tl } from '@/utils/bicim'
+import { sayi, tl } from '@/utils/bicim'
 
 /**
  * Planlı temettü kartı: hisse, kalan gün rozeti, yatacak net para büyük; altında lot × hisse başı, oran ve stopaj.
- * Yatan temettüde (`yatanlar`) eylem düğmesi yoktur.
+ * Yatan temettü burada değil, işlem listesinde gösterilir.
  */
-const props = defineProps<{ plan: TemettuPlani; yatan?: boolean }>()
+const props = defineProps<{ plan: TemettuPlani }>()
 defineEmits<{ yatti: []; duzenle: []; sil: [] }>()
 
 const gun = computed(() => {
@@ -17,14 +17,13 @@ const gun = computed(() => {
     day: 'numeric',
     month: 'short',
   })
-  if (props.yatan) return tarih(props.plan.tarih)
   if (g === 0) return `Bugün · ${kisa}`
   if (g > 0) return `${g} gün · ${kisa}`
 
   return `${-g} gün geçti · ${kisa}`
 })
-const gecti = computed(() => !props.yatan && props.plan.gun_kaldi < 0)
-const yakin = computed(() => !props.yatan && props.plan.gun_kaldi <= 3)
+/** Üç gün ve altı kaldı ya da günü geçti */
+const yakin = computed(() => props.plan.gun_kaldi <= 3)
 </script>
 
 <template>
@@ -35,7 +34,7 @@ const yakin = computed(() => !props.yatan && props.plan.gun_kaldi <= 3)
       }}</span>
       <span
         class="rounded-full px-2.5 py-0.5 text-xs font-bold"
-        :class="gecti || yakin ? 'bg-amber-100 text-amber-800' : 'bg-primary-50 text-primary-700'"
+        :class="yakin ? 'bg-amber-100 text-amber-800' : 'bg-primary-50 text-primary-700'"
         data-test="temettu-gun"
         >{{ gun }}</span
       >
@@ -44,13 +43,9 @@ const yakin = computed(() => !props.yatan && props.plan.gun_kaldi <= 3)
       <span class="text-2xl font-extrabold text-green-700 tabular-nums" data-test="temettu-net">{{
         plan.net !== null ? tl(plan.net) : '—'
       }}</span>
-      <span class="text-xs text-surface-500">{{ yatan ? 'yattı (net)' : 'yatacak (net)' }}</span>
+      <span class="text-xs text-surface-500">yatacak (net)</span>
     </p>
-    <p
-      v-if="!yatan && plan.lot !== null"
-      class="text-xs text-surface-500"
-      data-test="temettu-ayrinti"
-    >
+    <p v-if="plan.lot !== null" class="text-xs text-surface-500" data-test="temettu-ayrinti">
       {{ plan.lot }} lot × {{ tl(plan.hisse_basi)
       }}<template v-if="plan.oran_yuzde !== null">
         · temettü oranı %{{ sayi(plan.oran_yuzde) }}</template
@@ -58,7 +53,7 @@ const yakin = computed(() => !props.yatan && props.plan.gun_kaldi <= 3)
       · stopaj −{{ tl(plan.stopaj) }} (%{{ sayi(plan.stopaj_yuzde) }}) · {{ plan.hesap_ad }}
     </p>
     <p v-if="plan.not" class="text-xs text-surface-500">{{ plan.not }}</p>
-    <div v-if="!yatan" class="mt-1 flex items-center gap-2">
+    <div class="mt-1 flex items-center gap-2">
       <Button
         label="Yattı"
         icon="pi pi-check"

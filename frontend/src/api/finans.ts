@@ -136,7 +136,10 @@ export interface TemettuPlani {
 
 export interface TemettuListesi {
   bekleyenler: TemettuPlani[]
-  yatanlar: TemettuPlani[]
+  /** Yatmış bütün temettü işlemleri (plandan ya da doğrudan girilen), yeniden eskiye */
+  yatanlar: Islem[]
+  /** Bu yıl yatan net toplam */
+  yatan_bu_yil: number
   toplam_net: number
   /** Özet şeridi: ödeme gününe `hatirlatma_gun` gün ve altı kalanlar + günü geçip kaydedilmeyenler */
   serit: TemettuPlani[]

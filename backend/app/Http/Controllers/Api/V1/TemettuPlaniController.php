@@ -2,13 +2,16 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\IslemTuru;
 use App\Enums\VarlikTuru;
 use App\Http\Controllers\Controller;
 use App\Models\Hesap;
+use App\Models\Islem;
 use App\Models\TemettuPlani;
 use App\Models\Varlik;
 use App\Services\Portfoy\PortfoyHesabi;
 use App\Services\Portfoy\TemettuPlanlari;
+use App\Support\Kurus;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -17,7 +20,8 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Önceden planlanan temettüler (Portföy → Temettü) ve Özet şeridi. Hesabı görebilen herkes görür; yatınca gerçek temettü
- * kaydı olur (`TemettuPlanlari::yatti`).
+ * kaydı olur (`TemettuPlanlari::yatti`). Yatanlar listesi plandan değil gerçek temettü işlemlerindendir: hisse satırından
+ * doğrudan girilen de, plandan "Yattı" denen de görünür; silinen görünmez.
  */
 class TemettuPlaniController extends Controller
 {
@@ -25,13 +29,18 @@ class TemettuPlaniController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $liste = TemettuPlani::erisilebilir($request->user())->with(['hesap', 'varlik.fiyat'])->orderBy('tarih')->orderBy('id')->get();
-        $bekleyen = $liste->where('durum', TemettuPlani::BEKLIYOR)->map(fn (TemettuPlani $p): array => $this->planlar->ozet($p))->values();
-        $yatan = $liste->where('durum', TemettuPlani::YATTI)->sortByDesc('yatti_at')->take(20)->map(fn (TemettuPlani $p): array => $this->planlar->ozet($p))->values();
+        $bekleyen = TemettuPlani::erisilebilir($request->user())->with(['hesap', 'varlik.fiyat'])->where('durum', TemettuPlani::BEKLIYOR)
+            ->orderBy('tarih')->orderBy('id')->get()->map(fn (TemettuPlani $p): array => $this->planlar->ozet($p));
+        $yatan = Islem::whereIn('hesap_id', Hesap::erisilebilir($request->user())->select('id'))->where('tur', IslemTuru::Temettu)
+            ->with(['varlik', 'hesap'])->orderByDesc('tarih')->orderByDesc('id')->get();
+        $buYil = $yatan->filter(fn (Islem $i): bool => ($i->dahil ?? true) && $i->tarih->year === now()->year)
+            ->sum(fn (Islem $i): int => Kurus::kurus(number_format($i->miktar, 2, '.', '')));
 
         return response()->json([
             'bekleyenler' => $bekleyen,
-            'yatanlar' => $yatan,
+            'yatanlar' => $yatan->map(fn (Islem $i): array => [...$i->ozet(), 'varlik' => $i->varlik->ozet(), 'hesap_ad' => $i->hesap->ad]),
+            // Bu yıl yatan net toplam (genel toplama dahil edilmeyen işlem sayılmaz)
+            'yatan_bu_yil' => Kurus::tl($buYil),
             'toplam_net' => round((float) $bekleyen->sum('net'), 2),
             'serit' => $this->planlar->serit($request->user()),
             'hatirlatma_gun' => TemettuPlanlari::HATIRLATMA_GUN,

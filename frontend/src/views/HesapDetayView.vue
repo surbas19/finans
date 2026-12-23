@@ -144,7 +144,8 @@ async function ekYukle(): Promise<void> {
 async function temettuYukle(): Promise<void> {
   try {
     const t = await finansApi.temettuPlanlari()
-    temettuPlanlari.value = [...t.bekleyenler, ...t.yatanlar].filter((p) => p.hesap_id === props.id)
+    // Yatanlar aşağıdaki "Alınan temettüler" listesinde (işlemlerden)
+    temettuPlanlari.value = t.bekleyenler.filter((p) => p.hesap_id === props.id)
   } catch {
     temettuPlanlari.value = []
   }
@@ -543,7 +544,6 @@ const temettuSayfasi = () => router.push({ name: 'temettu' })
                   v-for="p in temettuPlanlari"
                   :key="p.id"
                   :plan="p"
-                  :yatan="p.durum === 'yatti'"
                   @yatti="temettuSayfasi"
                   @duzenle="temettuSayfasi"
                   @sil="temettuSayfasi"

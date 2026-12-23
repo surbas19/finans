@@ -112,6 +112,43 @@ class TemettuPlaniTest extends TestCase
         $liste = $this->getJson('/api/v1/temettu-planlari')->json();
         $this->assertCount(0, $liste['bekleyenler']);
         $this->assertCount(1, $liste['yatanlar']);
+        $this->assertEquals(4248, $liste['yatanlar'][0]['tutar']);
+        $this->assertEquals(472, $liste['yatanlar'][0]['stopaj']);
+    }
+
+    public function test_yatanlar_dogrudan_girilen_temettuyu_de_verir_silinince_kalkar_hesap_disi_olani_vermez(): void
+    {
+        $temettu = fn (string $tarih, float $net): int => (int) $this->postJson('/api/v1/islemler', [
+            'hesap_id' => $this->hesap->id, 'varlik_id' => $this->hisse, 'tur' => 'temettu', 'miktar' => $net, 'komisyon' => 10, 'tarih' => $tarih,
+        ])->assertCreated()->json('islem.id');
+        $eski = $temettu('2026-03-10', 250.55);
+        $yeni = $temettu('2026-09-01', 1000.10);
+
+        $liste = $this->getJson('/api/v1/temettu-planlari')->assertOk()->json();
+        // Yeniden eskiye; hesaba eklenen nakit alışı listede yok
+        $this->assertSame([$yeni, $eski], array_column($liste['yatanlar'], 'id'));
+        $this->assertSame('THYAO', $liste['yatanlar'][0]['varlik']['kod']);
+        $this->assertSame('Yatırım', $liste['yatanlar'][0]['hesap_ad']);
+        $this->assertEquals(1000.10, $liste['yatanlar'][0]['tutar']);
+        $this->assertEquals(1250.65, $liste['yatan_bu_yil']);
+
+        // Genel toplama dahil olmayan satır listede kalır, yıl toplamına girmez
+        $this->putJson("/api/v1/islemler/{$eski}/dahil", ['dahil' => false])->assertOk();
+        $liste = $this->getJson('/api/v1/temettu-planlari')->json();
+        $this->assertCount(2, $liste['yatanlar']);
+        $this->assertEquals(1000.10, $liste['yatan_bu_yil']);
+
+        $this->deleteJson("/api/v1/islemler/{$yeni}")->assertOk();
+        $this->getJson('/api/v1/temettu-planlari')->assertJsonCount(1, 'yatanlar');
+
+        // Geçen yıl yatan bu yılın toplamında değil
+        Carbon::setTestNow('2027-01-05 10:00:00');
+        $this->getJson('/api/v1/temettu-planlari')->assertJsonCount(1, 'yatanlar')->assertJsonPath('yatan_bu_yil', 0);
+
+        // Başka hane hiçbirini görmez
+        $baska = User::factory()->create();
+        app(HaneYonetimi::class)->hazirla($baska);
+        $this->actingAs($baska)->getJson('/api/v1/temettu-planlari')->assertOk()->assertJsonCount(0, 'yatanlar')->assertJsonPath('yatan_bu_yil', 0);
     }
 
     public function test_ileri_tarihli_plan_yatti_bugunun_tarihiyle_yazilir_net_banka_tutariyla_ezilebilir(): void
