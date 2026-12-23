@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import PrimeVue from 'primevue/config'
@@ -7,6 +7,7 @@ import ToastService from 'primevue/toastservice'
 import type { AylikOzet } from '@/api/aile'
 
 const ozet = vi.fn<(ay: string) => Promise<unknown>>()
+const paraTakvimi = vi.fn<(ay: string) => Promise<unknown>>()
 const rota = vi.hoisted(() => ({ query: {} as Record<string, string> }))
 vi.mock('vue-router', async (asil) => ({
   ...(await asil<typeof import('vue-router')>()),
@@ -17,6 +18,8 @@ vi.mock('@/api/aile', async (asil) => ({
   ...(await asil<typeof import('@/api/aile')>()),
   aileApi: {
     ozet: (ay: string) => ozet(ay),
+    paraTakvimi: (ay: string) => paraTakvimi(ay),
+    evNakdi: () => Promise.reject(new Error('yok')),
     kaynaklar: () => Promise.resolve([]),
     giderKaynaklari: () => Promise.resolve([]),
     hane: () => Promise.resolve({ hane: { id: 1, ad: 'Aile' }, uyeler: [], ben_uye_id: 1 }),
@@ -26,6 +29,14 @@ vi.mock('@/api/aile', async (asil) => ({
     faturaTurleri: () => Promise.resolve([]),
     saglayicilar: () => Promise.resolve([]),
     gelirTurleri: () => Promise.resolve([]),
+  },
+}))
+
+vi.mock('@/api/finans', async (asil) => ({
+  ...(await asil<typeof import('@/api/finans')>()),
+  finansApi: {
+    ozet: () => Promise.resolve({ toplam: { deger: 1204596.6 } }),
+    hesaplar: () => Promise.resolve({ hesaplar: [] }),
   },
 }))
 
@@ -118,8 +129,20 @@ function ornek(): AylikOzet {
 }
 
 describe('Bütçe aylık özeti', () => {
+  // İlk derleme yavaş makinede test süresinden yemesin
+  beforeAll(() => import('@/views/aile/AileOzetView.vue'), 60_000)
   beforeEach(() => {
     ozet.mockReset()
+    paraTakvimi.mockReset()
+    paraTakvimi.mockImplementation((ay) =>
+      Promise.resolve({
+        donem: ay,
+        bugun: '2026-11-13',
+        olaylar: [],
+        gecikenler: [],
+        yaklasan: { gun: 10, olaylar: [], cikacak: 0, girecek: 0, tutarsiz: 0 },
+      }),
+    )
     vi.stubGlobal('matchMedia', () => ({
       matches: false,
       addEventListener: () => {},
@@ -153,6 +176,12 @@ describe('Bütçe aylık özeti', () => {
     expect(sayfa.text()).toContain('Bakıcı')
     expect(sayfa.get('[data-test="tasarruf-bolumu"]').text()).toContain('Gram altın')
     expect(sayfa.get('[data-test="tasarruf-yap"]').text()).toContain('Tasarruf yap')
+    expect(metin('birikim-kutusu')).toContain('1.204.596,6')
+    // İçi boş bölüm başlığı çizilmez
+    expect(sayfa.find('[data-test="ayrinti-gider"]').exists()).toBe(true)
+    expect(sayfa.find('[data-test="ayrinti-gelir"]').exists()).toBe(false)
+    expect(sayfa.find('[data-test="ayrinti-taksitler"]').exists()).toBe(false)
+    expect(sayfa.find('[data-test="ayrinti-faturalar"]').exists()).toBe(false)
     sayfa.unmount()
   })
 
@@ -243,11 +272,14 @@ describe('Bütçe aylık özeti', () => {
       },
     })
     await flushPromises()
-    const akordiyon = sayfa.get('[data-test="taksit-akordiyon"]')
-    expect(akordiyon.text()).toContain('Taksitler (1)')
-    expect(akordiyon.text()).toContain('Sonraki taksitler')
-    // Sonraki taksitler başlıkta kapalı; açınca kart başına toplam görünür
-    await sayfa.get('[data-test="sonraki-taksitler-baslik"]').trigger('click')
+    // Ayrıntı akordiyonu kapalı başlar; başlıkta ay toplamı yazar, açınca kart başına toplam görünür
+    const taksitler = sayfa.get('[data-test="ayrinti-taksitler"]')
+    expect(taksitler.attributes('aria-expanded')).toBe('false')
+    expect(taksitler.text().replace(/\s+/g, ' ')).toContain('1 taksit bu ay')
+    expect(taksitler.text()).toContain('250,3')
+    const sonraki = sayfa.get('[data-test="ayrinti-sonraki"]')
+    expect(sonraki.text()).toContain('1.251,3')
+    await sonraki.trigger('click')
     await flushPromises()
     const kart = sayfa.get('[data-test="sonraki-taksit-karti"]').text().replace(/\s+/g, ' ')
     expect(kart).toContain('1.251,3')

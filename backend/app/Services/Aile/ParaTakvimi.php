@@ -68,7 +68,6 @@ class ParaTakvimi
         return [
             'donem' => $donem,
             'bugun' => $bugun->toDateString(),
-            'gun_sayisi' => Donem::sonGun($donem)->day,
             'olaylar' => $this->sirala($this->olaylar($user, Donem::ilkGun($donem), Donem::sonGun($donem), false)),
             'gecikenler' => $gecikenler,
             'yaklasan' => [

@@ -1,5 +1,5 @@
 import { http } from './http'
-import type { OGunBugun } from './finans'
+import type { OGunBugun, TemettuPlani } from './finans'
 
 /**
  * Aile finansı (Bütçe): hane, gelirler, kartlar, ekstreler, faturalar. Toplamlar sunucuda (ButceRaporu) hesaplanır;
@@ -758,6 +758,52 @@ export interface AylikOzet {
   }
 }
 
+// ---- Para takvimi (ana sayfa "Ay saati") ----
+
+interface ParaOlayiTemel {
+  anahtar: string
+  yon: 'cikar' | 'girer'
+  tarih: string
+  /** Bugünden güne (geçmişte eksi) */
+  gun_farki: number
+  /** gecti: ödendi denmemiş kart borcu, kartın daha yeni ekstresine devretti */
+  durum: 'bekliyor' | 'gecikti' | 'tamam' | 'gecti'
+  ad: string
+  /** Bilinmiyorsa null (sıfır sayılmaz) */
+  tutar: number | null
+  /** Güncel fiyattan / kurdan yaklaşık */
+  tahmini: boolean
+}
+
+/** Günü belli para olayı; `kayit` işi yapan formun istediği kayıttır (girilmiş gelir / giderde null) */
+export type ParaOlayi = ParaOlayiTemel &
+  (
+    | { tur: 'ekstre'; kayit: { id: number; kart_id: number; asgari_odeme: number | null } }
+    | { tur: 'fatura'; kayit: Fatura }
+    | { tur: 'gelir'; kayit: BeklenenGelir | null }
+    | { tur: 'gider'; kayit: BeklenenGider | null }
+    | { tur: 'gun'; kayit: AyGunu }
+    | { tur: 'borc' | 'alacak'; kayit: Borc }
+    | { tur: 'temettu'; kayit: TemettuPlani }
+  )
+
+export interface ParaTakvimi {
+  donem: string
+  bugun: string
+  /** Seçili ayın olayları */
+  olaylar: ParaOlayi[]
+  /** Bugünden önce kalmış, hâlâ açık olanlar (ay seçiminden bağımsız) */
+  gecikenler: ParaOlayi[]
+  yaklasan: {
+    gun: number
+    olaylar: ParaOlayi[]
+    cikacak: number
+    girecek: number
+    /** Tutarı bilinmediği için toplama girmeyen kalem sayısı */
+    tutarsiz: number
+  }
+}
+
 // ---- Zekât ----
 
 export const ZEKAT_UYARISI =
@@ -1157,6 +1203,8 @@ export const aileApi = {
     http.delete<{ message: string }>(`/aile/uyeler/${id}`).then((r) => r.data),
 
   ozet: (ay: string) => http.get<AylikOzet>('/aile/ozet', { params: { ay } }).then((r) => r.data),
+  paraTakvimi: (ay: string) =>
+    http.get<ParaTakvimi>('/aile/para-takvimi', { params: { ay } }).then((r) => r.data),
 
   gelirler: (suzgec: {
     donem?: string

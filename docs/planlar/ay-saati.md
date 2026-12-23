@@ -20,7 +20,7 @@ Ana sayfa (`/aile`, "Bu ayın özeti") 12 karttan kısa bir sayfaya iner:
 - Hiçbir toplama girmez; Bütçe toplamları `ButceRaporu`'nda aynı kalır. Kuruşla toplanır. Hane izolasyonu testli.
 
 ## Adımlar
-- [ ] 1. `ParaTakvimi` + uç + test
-- [ ] 2. `AySaati.vue`, `OlayKarti`, `YaklasanListesi`, ana sayfa sadeleşmesi + testler
+- [x] 1. `ParaTakvimi` + uç + test
+- [x] 2. `AySaati.vue`, `OlayKarti`, `YaklasanListesi`, ana sayfa sadeleşmesi + testler
 - [ ] 3. Telefonda açık / koyu görüntü denetimi (geçici veritabanıyla)
 - [ ] 4. Bütün testler, CLAUDE.md, ILERLEME, DEVAM kaydı silinir, yayın

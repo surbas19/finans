@@ -48,6 +48,13 @@ export function donemEtiketi(donem: string | null | undefined): string {
   return `${AYLAR[a - 1]} ${y}`
 }
 
+/** Ayın gün sayısı: "2026-02" → 28 */
+export function gunSayisi(donem: string): number {
+  const [y, a] = donem.split('-').map(Number) as [number, number]
+
+  return new Date(y, a, 0).getDate()
+}
+
 /** Ay seçici (PrimeVue DatePicker view="month") ile dönem arasında */
 export function donemdenTarih(donem: string): Date {
   const [y, a] = donem.split('-').map(Number) as [number, number]
@@ -64,9 +71,16 @@ export function tarihMetnindenDonem(tarih: string | null | undefined): string | 
  * Ayları bugüne en yakından başlayarak sıralar: önce bu ay ve geçmiş aylar (yeniden eskiye), sonra gelecek aylar
  * (yakından uzağa).
  */
-export function yakinAydanSirala<T extends { donem: string }>(aylar: T[], simdi: string = buAy()): T[] {
-  const gecmis = aylar.filter((a) => a.donem <= simdi).sort((a, b) => b.donem.localeCompare(a.donem))
-  const gelecek = aylar.filter((a) => a.donem > simdi).sort((a, b) => a.donem.localeCompare(b.donem))
+export function yakinAydanSirala<T extends { donem: string }>(
+  aylar: T[],
+  simdi: string = buAy(),
+): T[] {
+  const gecmis = aylar
+    .filter((a) => a.donem <= simdi)
+    .sort((a, b) => b.donem.localeCompare(a.donem))
+  const gelecek = aylar
+    .filter((a) => a.donem > simdi)
+    .sort((a, b) => a.donem.localeCompare(b.donem))
 
   return [...gecmis, ...gelecek]
 }

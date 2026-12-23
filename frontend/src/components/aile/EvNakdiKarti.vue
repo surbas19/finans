@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import Button from 'primevue/button'
 import Select from 'primevue/select'
 import Skeleton from 'primevue/skeleton'
@@ -14,9 +14,15 @@ import { tarih, tl } from '@/utils/bicim'
  * Bütçe Özet'te ev nakdi. "Hangi hesap" seçilirse (ör. "Ev") bakiye o portföy hesabının Nakit (TL)'sidir: ev
  * harcaması ve para ekle / çıkar o hesaba yazılır, Portföy'de de görünür (hareketler Portföy'den düzenlenir).
  * Seçilmemişse ayrı kasa: bakiye = eklenenler − çıkarılanlar − "Ev" ödeme yerli giderler; kasa hareketi burada silinir.
+ * `gomulu`: akordiyon içinde (çerçeve, başlık ve büyük bakiye yok; bakiye `bakiye` ile başlığa bildirilir).
  */
+defineProps<{ gomulu?: boolean }>()
+const emit = defineEmits<{ bakiye: [tutar: number] }>()
 const toast = useToast()
 const ozet = ref<EvNakdiOzeti | null>(null)
+watch(ozet, (o) => {
+  if (o) emit('bakiye', o.bakiye)
+})
 const formAcik = ref(false)
 const formTuru = ref<'ekleme' | 'cikarma'>('ekleme')
 
@@ -68,16 +74,17 @@ const ETIKET = { ekleme: 'Para eklendi', cikarma: 'Para çıkarıldı', harcama:
 </script>
 
 <template>
-  <section class="kart p-4 sm:p-5" data-test="ev-nakdi">
+  <section :class="gomulu ? '' : 'kart p-4 sm:p-5'" data-test="ev-nakdi">
     <Skeleton v-if="ozet === null" height="5rem" border-radius="1rem" />
     <template v-else>
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="bolum-etiketi">Ev nakdi</h2>
+          <h2 v-if="!gomulu" class="bolum-etiketi">Ev nakdi</h2>
           <p v-if="ozet.hesap" class="text-xs text-surface-500" data-test="ev-hesap-adi">
             "{{ ozet.hesap.ad }}" hesabının nakdi · Portföy'de de görünür
           </p>
           <p
+            v-if="!gomulu"
             class="text-2xl font-bold tabular-nums"
             :class="ozet.bakiye < 0 ? 'text-red-600' : 'text-surface-900'"
             data-test="ev-bakiye"
@@ -112,6 +119,7 @@ const ETIKET = { ekleme: 'Para eklendi', cikarma: 'Para çıkarıldı', harcama:
           :options="hesapSecenekleri"
           option-label="ad"
           option-value="id"
+          placeholder="Ayrı kasa"
           size="small"
           class="min-w-40"
           :loading="hesapKaydediliyor"

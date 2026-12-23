@@ -83,7 +83,7 @@ class ParaTakvimiTest extends TestCase
         $odenmis = $this->fatura('ISKI', '2026-12-12', 400, 'odendi');
 
         $r = $this->takvim();
-        $r->assertJsonPath('gun_sayisi', 31)->assertJsonPath('bugun', '2026-12-23');
+        $r->assertJsonPath('donem', '2026-12')->assertJsonPath('bugun', '2026-12-23');
         $o = $this->olaylar($r);
         $this->assertCount(5, $o);
         $this->assertSame(['Bonus kart borcu', 'cikar', 'gecikti', -3], [$o["ekstre-{$bonus->id}"]['ad'], $o["ekstre-{$bonus->id}"]['yon'], $o["ekstre-{$bonus->id}"]['durum'], $o["ekstre-{$bonus->id}"]['gun_farki']]);
