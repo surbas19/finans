@@ -3,7 +3,7 @@
 > Kural: CLAUDE.md → "Kaldığın yeri kaydet". Oturum başında `git pull`'dan sonra burayı oku; dolu bir iş varsa oradan devam et.
 
 ## Yayın bekleyenler
-**Bekliyor:** ana sayfa "Ay saati" (`8a86879`; migration yok, testler geçti), kullanıcının yayın onayı bekleniyor (`yayinla.bat`). Canlı sürüm: `03a4769` (2026-12-23); önceki sürüm etiketi `canli-2026-12-19` (`c88b41a`), geri dönüş için.
+Yayın bekleyen yok. Canlı sürüm: `9e51280` (2026-12-23, ana sayfa "Ay saati"); önceki sürüm etiketi `canli-2026-12-19` (`c88b41a`), geri dönüş için.
 
 ## Ekstre profilleri ([planlar/ekstre-profilleri.md](planlar/ekstre-profilleri.md))
 İstek: Garanti BBVA ve Yapı Kredi ekstreleri 0 satır okuyor (tarih ay adıyla, CP1254 karakterler, banka etiketleri). Plan: normalizasyon → banka tanıma → banka profilleri → mutabakat → teşhis; ayrıca fatura dönemi = kesim ayı, asgari = borç × kart oranı (varsayılan %40).
