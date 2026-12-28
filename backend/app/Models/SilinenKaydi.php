@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -36,6 +37,21 @@ class SilinenKaydi extends Model
     protected function casts(): array
     {
         return ['icerik' => 'array', 'alt' => 'array', 'tutar' => 'decimal:2', 'olusturuldu_at' => 'datetime', 'silindi_at' => 'datetime'];
+    }
+
+    /**
+     * Kullanıcının görebildiği arşiv: hanesinin kayıtları + hane kurulmadan önce kendi sildikleri (hane_id boş).
+     *
+     * @param  Builder<SilinenKaydi>  $sorgu
+     */
+    public function scopeGorunur(Builder $sorgu, User $user): void
+    {
+        $sorgu->where(function (Builder $q) use ($user): void {
+            $q->whereNull('hane_id')->where('silen_id', $user->id);
+            if ($user->hane_id !== null) {
+                $q->orWhere('hane_id', $user->hane_id);
+            }
+        });
     }
 
     /**

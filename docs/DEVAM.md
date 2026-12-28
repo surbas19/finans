@@ -5,6 +5,15 @@
 ## Yayın bekleyenler
 Yayın bekleyen yok. Canlı sürüm: `909727f` (2026-12-28, güne evdeki altından verme); önceki sürüm etiketi `canli-2026-12-19` (`c88b41a`), geri dönüş için.
 
+## Raporlar ([planlar/raporlar.md](planlar/raporlar.md))
+İstek: bütün işlemlerin göründüğü PDF / MD rapor; 5 tasarımdan 2 ("Bölüm bölüm").
+
+- [x] 1. Arka uç (`App\Services\Rapor\*`, `App\Support\Pdf\*`, `GET aile/rapor`, `GET aile/rapor/dosya`) + testler
+- [ ] 2. Ön yüz (`RaporView`, menü, indirme) + testler
+- [ ] 3. Demo verisiyle denetim, bütün testler, CLAUDE.md / ILERLEME, yayın (onayla)
+
+**Sıradaki adım:** 2 (uçlar ve `RaporTest` hazır; `src/views/aile/RaporView.vue`, `src/utils/dosyaKaydet.ts`, rota `aile-rapor`, menü "Kayıtlar").
+
 ## Ekstre profilleri ([planlar/ekstre-profilleri.md](planlar/ekstre-profilleri.md))
 İstek: Garanti BBVA ve Yapı Kredi ekstreleri 0 satır okuyor (tarih ay adıyla, CP1254 karakterler, banka etiketleri). Plan: normalizasyon → banka tanıma → banka profilleri → mutabakat → teşhis; ayrıca fatura dönemi = kesim ayı, asgari = borç × kart oranı (varsayılan %40).
 

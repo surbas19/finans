@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\V1\Aile\KategoriController;
 use App\Http\Controllers\Api\V1\Aile\OdemeKaynaklariController;
 use App\Http\Controllers\Api\V1\Aile\OzetController as AileOzetController;
 use App\Http\Controllers\Api\V1\Aile\ParaTakvimiController;
+use App\Http\Controllers\Api\V1\Aile\RaporController;
 use App\Http\Controllers\Api\V1\Aile\SaglayiciController;
 use App\Http\Controllers\Api\V1\Aile\SilinenController;
 use App\Http\Controllers\Api\V1\Aile\TaksitController;
@@ -121,6 +122,9 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
             Route::get('defter', [DefterController::class, 'goster'])->name('defter');
             Route::get('silinenler', [SilinenController::class, 'index'])->name('silinenler.index');
             Route::get('silinenler/{kayit}', [SilinenController::class, 'show'])->name('silinenler.show');
+            // Raporlar: bütün modüllerin işlem dökümü (özet, PDF / MD dosyası)
+            Route::get('rapor', [RaporController::class, 'ozet'])->name('rapor');
+            Route::get('rapor/dosya', [RaporController::class, 'dosya'])->name('rapor.dosya');
             Route::get('ev-nakdi', [EvNakdiController::class, 'index'])->name('ev-nakdi.index');
             Route::post('ev-nakdi/hareketler', [EvNakdiController::class, 'store'])->name('ev-nakdi.store');
             Route::put('ev-nakdi/hesap', [EvNakdiController::class, 'hesap'])->name('ev-nakdi.hesap');

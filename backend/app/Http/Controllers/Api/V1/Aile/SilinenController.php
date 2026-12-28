@@ -22,15 +22,7 @@ class SilinenController extends Controller
      */
     private function sorgu(Request $request): Builder
     {
-        $user = $request->user();
-
-        // Hanenin kayıtları + hane kurulmadan önce kullanıcının kendi sildikleri (hane_id boş)
-        return SilinenKaydi::query()->where(function (Builder $q) use ($user): void {
-            $q->whereNull('hane_id')->where('silen_id', $user->id);
-            if ($user->hane_id !== null) {
-                $q->orWhere('hane_id', $user->hane_id);
-            }
-        });
+        return SilinenKaydi::gorunur($request->user());
     }
 
     public function index(Request $request): JsonResponse
