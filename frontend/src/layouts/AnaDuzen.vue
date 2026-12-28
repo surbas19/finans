@@ -48,6 +48,7 @@ const NAV_GRUPLARI = [
   {
     etiket: 'KAYITLAR',
     sayfalar: [
+      { ad: 'aile-rapor', etiket: 'Raporlar', ikon: 'pi pi-file-export' },
       { ad: 'aile-defter', etiket: 'Aylık defter', ikon: 'pi pi-book' },
       { ad: 'aile-silinenler', etiket: 'Silinen kayıtlar', ikon: 'pi pi-history' },
       { ad: 'aile-ayarlar', etiket: 'Bütçe ayarları', ikon: 'pi pi-sliders-h' },
@@ -67,7 +68,8 @@ const sayfaOzelBasligi = computed(
 )
 const alanBasligi = computed(() => {
   const ad = String(route.name ?? '')
-  if (['aile-defter', 'aile-silinenler', 'aile-ayarlar'].includes(ad)) return 'Kayıtlar ve ayarlar'
+  if (['aile-rapor', 'aile-defter', 'aile-silinenler', 'aile-ayarlar'].includes(ad))
+    return 'Kayıtlar ve ayarlar'
   if (bolum.value === 'butce') return 'Hane bütçesi'
   if (bolum.value === 'yonetim') return 'Yönetim'
   if (bolum.value === 'profil') return 'Hesabım'

@@ -20,6 +20,7 @@ const ADLAR = {
   'aile-borclar': 'butce',
   'aile-tasarruf': 'butce',
   'aile-islemler': 'butce',
+  'aile-rapor': 'butce',
   'aile-defter': 'butce',
   'aile-silinenler': 'butce',
   'aile-ayarlar': 'butce',

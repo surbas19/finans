@@ -7,6 +7,7 @@ use App\Services\Rapor\IslemRaporu;
 use App\Services\Rapor\RaporMd;
 use App\Services\Rapor\RaporPdf;
 use App\Support\Donem;
+use App\Support\Kurus;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -26,7 +27,11 @@ class RaporController extends Controller
         return response()->json([
             ...$r,
             'bolumler' => array_map(fn (array $b): array => [
-                'id' => $b['id'], 'baslik' => $b['baslik'], 'kayit' => count($b['satirlar']), 'toplam' => $b['toplam']['tutar'] ?? null,
+                'id' => $b['id'],
+                'baslik' => $b['baslik'],
+                'aciklama' => $b['aciklama'],
+                'kayit' => count($b['satirlar']),
+                'toplam' => $b['toplam'] ? Kurus::tl($b['toplam']['kurus']) : null,
             ], $r['bolumler']),
         ]);
     }

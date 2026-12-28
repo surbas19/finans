@@ -18,8 +18,9 @@ export const SAYFA_SIRASI: Record<string, number> = {
   'aile-islemler': 26,
   'aile-faturalar': 27,
   'aile-ayarlar': 28,
-  'aile-defter': 29,
-  izleme: 30,
+  'aile-rapor': 29,
+  'aile-defter': 30,
+  izleme: 31,
   profil: 40,
   yonetim: 41,
 }

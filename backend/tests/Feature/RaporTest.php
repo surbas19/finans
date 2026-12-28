@@ -181,7 +181,7 @@ class RaporTest extends TestCase
 
         $this->getJson('/api/v1/aile/rapor?bas=2026-11&bit=2026-11')->assertOk()
             ->assertJsonPath('donem', 'Kasım 2026')->assertJsonPath('gelir', 200)->assertJsonPath('gider', 50)->assertJsonPath('kayit', 2)
-            ->assertJsonPath('bolumler.0', ['id' => 'gelirler', 'baslik' => 'Gelirler', 'kayit' => 1, 'toplam' => '200']);
+            ->assertJsonPath('bolumler.0', ['id' => 'gelirler', 'baslik' => 'Gelirler', 'aciklama' => null, 'kayit' => 1, 'toplam' => 200]);
         $this->getJson('/api/v1/aile/rapor?bas=2026-01&bit=2026-12')->assertJsonPath('donem', '2026 yılı')->assertJsonPath('gelir', 300);
         $this->getJson('/api/v1/aile/rapor')->assertJsonPath('donem', 'Bütün kayıtlar')->assertJsonPath('gelir', 700)->assertJsonPath('dosya', 'finans-raporu-tumu-2026-11-13');
         $this->getJson('/api/v1/aile/rapor?bas=2026-06&bit=2026-06')->assertJsonPath('kayit', 0)->assertJsonPath('bolumler', []);

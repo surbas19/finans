@@ -1091,6 +1091,27 @@ function temiz<T extends object>(nesne: T): Partial<T> {
   ) as Partial<T>
 }
 
+export type RaporBicimi = 'pdf' | 'md'
+/** Raporlar: dönemin toplamları (işlem tarihine göre) ve raporda hangi bölümden kaç kayıt olduğu */
+export interface RaporOzeti {
+  donem: string
+  /** Uzantısız dosya adı */
+  dosya: string
+  bas: string | null
+  bit: string | null
+  kayit: number
+  gelir: number
+  gider: number
+  tasarruf: number
+  bolumler: {
+    id: string
+    baslik: string
+    aciklama: string | null
+    kayit: number
+    toplam: number | null
+  }[]
+}
+
 /** Silinen kaydın arşivi (anlık görüntü): ne, kim yaptı / ne zaman, kim sildi / ne zaman */
 export interface SilinenKaydi {
   id: number
@@ -1261,6 +1282,13 @@ export const aileApi = {
   silinenler: (tur?: string, sayfa = 1) =>
     http
       .get<SilinenlerYaniti>('/aile/silinenler', { params: temiz({ tur, sayfa }) })
+      .then((r) => r.data),
+  /** Rapor özeti; `bas` / `bit` (YYYY-AA) birlikte verilir, ikisi de yoksa bütün kayıtlar */
+  rapor: (bas?: string, bit?: string) =>
+    http.get<RaporOzeti>('/aile/rapor', { params: temiz({ bas, bit }) }).then((r) => r.data),
+  raporDosyasi: (bicim: RaporBicimi, bas?: string, bit?: string) =>
+    http
+      .get<Blob>('/aile/rapor/dosya', { params: temiz({ bicim, bas, bit }), responseType: 'blob' })
       .then((r) => r.data),
   defter: (donem: string) =>
     http.get<DefterYaniti>('/aile/defter', { params: { donem } }).then((r) => r.data),

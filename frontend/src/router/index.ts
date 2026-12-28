@@ -203,6 +203,12 @@ export const rotalar: RouteRecordRaw[] = [
             redirect: { name: 'yonetim', query: { sekme: 'zekat' } },
           },
           {
+            path: 'raporlar',
+            name: 'aile-rapor',
+            component: () => import('@/views/aile/RaporView.vue'),
+            meta: { baslik: 'Raporlar' },
+          },
+          {
             path: 'defter',
             name: 'aile-defter',
             component: () => import('@/views/aile/DefterView.vue'),

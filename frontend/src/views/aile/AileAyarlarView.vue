@@ -146,6 +146,24 @@ async function desenEkle(s: Saglayici): Promise<void> {
     <Skeleton v-for="n in 3" :key="n" height="9rem" border-radius="1.5rem" />
   </div>
   <div v-else class="flex flex-col gap-4">
+    <!-- Raporlar: bütün işlemlerin PDF / MD dökümü -->
+    <RouterLink
+      :to="{ name: 'aile-rapor' }"
+      class="kart flex items-center gap-3 p-4 sm:p-5"
+      data-test="rapor-baglanti"
+    >
+      <span class="ikon-kutusu size-11 shrink-0" style="--ikon-renk: var(--p-primary-500)"
+        ><i class="pi pi-file-export" aria-hidden="true"
+      /></span>
+      <span class="min-w-0 flex-1">
+        <span class="block font-semibold text-surface-900">Raporlar</span>
+        <span class="block text-xs text-surface-500"
+          >Bütün modüllerdeki işlemler tek dosyada: PDF ya da MD.</span
+        >
+      </span>
+      <i class="pi pi-chevron-right text-xs text-surface-400" />
+    </RouterLink>
+
     <!-- Defter: ayın mühürlü, salt okunur kayıt defteri -->
     <RouterLink
       :to="{ name: 'aile-defter' }"

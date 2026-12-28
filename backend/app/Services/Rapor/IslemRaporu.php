@@ -41,7 +41,7 @@ use Illuminate\Support\Collection;
  * raporda yazar). Yalnız okur; Bütçe ve Portföy toplamlarına dokunmaz.
  *
  * Bölüm: `sutunlar` [ad, sag?, esnek? (uzun metin, satır kırılır), kalin? (kaydın adı; not bunun altına yazılır)],
- * `satirlar` [h: hücreler, not?, soluk? (toplama girmez), cizili? (silinmiş)], `toplam` [etiket, tutar] | null.
+ * `satirlar` [h: hücreler, not?, soluk? (toplama girmez), cizili? (silinmiş)], `toplam` [etiket, tutar (metin), kurus] | null.
  */
 class IslemRaporu
 {
@@ -117,9 +117,9 @@ class IslemRaporu
         $liste = $this->aralik(Gelir::hanenin($user), 'tarih')->get();
         $turler = GelirTuru::hanenin($user)->pluck('ad', 'id')->all();
 
-        return $this->bolum('gelirler', 'Gelirler', [['Tarih'], ['Gelir', 'kalin' => true], ['Tür', 'esnek' => true], ['Kişi'], ['Tutar', 'sag' => true]],
+        return $this->bolum('gelirler', 'Gelirler', [['Tarih'], ['Gelir', 'kalin' => true], ['Açıklama', 'esnek' => true], ['Kişi'], ['Tutar', 'sag' => true]],
             $liste->map(fn (Gelir $g): array => $this->satir(
-                [$this->gun($g->tarih), $g->aciklama ?: ($turler[$g->gelir_turu_id] ?? 'Gelir'), $turler[$g->gelir_turu_id] ?? '—', $this->uyeler[$g->uye_id] ?? '—', $this->tl($g->tl_tutar)],
+                [$this->gun($g->tarih), $turler[$g->gelir_turu_id] ?? 'Gelir', $g->aciklama ?: '—', $this->uyeler[$g->uye_id] ?? '—', $this->tl($g->tl_tutar)],
                 $this->birlestir($g->para_birimi !== 'TRY' ? Bicim::sayi((float) $g->tutar).' '.$g->para_birimi.($g->kur !== null ? ', kur '.Bicim::sayi((float) $g->kur, 4) : '') : null, $g->not),
             )),
             $this->topla($liste, 'tl_tutar'));
@@ -439,7 +439,7 @@ class IslemRaporu
             'aciklama' => $aciklama,
             'sutunlar' => array_map(fn (array $s): array => ['ad' => $s[0], 'sag' => $s['sag'] ?? false, 'kalin' => $s['kalin'] ?? false, 'esnek' => ($s['esnek'] ?? false) || ($s['kalin'] ?? false)], $sutunlar),
             'satirlar' => $satirlar->values()->all(),
-            'toplam' => $kurus === null ? null : ['etiket' => $etiket, 'tutar' => $this->kurus($kurus)],
+            'toplam' => $kurus === null ? null : ['etiket' => $etiket, 'tutar' => $this->kurus($kurus), 'kurus' => $kurus],
             'kurus' => $kurus ?? 0,
         ];
     }

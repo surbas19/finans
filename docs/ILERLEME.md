@@ -17,6 +17,7 @@
 - [ ] TCMB döviz yedeği
 
 ## Son tamamlananlar
+- (2026-12-28) Raporlar ([planlar/raporlar.md](planlar/raporlar.md); 5 tasarımdan 2 "Bölüm bölüm"): Kayıtlar → Raporlar; ay, yıl ya da bütün kayıtlar için her modülün bütün işlemleri PDF ya da MD dosyası olarak; toplamlar işlem tarihine göre.
 - (2026-12-28) Altın / döviz gününe evdeki altından verme ([planlar/gune-evden-verme.md](planlar/gune-evden-verme.md)): gün formunda "Yeni aldım / Evdeki altından"; seçilen hesaptan çıkar, gün yapılmış sayılır, bütçeden para çıkmaz, kayıt silinince geri döner. Ayrıca "hareketi azalt" ayarında açılır liste açılınca sayfanın tepeye kayması giderildi. Testler: arka uç 356, ön yüz 288.
 - (2026-12-23) Yatan temettüde pay sayısı ve pay başına temettü: Temettü sayfası, hesap detayı, Portföy işlemleri ve işlem özetinde; ödeme anındaki adetten hesaplanır, eski kayıtlarda da görünür. Planlı temettüde pay başına tutar yuvarlanmadan yazılır (₺9,44).
 - (2026-12-23) Portföy → Temettü "Yatanlar": yalnız plandan "Yattı" denenler, o da tutarsız ("—") görünüyordu; artık hisse satırından doğrudan girilenler dahil bütün temettüler tutarı, stopajı ve "Bu yıl" toplamıyla listelenir.

@@ -114,9 +114,11 @@ class RaporPdf
         $yanSigar = $this->pdf->genislik('B', $b['baslik'], 12) + 20 + $this->pdf->genislik('N', $aciklama, 9) <= $this->sag - self::KENAR;
         $altSatirlar = $yanSigar ? [] : $this->kir('N', $aciklama, $this->sag - self::KENAR, 9);
         $basYuksekligi = 44 + count($altSatirlar) * self::ARALIK;
+        $toplamBoyu = $b['toplam'] ? 18 : 0;
 
-        // Başlık tek başına sayfa sonunda kalmasın: en az ilk iki satırıyla birlikte
-        if ($this->y + $basYuksekligi + array_sum(array_column(array_slice($satirlar, 0, 2), 'boy')) > self::ALT) {
+        // Başlık tek başına sayfa sonunda kalmasın: en az ilk iki satırıyla (kısa bölümde toplamıyla) birlikte
+        $ilk = array_sum(array_column(array_slice($satirlar, 0, 2), 'boy')) + (count($satirlar) <= 2 ? $toplamBoyu : 0);
+        if ($this->y + $basYuksekligi + $ilk > self::ALT) {
             $this->yeniSayfa($r);
         }
         $this->y += 24;
@@ -133,7 +135,7 @@ class RaporPdf
         $son = count($satirlar) - 1;
         foreach ($satirlar as $i => $satir) {
             // Son satır toplamıyla aynı sayfada kalır
-            if ($this->y + $satir['boy'] + ($i === $son && $b['toplam'] ? 18 : 0) > self::ALT) {
+            if ($this->y + $satir['boy'] + ($i === $son ? $toplamBoyu : 0) > self::ALT) {
                 $this->yeniSayfa($r);
                 $this->y += 24;
                 $this->pdf->metin('B', 12, self::KENAR, $this->y, $b['baslik']);
@@ -167,7 +169,7 @@ class RaporPdf
     }
 
     /**
-     * @param  array{h: list<list<string>>, not: list<string>, boy: float, soluk: bool, cizili: bool}  $satir
+     * @param  array{h: list<list<string>>, adet: int, not: list<string>, boy: float, soluk: bool, cizili: bool}  $satir
      * @param  list<array<string, mixed>>  $sutunlar
      * @param  list<float>  $en
      */
@@ -189,9 +191,9 @@ class RaporPdf
                 $y += self::ARALIK;
             }
             if ($s['kalin']) {
-                foreach ($satir['not'] as $metin) {
-                    $this->pdf->metin('N', self::YAZI, $x, $y, $metin, self::SOLUK);
-                    $y += self::ARALIK;
+                // Not, satırın altında kaydın adından sağ kenara kadar uzanır
+                foreach ($satir['not'] as $n => $metin) {
+                    $this->pdf->metin('N', self::YAZI, $x, $taban + ($satir['adet'] + $n) * self::ARALIK, $metin, self::SOLUK);
                 }
             }
         });
@@ -226,7 +228,7 @@ class RaporPdf
         foreach ($b['sutunlar'] as $i => $s) {
             $dogal[$i] = $this->pdf->genislik('B', $s['ad'], self::YAZI);
             foreach ($b['satirlar'] as $satir) {
-                $dogal[$i] = max($dogal[$i], $this->pdf->genislik('B', $satir['h'][$i], self::YAZI), $s['kalin'] && $satir['not'] ? min(170, $this->pdf->genislik('N', $satir['not'], self::YAZI)) : 0);
+                $dogal[$i] = max($dogal[$i], $this->pdf->genislik('B', $satir['h'][$i], self::YAZI));
             }
             $dogal[$i] += 0.5;
         }
@@ -259,24 +261,22 @@ class RaporPdf
      * @param  array<string, mixed>  $satir
      * @param  list<array<string, mixed>>  $sutunlar
      * @param  list<float>  $en
-     * @return array{h: list<list<string>>, not: list<string>, boy: float, soluk: bool, cizili: bool}
+     * @return array{h: list<list<string>>, adet: int, not: list<string>, boy: float, soluk: bool, cizili: bool}
      */
     private function satiriKir(array $satir, array $sutunlar, array $en): array
     {
         $h = [];
         $not = [];
-        $adet = 1;
         foreach ($satir['h'] as $i => $metin) {
             $h[$i] = $sutunlar[$i]['esnek'] ? $this->kir('B', $metin, $en[$i], self::YAZI) : [$metin];
-            $n = count($h[$i]);
             if ($sutunlar[$i]['kalin'] && $satir['not']) {
-                $not = $this->kir('N', $satir['not'], $en[$i], self::YAZI);
-                $n += count($not);
+                $sol = self::KENAR + array_sum(array_slice($en, 0, $i)) + $i * self::ARA;
+                $not = $this->kir('N', $satir['not'], $this->sag - $sol, self::YAZI);
             }
-            $adet = max($adet, $n);
         }
+        $adet = max(array_map(count(...), $h));
 
-        return ['h' => $h, 'not' => $not, 'boy' => $adet * self::ARALIK + 2 * self::DOLGU, 'soluk' => $satir['soluk'], 'cizili' => $satir['cizili']];
+        return ['h' => $h, 'adet' => $adet, 'not' => $not, 'boy' => ($adet + count($not)) * self::ARALIK + 2 * self::DOLGU, 'soluk' => $satir['soluk'], 'cizili' => $satir['cizili']];
     }
 
     /**
