@@ -16,4 +16,4 @@
 - [x] Arka uç + testler
 - [x] Ön yüz (`GuneVermeAlani`, `TasarrufFormu` seçimi, listeler, özetler, Ay saati) + testler
 - [x] Ekran denetimi, bütün testler, CLAUDE.md, ILERLEME
-- [ ] Yayın (kullanıcı onayıyla)
+- [x] Yayın (2026-12-28, `909727f`)
