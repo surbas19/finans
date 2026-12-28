@@ -3,16 +3,7 @@
 > Kural: CLAUDE.md → "Kaldığın yeri kaydet". Oturum başında `git pull`'dan sonra burayı oku; dolu bir iş varsa oradan devam et.
 
 ## Yayın bekleyenler
-Yayın bekleyen yok. Canlı sürüm: `909727f` (2026-12-28, güne evdeki altından verme); önceki sürüm etiketi `canli-2026-12-19` (`c88b41a`), geri dönüş için.
-
-## Raporlar ([planlar/raporlar.md](planlar/raporlar.md))
-İstek: bütün işlemlerin göründüğü PDF / MD rapor; 5 tasarımdan 2 ("Bölüm bölüm").
-
-- [x] 1. Arka uç (`App\Services\Rapor\*`, `App\Support\Pdf\*`, `GET aile/rapor`, `GET aile/rapor/dosya`) + testler
-- [x] 2. Ön yüz (`RaporView`, menü, indirme) + testler
-- [ ] 3. Demo verisiyle denetim, bütün testler, CLAUDE.md / ILERLEME (yapıldı); yayın kullanıcı onayını bekliyor (`bash backend/deploy/yayinla.sh`; migration yok)
-
-**Sıradaki adım:** kullanıcı onaylarsa yayın, sonra bu kaydı sil.
+Yayın bekleyen yok. Canlı sürüm: `fa25b90` (2026-12-28, Raporlar); önceki sürüm etiketi `canli-2026-12-19` (`c88b41a`), geri dönüş için.
 
 ## Ekstre profilleri ([planlar/ekstre-profilleri.md](planlar/ekstre-profilleri.md))
 İstek: Garanti BBVA ve Yapı Kredi ekstreleri 0 satır okuyor (tarih ay adıyla, CP1254 karakterler, banka etiketleri). Plan: normalizasyon → banka tanıma → banka profilleri → mutabakat → teşhis; ayrıca fatura dönemi = kesim ayı, asgari = borç × kart oranı (varsayılan %40).
