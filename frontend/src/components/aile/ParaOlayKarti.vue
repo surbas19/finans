@@ -26,6 +26,7 @@ const TON: Record<OlayTonu, { kutu: string; yazi: string }> = {
 
 const tutar = computed(() => {
   const o = props.olay
+  if (o.tur === 'gun' && o.kayit.elden) return 'Evdekinden verildi'
   if (o.tutar === null) return 'Tutarı belli değil'
 
   return `${o.tahmini ? '~' : ''}${isaretliTl(o.yon === 'cikar' ? -o.tutar : o.tutar)}`

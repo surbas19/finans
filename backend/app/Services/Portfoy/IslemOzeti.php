@@ -14,7 +14,7 @@ use Illuminate\Support\Collection;
  * - Satış: o gün = miktar × birim − komisyon (eline geçen), bugün = satılan miktarın bugünkü değeri; fark > 0 ise satıştan
  *   sonra fiyat yükselmiştir. Gerçekleşen K/Z, aynı hesap + varlığın dahil işlemleri `Pozisyon` ile bu satışa kadar
  *   oynatılarak bulunur (portföy hesabıyla aynı ağırlıklı ortalama maliyet).
- * - Birim fiyatı ya da güncel fiyatı bilinmeyen, sabit fiyatlı (nakit, BES), temettü ve bedelsiz kayıtta fark yoktur (null);
+ * - Birim fiyatı ya da güncel fiyatı bilinmeyen, sabit fiyatlı (nakit, BES), temettü, bedelsiz ve güne verilen kayıtta fark yoktur (null);
  *   bilinmeyen sıfır sayılmaz.
  */
 class IslemOzeti
@@ -32,7 +32,7 @@ class IslemOzeti
         $islem->loadMissing('varlik.fiyat', 'hesap');
         $varlik = $islem->varlik;
         $satis = $islem->tur === IslemTuru::Satis;
-        $karsilastirilir = in_array($islem->tur, [IslemTuru::Alis, IslemTuru::Mevcut, IslemTuru::Satis], true);
+        $karsilastirilir = in_array($islem->tur, [IslemTuru::Alis, IslemTuru::Mevcut, IslemTuru::Satis], true) && $islem->bag_turu !== 'gun';
         $miktar = (float) $islem->miktar;
         $komisyon = (float) $islem->komisyon;
         $oGun = $islem->birim_fiyat !== null

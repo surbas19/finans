@@ -132,6 +132,9 @@ class IslemController extends Controller
         if ($islem->bag_turu === 'harcama') {
             throw ValidationException::withMessages(['islem' => 'Bu satış bir nakit harcamasından geldi; harcamayı Bütçe\'den düzenleyin.']);
         }
+        if ($islem->bag_turu === 'gun') {
+            throw ValidationException::withMessages(['islem' => 'Bu çıkış altın / döviz gününden geldi; Bütçe → Tasarruf\'tan düzeltin.']);
+        }
         if ($islem->aktarim_kodu !== null) {
             throw ValidationException::withMessages(['islem' => $islem->bag_turu === 'temettu'
                 ? 'Temettü kaydı düzenlenemez; silip yeniden girin.'
@@ -199,6 +202,9 @@ class IslemController extends Controller
         Gate::authorize('delete', $islem);
         if ($islem->bag_turu === 'harcama') {
             throw ValidationException::withMessages(['islem' => 'Bu satış bir nakit harcamasından geldi; harcamayı Bütçe\'den silin.']);
+        }
+        if ($islem->bag_turu === 'gun') {
+            throw ValidationException::withMessages(['islem' => 'Bu çıkış altın / döviz gününden geldi; Bütçe → Tasarruf\'tan silin.']);
         }
         // Aktarımın bir kaydı silinirse eşleşik bütün kayıtlar (kaynak satışı + hedef alışı) birlikte silinir
         $silinecek = $islem->aktarim_kodu !== null ? Islem::where('aktarim_kodu', $islem->aktarim_kodu)->get() : collect([$islem]);

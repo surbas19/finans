@@ -5,8 +5,8 @@ namespace App\Services\Aile;
 use App\Enums\EkstreDurumu;
 use App\Enums\FaturaDurumu;
 use App\Enums\IslemTuru;
-use App\Enums\VarlikTuru;
 use App\Enums\KartIslemDurumu;
+use App\Enums\VarlikTuru;
 use App\Models\Borc;
 use App\Models\BorcOdemesi;
 use App\Models\DuzenliGider;
@@ -188,7 +188,7 @@ class DefterHazirla
 
                 return [
                     'tarih' => $o['tarih'],
-                    'ad' => trim(($o['varlik_ad'] ?? 'Tasarruf').' '.($o['miktar'] !== null ? rtrim(rtrim(number_format((float) $o['miktar'], 4, '.', ''), '0'), '.') : '')),
+                    'ad' => trim(($o['varlik_ad'] ?? 'Tasarruf').' '.($o['miktar'] !== null ? rtrim(rtrim(number_format((float) $o['miktar'], 4, '.', ''), '0'), '.') : '')).($o['elden'] ? ' (evdekinden güne verildi)' : ''),
                     'tutar' => $o['tutar'],
                     'yazan' => $yazan($s->olusturan_id, $s->created_at),
                     'not' => $o['not'],
@@ -300,8 +300,7 @@ class DefterHazirla
         $ilkMiktar = $miktar($onceki);
         $sonMiktar = $miktar($bitis);
 
-        $ayIslemleri = $islemler->filter(fn (Islem $i): bool =>
-            (in_array($i->tur, [IslemTuru::Alis, IslemTuru::Satis], true) || $i->tur === IslemTuru::Deger)
+        $ayIslemleri = $islemler->filter(fn (Islem $i): bool => (in_array($i->tur, [IslemTuru::Alis, IslemTuru::Satis], true) || $i->tur === IslemTuru::Deger)
             && $i->tarih->gte($ilk) && $i->tarih->lte($bitis)
         );
         $temettuler = $islemler->filter(fn (Islem $i): bool => $i->tur === IslemTuru::Temettu && $i->tarih->gte($ilk) && $i->tarih->lte($son));
@@ -344,7 +343,7 @@ class DefterHazirla
 
                 return [
                     'tarih' => $i->tarih->toDateString(),
-                    'tur' => $i->tur->value,
+                    'tur' => $i->bag_turu === 'gun' ? 'gun' : $i->tur->value,
                     'adet' => $degerKaydi ? round($i->miktar, 8) : ($i->tur === IslemTuru::Alis ? round($i->miktar, 8) : -round($i->miktar, 8)),
                     'fiyat' => $degerKaydi ? null : ($nakit ? 1.0 : ($i->birim_fiyat !== null ? round($i->birim_fiyat * ($katsayi ?? 1), 4) : null)),
                     'yazan' => $yazan($i->user_id, $i->created_at),

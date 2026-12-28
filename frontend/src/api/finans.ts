@@ -220,8 +220,8 @@ export interface Islem {
   not: string | null
   /** Eşleşik kayıtlar (aktarımda kaynak satışı + hedef alışı; temettüde hisse satırı + nakit) aynı kodu taşır */
   aktarim_kodu?: string | null
-  /** Eşleşik kaydın ne olduğu */
-  bag_turu?: 'aktarim' | 'temettu' | 'harcama' | null
+  /** Bağlı kaydın ne olduğu (`harcama`: nakit harcaması, `gun`: altın / döviz gününe verildi) */
+  bag_turu?: 'aktarim' | 'temettu' | 'harcama' | 'gun' | null
   /** Temettü: stopaj ve brüt (net = `tutar`) */
   stopaj?: number | null
   brut?: number | null
@@ -552,6 +552,11 @@ export function islemEtiketi(tur: IslemTuru, varlikTuru?: VarlikTuru): string {
   }
 
   return ISLEM_TURLERI[tur]
+}
+
+/** İşlem kaydının etiketi: güne verilen altın satış değildir */
+export function kayitEtiketi(i: Pick<Islem, 'tur' | 'bag_turu' | 'varlik'>): string {
+  return i.bag_turu === 'gun' ? 'Güne verildi' : islemEtiketi(i.tur, i.varlik?.tur)
 }
 
 /** Hesap kartı renkleri (Tailwind / PrimeVue paleti) */

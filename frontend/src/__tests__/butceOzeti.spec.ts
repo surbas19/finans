@@ -106,6 +106,8 @@ function ornek(): AylikOzet {
           islem_no: 'İ-3',
           islem_dahil: true,
           hesaba_eklendi: true,
+          elden: false,
+          elden_deger: null,
           gun_id: null,
           gun_ad: null,
           varlik_id: 5,
@@ -306,6 +308,7 @@ describe('Bütçe aylık özeti', () => {
       varlik_id: 9,
       varlik_ad: 'Gram altın',
       varlik_kod: 'GRAM',
+      varlik_tur: 'altin',
       varlik_birim: 'gr',
       miktar: '5',
       ay_gunu: 10,
@@ -322,6 +325,7 @@ describe('Bütçe aylık özeti', () => {
         durum: 'bekliyor',
         vadesi_geldi: true,
         tasarruf_id: null,
+        elden: false,
       },
       {
         gun: gun(2, 'Dolar günü'),
@@ -330,6 +334,7 @@ describe('Bütçe aylık özeti', () => {
         durum: 'yapildi',
         vadesi_geldi: false,
         tasarruf_id: 4,
+        elden: true,
       },
       {
         gun: gun(3, 'Bizim ay'),
@@ -338,6 +343,7 @@ describe('Bütçe aylık özeti', () => {
         durum: 'sira_bizde',
         vadesi_geldi: false,
         tasarruf_id: null,
+        elden: false,
       },
     ]
     ozet.mockResolvedValue(veri)
@@ -362,7 +368,9 @@ describe('Bütçe aylık özeti', () => {
     expect(satirlar[0]!.text()).toContain('Mahalle günü')
     expect(satirlar[0]!.text()).toContain('5 gr Gram altın')
     expect(satirlar[0]!.find('[data-test="gun-alimi-yap"]').text()).toContain('Bu ayın alımını yap')
-    expect(satirlar[1]!.find('[data-test="gun-yapildi"]').exists()).toBe(true)
+    expect(satirlar[0]!.find('[data-test="gun-evden-ver"]').text()).toBe('Evdeki altından')
+    expect(satirlar[1]!.find('[data-test="gun-yapildi"]').text()).toBe('Evdekinden verildi')
+    expect(satirlar[1]!.find('[data-test="gun-evden-ver"]').exists()).toBe(false)
     expect(satirlar[1]!.find('[data-test="gun-alimi-yap"]').exists()).toBe(false)
     // Sıra bizde: rozet var, alım düğmesi yok
     expect(satirlar[2]!.find('[data-test="gun-sira-bizde"]').text()).toBe('Sıra bizde')

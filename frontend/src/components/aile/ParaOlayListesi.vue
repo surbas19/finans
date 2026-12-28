@@ -25,7 +25,9 @@ const gorunen = computed(() =>
 
 const tutar = (o: ParaOlayi): string =>
   o.tutar === null
-    ? '—'
+    ? o.tur === 'gun' && o.kayit.elden
+      ? 'evdekinden'
+      : '—'
     : `${o.tahmini ? '~' : ''}${isaretliTl(o.yon === 'cikar' ? -o.tutar : o.tutar)}`
 const TON = {
   gecikti: 'text-red-700',

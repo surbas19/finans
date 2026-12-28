@@ -5,10 +5,14 @@ namespace App\Http\Controllers\Api\V1\Aile;
 use App\Enums\IslemTuru;
 use App\Enums\VarlikTuru;
 use App\Http\Controllers\Controller;
+use App\Models\Hesap;
 use App\Models\Islem;
 use App\Models\Tasarruf;
+use App\Models\TasarrufGunu;
+use App\Models\User;
 use App\Models\Varlik;
 use App\Services\Aile\ButceRaporu;
+use App\Services\Aile\GuneVerme;
 use App\Services\Aile\SilinenArsivi;
 use App\Services\Aile\TasarrufOzeti;
 use App\Services\Portfoy\PortfoyHesabi;
@@ -27,10 +31,11 @@ use Illuminate\Validation\ValidationException;
 /**
  * "Tasarruf yap": seçilen portföy hesabına (hanedeki kullanıcıların hesapları) alış işlemi yazar ve o ayın
  * tasarrufu olarak işaretler. Tasarruf gider sayılmaz (Gelir − Gider − Tasarruf = Kalan). Düzeltme bağlı alışı da günceller.
+ * `elden` (yalnız gün için): altın / döviz yeni alınmaz, seçilen hesaptan çıkar (`GuneVerme`); bütçeden para çıkmaz.
  */
 class TasarrufController extends Controller
 {
-    public function __construct(private PortfoyHesabi $portfoy) {}
+    public function __construct(private PortfoyHesabi $portfoy, private GuneVerme $guneVerme) {}
 
     public function index(Request $request, ButceRaporu $rapor): JsonResponse
     {
@@ -41,7 +46,13 @@ class TasarrufController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        ['veri' => $veri, 'verilen' => $verilen, 'birim' => $birim, 'komisyon' => $komisyon, 'tutar' => $tutar] = $this->girdi($request);
+        ['veri' => $veri, 'verilen' => $verilen, 'elden' => $elden, 'birim' => $birim, 'komisyon' => $komisyon, 'tutar' => $tutar] = $this->girdi($request);
+
+        if ($elden) {
+            return $this->yanit(DB::transaction(fn (): Tasarruf => Tasarruf::create([
+                'hane_id' => $request->user()->hane_id, 'olusturan_id' => $request->user()->id, ...$this->eldenAlanlari($request->user(), $veri),
+            ])));
+        }
 
         if ($verilen) {
             $tasarruf = Tasarruf::create([
@@ -75,17 +86,32 @@ class TasarrufController extends Controller
      * Tasarrufu düzeltir: alanlar eklemedeki gibi doğrulanır, bağlı alış işlemi aynı anda güncellenir (hesap, varlık,
      * miktar, fiyat, tarih). Eski ve yeni hesap / varlık satırları portföy kuralından geçmeli (sonraki bir satış elde
      * olandan fazla kalmaz). "Verildi" (hesapsız) olursa alış silinir; hesaba eklenirse alış yazılır. Dönem tarihten.
+     * Evdekinden verilen (`elden`) kaydın eski çıkışı önce geri alınır, sonra yeni hâli yazılır.
      */
     public function update(Request $request, Tasarruf $tasarruf): JsonResponse
     {
         Gate::authorize('hane-kaydi', $tasarruf);
-        ['veri' => $veri, 'verilen' => $verilen, 'birim' => $birim, 'komisyon' => $komisyon, 'tutar' => $tutar] = $this->girdi($request);
+        ['veri' => $veri, 'verilen' => $verilen, 'elden' => $elden, 'birim' => $birim, 'komisyon' => $komisyon, 'tutar' => $tutar] = $this->girdi($request, $tasarruf);
 
-        DB::transaction(function () use ($tasarruf, $veri, $verilen, $birim, $komisyon, $tutar, $request): void {
+        DB::transaction(function () use ($tasarruf, $veri, $verilen, $elden, $birim, $komisyon, $tutar, $request): void {
             $islem = $tasarruf->islem;
+            if ($islem !== null && ($elden || $tasarruf->elden)) {
+                // Önce bağ çözülür (işlem silinince satır gitmesin); alış kalkıyorsa kalan işlemler kurala uymalı
+                $tasarruf->forceFill(['islem_id' => null])->save();
+                if (! $tasarruf->elden) {
+                    $this->kalanlarGecerli($islem, (int) $islem->hesap_id, (int) $islem->varlik_id);
+                }
+                SilinenArsivi::sessiz(fn () => $islem->delete());
+                $islem = null;
+            }
+            if ($elden) {
+                $tasarruf->forceFill($this->eldenAlanlari($request->user(), $veri))->save();
+
+                return;
+            }
             $ortak = [
                 'uye_id' => $veri['uye_id'] ?? null, 'varlik_id' => (int) $veri['varlik_id'], 'miktar' => $veri['miktar'],
-                'gun_id' => $veri['gun_id'] ?? null, 'tarih' => $veri['tarih'],
+                'gun_id' => $veri['gun_id'] ?? null, 'elden' => false, 'tarih' => $veri['tarih'],
                 'donem' => substr((string) Carbon::parse($veri['tarih'])->toDateString(), 0, 7), 'tutar_tl' => Kurus::decimal($tutar),
                 'not' => filled($veri['not'] ?? null) ? trim((string) $veri['not']) : null,
             ];
@@ -124,6 +150,26 @@ class TasarrufController extends Controller
         return $this->yanit($tasarruf->fresh(), 200, 'Tasarruf düzeltildi.');
     }
 
+    /**
+     * Evdekinden verilen kaydın alanları: çıkışı hesaba yazar, tutar 0 (bütçeden para çıkmaz).
+     *
+     * @param  array<string, mixed>  $veri
+     * @return array<string, mixed>
+     */
+    private function eldenAlanlari(User $user, array $veri): array
+    {
+        $tarih = Carbon::parse($veri['tarih'])->toDateString();
+        $kime = filled($veri['not'] ?? null) ? trim((string) $veri['not']) : null;
+        $cikis = $this->guneVerme->yaz($user, Hesap::findOrFail((int) $veri['hesap_id']), Varlik::findOrFail((int) $veri['varlik_id']),
+            TasarrufGunu::find($veri['gun_id'] ?? null), (float) $veri['miktar'], $tarih, $kime);
+
+        return [
+            'uye_id' => $veri['uye_id'] ?? null, 'hesap_id' => $cikis->hesap_id, 'islem_id' => $cikis->id, 'varlik_id' => $cikis->varlik_id,
+            'miktar' => $cikis->miktar, 'gun_id' => $veri['gun_id'] ?? null, 'elden' => true, 'tarih' => $tarih, 'donem' => substr($tarih, 0, 7),
+            'tutar_tl' => Kurus::decimal(0), 'not' => $kime,
+        ];
+    }
+
     /** Alış o hesap / varlıktan çıkınca kalan işlemler kurala uymalı */
     private function kalanlarGecerli(Islem $islem, int $hesapId, int $varlikId): void
     {
@@ -147,22 +193,26 @@ class TasarrufController extends Controller
     /**
      * Ekleme ve düzeltmenin ortak doğrulaması: alanlar, BES yasağı, birim fiyat / komisyon ve TL tutarı (kuruş).
      *
-     * @return array{veri: array<string, mixed>, verilen: bool, birim: float, komisyon: float, tutar: int}
+     * @return array{veri: array<string, mixed>, verilen: bool, elden: bool, birim: float, komisyon: float, tutar: int}
      */
-    private function girdi(Request $request): array
+    private function girdi(Request $request, ?Tasarruf $tasarruf = null): array
     {
         $haneId = $request->user()->hane_id;
         $varlikId = $request->input('varlik_id');
         $sabit = (is_numeric($varlikId) ? Varlik::whereKey((int) $varlikId)->first()?->tur : null)?->sabitFiyatli() ?? false;
         // Gün alımında "kime verildi" notu doluysa alım başkasına verilmiştir: hiçbir hesaba yazılmaz, yalnız tasarruf toplamına girer
-        $verilen = filled($request->input('gun_id')) && filled(trim((string) $request->input('not')));
+        // Evdekinden verme yalnız gün içindir: hesap çıkılan hesaptır, fiyat istenmez
+        $elden = $request->boolean('elden');
+        $verilen = ! $elden && filled($request->input('gun_id')) && filled(trim((string) $request->input('not')));
         $veri = $request->validate([
             'hesap_id' => [Rule::requiredIf(! $verilen), 'nullable', 'integer', Rule::exists('hesaplar', 'id')->whereIn('user_id', $request->user()->haneKullaniciIdleri())],
             'varlik_id' => ['required', 'integer', Rule::exists('varliklar', 'id')],
             'uye_id' => ['nullable', 'integer', Rule::exists('hane_uyeleri', 'id')->where('hane_id', $haneId)],
-            'gun_id' => ['nullable', 'integer', Rule::exists('tasarruf_gunleri', 'id')->where('hane_id', $haneId)],
+            'elden' => ['sometimes', 'boolean'],
+            // Günü sonradan silinmiş evdekinden verme kaydı günsüz de düzeltilir
+            'gun_id' => [Rule::requiredIf($elden && ! $tasarruf?->elden), 'nullable', 'integer', Rule::exists('tasarruf_gunleri', 'id')->where('hane_id', $haneId)],
             'miktar' => ['required', 'numeric', 'gt:0', 'max:1000000000000'],
-            'birim_fiyat' => [Rule::requiredIf(! $sabit), 'nullable', 'numeric', 'gt:0', 'max:1000000000000'],
+            'birim_fiyat' => [Rule::requiredIf(! $sabit && ! $elden), 'nullable', 'numeric', 'gt:0', 'max:1000000000000'],
             'komisyon' => ['nullable', 'numeric', 'min:0', 'max:100000000'],
             'tarih' => ['required', 'date', 'before_or_equal:today'],
             'not' => ['nullable', 'string', 'max:255'],
@@ -175,11 +225,14 @@ class TasarrufController extends Controller
         if ($varlik->tur === VarlikTuru::Bes) {
             throw ValidationException::withMessages(['varlik_id' => 'Bireysel emeklilik tasarrufa bu ekrandan eklenmez; Portföy\'de girin.']);
         }
-        $birim = $sabit ? 1.0 : (float) $veri['birim_fiyat'];
+        if ($elden && $sabit) {
+            throw ValidationException::withMessages(['varlik_id' => 'Evdekinden yalnız altın, döviz gibi varlıklar verilir.']);
+        }
+        $birim = $sabit ? 1.0 : (float) ($veri['birim_fiyat'] ?? 0);
         $komisyon = $sabit ? 0.0 : (float) ($veri['komisyon'] ?? 0);
         $tutar = Kurus::kurus(number_format((float) $veri['miktar'] * $birim + $komisyon, 2, '.', ''));
 
-        return ['veri' => $veri, 'verilen' => $verilen, 'birim' => $birim, 'komisyon' => $komisyon, 'tutar' => $tutar];
+        return ['veri' => $veri, 'verilen' => $verilen, 'elden' => $elden, 'birim' => $birim, 'komisyon' => $komisyon, 'tutar' => $tutar];
     }
 
     private function yanit(Tasarruf $tasarruf, int $durum = 201, ?string $mesaj = null): JsonResponse
@@ -187,9 +240,16 @@ class TasarrufController extends Controller
         // Aynı gün için o ay ikinci alım engellenmez (iki alım gerçekten yapılmış olabilir) ama uyarılır
         $tekrar = $tasarruf->gun_id !== null && Tasarruf::where('gun_id', $tasarruf->gun_id)->where('donem', $tasarruf->donem)->whereKeyNot($tasarruf->id)->exists();
 
+        $tasarruf->load(['hesap', 'islem.varlik', 'varlik', 'gun']);
+        $ek = match (true) {
+            $tasarruf->elden => ' ('.$tasarruf->hesap?->ad.' hesabından çıktı; bütçeden para çıkmadı.)',
+            $tasarruf->islem_id === null => ' (Hiçbir hesaba eklenmedi.)',
+            default => '',
+        };
+
         return response()->json([
-            'tasarruf' => $tasarruf->load(['hesap', 'islem.varlik', 'varlik', 'gun'])->ozet(),
-            'message' => ($mesaj ?? Donem::etiket($tasarruf->donem).' tasarrufu kaydedildi.').($tasarruf->islem_id === null ? ' (Hiçbir hesaba eklenmedi.)' : ''),
+            'tasarruf' => $tasarruf->ozet(),
+            'message' => ($mesaj ?? ($tasarruf->elden ? 'Güne verildi.' : Donem::etiket($tasarruf->donem).' tasarrufu kaydedildi.')).$ek,
             'uyari' => $tekrar ? 'Bu gün için '.Donem::etiket($tasarruf->donem).' ayında zaten bir alım kaydı vardı; ikincisi de eklendi.' : null,
         ], $durum);
     }
@@ -229,6 +289,6 @@ class TasarrufController extends Controller
             SilinenArsivi::sessiz(fn () => $islem->delete());
         });
 
-        return response()->json(['message' => 'Tasarruf ve portföydeki alış silindi.']);
+        return response()->json(['message' => $tasarruf->elden ? 'Kayıt silindi; verilen miktar hesaba geri döndü.' : 'Tasarruf ve portföydeki alış silindi.']);
     }
 }

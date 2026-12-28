@@ -356,7 +356,8 @@ class ButceRaporu
         $aylar = [];
         $toplam = ['gelir' => 0, 'gider' => 0, 'tasarruf' => 0];
         // Bugünkü değer: yılın kalemleri tek sorguda, fiyatlarıyla (kaleme dokununca açılan özetle aynı hesap)
-        $degerler = Tasarruf::where('hane_id', $haneId)->where('donem', 'like', $yil.'-%')
+        // Güne evdekinden verilen (elden) kalem bütçeden ayrılmadı: değer toplamına girmez
+        $degerler = Tasarruf::where('hane_id', $haneId)->where('donem', 'like', $yil.'-%')->where('elden', false)
             ->with(['hesap', 'gun', 'islem.varlik.fiyat', 'islem.hesap', 'varlik.fiyat'])->get()
             ->mapWithKeys(fn (Tasarruf $t): array => [$t->id => $this->tasarrufDegeri->kalem($t)]);
         for ($ay = 1; $ay <= 12; $ay++) {

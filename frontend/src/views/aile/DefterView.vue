@@ -167,12 +167,14 @@ function hareketMetni(k: DefterKalemi, i: DefterKalemi['islemler'][number]): str
     return `Nakit ${i.adet >= 0 ? 'girişi' : 'çıkışı'} ${tl(Math.abs(i.adet))}`
   }
 
-  return `${i.adet > 0 ? 'alım' : 'satım'} ${miktar(Math.abs(i.adet))}${i.fiyat !== null ? ` × ${fiyat(i.fiyat)}` : ''}`
+  return `${i.tur === 'gun' ? 'güne verildi' : i.adet > 0 ? 'alım' : 'satım'} ${miktar(Math.abs(i.adet))}${i.fiyat !== null ? ` × ${fiyat(i.fiyat)}` : ''}`
 }
 
 function netHareketAdi(k: DefterKalemi): string {
   if (k.tur === 'bes') return 'BES değer güncellemesi'
   if (k.tur === 'nakit') return k.net_islem >= 0 ? 'Nakit net girişi' : 'Nakit net çıkışı'
+
+  if (k.net_islem < 0 && k.islemler.every((i) => i.tur === 'gun')) return 'Güne verdiğiniz'
 
   return k.net_islem >= 0 ? 'Alımınız' : 'Satışınız'
 }

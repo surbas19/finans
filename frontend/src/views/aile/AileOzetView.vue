@@ -42,6 +42,7 @@ import { useSonIstek } from '@/composables/useSonIstek'
 import { useAuthStore } from '@/stores/auth'
 import { useAileStore } from '@/stores/aile'
 import { bugun, tarih, tl } from '@/utils/bicim'
+import { evdekiEtiketi } from '@/utils/gunVerme'
 import { buAy, gecerliDonem } from '@/utils/donem'
 import { toplamTl } from '@/utils/fatura'
 import { kartRengiCss } from '@/utils/kartRengi'
@@ -86,6 +87,8 @@ const gunFormuAcik = ref(false)
 const duzenlenenGun = ref<TasarrufGunu | null>(null)
 const gunAlimiAcik = ref(false)
 const alimGunu = ref<AyGunu | null>(null)
+/** Form "evdeki altından" seçili açılsın */
+const alimEvden = ref(false)
 
 function gunEkle(): void {
   duzenlenenGun.value = null
@@ -95,8 +98,9 @@ function gunDuzenle(g: TasarrufGunu): void {
   duzenlenenGun.value = g
   gunFormuAcik.value = true
 }
-function gunAlimiYap(g: AyGunu): void {
+function gunAlimiYap(g: AyGunu, evden = false): void {
   alimGunu.value = g
+  alimEvden.value = evden
   gunAlimiAcik.value = true
 }
 function tasarrufAc(): void {
@@ -281,7 +285,7 @@ function tasarrufDuzenle(k: Tasarruf): void {
         @degisti="yukle"
         @alindi="alindi"
         @odendi="odendi"
-        @alim="gunAlimiYap"
+        @alim="gunAlimiYap($event)"
       >
         <!-- Takvimde yeri olmayan uyarılar; dokununca liste -->
         <button
@@ -598,18 +602,27 @@ function tasarrufDuzenle(k: Tasarruf): void {
                     v-else-if="g.durum === 'yapildi'"
                     class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700"
                     data-test="gun-yapildi"
-                    >Alım yapıldı</span
+                    >{{ g.elden ? 'Evdekinden verildi' : 'Alım yapıldı' }}</span
                   >
-                  <Button
-                    v-else
-                    :label="g.vadesi_geldi ? 'Bu ayın alımını yap' : 'Alımı şimdi yap'"
-                    icon="pi pi-check"
-                    size="small"
-                    :severity="g.vadesi_geldi ? 'primary' : 'secondary'"
-                    :outlined="!g.vadesi_geldi"
-                    data-test="gun-alimi-yap"
-                    @click="gunAlimiYap(g)"
-                  />
+                  <span v-else class="flex flex-wrap items-center gap-2">
+                    <Button
+                      :label="evdekiEtiketi(g.gun.varlik_tur)"
+                      size="small"
+                      severity="secondary"
+                      outlined
+                      data-test="gun-evden-ver"
+                      @click="gunAlimiYap(g, true)"
+                    />
+                    <Button
+                      :label="g.vadesi_geldi ? 'Bu ayın alımını yap' : 'Alımı şimdi yap'"
+                      icon="pi pi-check"
+                      size="small"
+                      :severity="g.vadesi_geldi ? 'primary' : 'secondary'"
+                      :outlined="!g.vadesi_geldi"
+                      data-test="gun-alimi-yap"
+                      @click="gunAlimiYap(g)"
+                    />
+                  </span>
                 </li>
               </ul>
             </section>
@@ -895,7 +908,12 @@ function tasarrufDuzenle(k: Tasarruf): void {
       @kaydedildi="yukle"
       @sil="tasarrufEylem.sil"
     />
-    <TasarrufFormu v-model:visible="gunAlimiAcik" :gun="alimGunu" @kaydedildi="yukle" />
+    <TasarrufFormu
+      v-model:visible="gunAlimiAcik"
+      :gun="alimGunu"
+      :evden="alimEvden"
+      @kaydedildi="yukle"
+    />
     <TasarrufGunuFormu v-model:visible="gunFormuAcik" :gun="duzenlenenGun" @kaydedildi="yukle" />
     <GelirFormu
       v-model:visible="gelirFormuAcik"

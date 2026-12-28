@@ -89,13 +89,17 @@ final class Pozisyon
         if ($miktar > $eldeki + self::EPS) {
             throw new YetersizMiktar($islem, $eldeki);
         }
-        $this->satisVar = true;
+        // Altın / döviz gününe verilen miktar satış değildir: maliyetiyle birlikte çıkar, gerçekleşen K/Z değişmez
+        $guneVerildi = $islem->bag_turu === 'gun';
+        $this->satisVar = $this->satisVar || ! $guneVerildi;
         $oran = $eldeki > 0 ? min(1.0, $miktar / $eldeki) : 0.0;
         $satilanBilinen = $this->miktarBilinen * $oran;
         $satilanBilinmeyen = $this->miktarBilinmeyen * $oran;
         $dusenMaliyet = $this->maliyetBilinen * $oran;
 
-        if ($islem->birim_fiyat !== null && $miktar > 0) {
+        if ($guneVerildi) {
+            // Karşılığında para gelmedi
+        } elseif ($islem->birim_fiyat !== null && $miktar > 0) {
             $gelir = $miktar * (float) $islem->birim_fiyat - $komisyon;
             $this->gerceklesen += $gelir * ($satilanBilinen / $miktar) - $dusenMaliyet;
             if ($satilanBilinmeyen > self::EPS) {

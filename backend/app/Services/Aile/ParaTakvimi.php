@@ -290,6 +290,8 @@ class ParaTakvimi
                 ...$this->olay('gun', $g['gun']['id'].'-'.$donem, 'cikar', Carbon::parse($g['tarih']), [
                     'ad' => $g['gun']['ad'],
                     'tutar' => match (true) {
+                        // Evdekinden verildi: para çıkmadı
+                        $g['elden'] => null,
                         $yapildi => round((float) $tutarlar->get($g['tasarruf_id']), 2),
                         $fiyat !== null => round((float) $g['gun']['miktar'] * $fiyat, 2),
                         default => null,

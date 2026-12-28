@@ -15,9 +15,11 @@ export function useTasarrufEylemleri(yenile: () => unknown) {
   function sil(k: Tasarruf): void {
     confirm.require({
       header: 'Tasarrufu sil',
-      message: k.hesaba_eklendi
-        ? `"${k.varlik_ad}" tasarrufu silinsin mi? Portföydeki alış işlemi de silinir.`
-        : `"${k.varlik_ad}" tasarrufu silinsin mi? Hiçbir hesaba eklenmemişti; yalnız tasarruf kaydı silinir.`,
+      message: k.elden
+        ? `"${k.varlik_ad}" güne verme kaydı silinsin mi? Verilen miktar ${k.hesap_ad} hesabına geri döner.`
+        : k.hesaba_eklendi
+          ? `"${k.varlik_ad}" tasarrufu silinsin mi? Portföydeki alış işlemi de silinir.`
+          : `"${k.varlik_ad}" tasarrufu silinsin mi? Hiçbir hesaba eklenmemişti; yalnız tasarruf kaydı silinir.`,
       acceptProps: { label: 'Sil', severity: 'danger' },
       rejectProps: { label: 'Vazgeç', severity: 'secondary', text: true },
       accept: async () => {

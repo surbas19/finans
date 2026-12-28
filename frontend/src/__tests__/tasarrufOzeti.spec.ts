@@ -22,6 +22,8 @@ const kalem = (alan: Partial<Tasarruf> = {}): Tasarruf => ({
   islem_no: 'İ-31',
   islem_dahil: true,
   hesaba_eklendi: true,
+  elden: false,
+  elden_deger: null,
   gun_id: null,
   gun_ad: null,
   varlik_id: 5,

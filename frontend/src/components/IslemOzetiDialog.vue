@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import Skeleton from 'primevue/skeleton'
-import { finansApi, islemEtiketi, type Islem, type IslemOzetiYaniti } from '@/api/finans'
+import { finansApi, kayitEtiketi, type Islem, type IslemOzetiYaniti } from '@/api/finans'
 import { hataMesaji } from '@/api/http'
 import IslemNo from '@/components/IslemNo.vue'
 import OGunBugunKarti from '@/components/OGunBugunKarti.vue'
@@ -79,13 +79,19 @@ const temettuSatirlari = computed<{ ad: string; deger: string }[]>(() => {
 const sadeBilgi = computed(() => {
   const i = islem.value
   if (!i) return ''
+  if (i.bag_turu === 'gun')
+    return `${miktarMetni.value} güne verildi${i.tutar ? ` · o günkü değeri ${tl(i.tutar)}` : ''}`
   if (i.tur === 'bedelsiz') return `Bedelsiz ${yuzde(i.oran_yuzde)} · maliyet aynı`
 
   return `Tutar ${tl(i.tutar)}`
 })
 
 const duzenlenebilir = computed(
-  () => !!islem.value && !islem.value.aktarim_kodu && islem.value.bag_turu !== 'harcama',
+  () =>
+    !!islem.value &&
+    !islem.value.aktarim_kodu &&
+    islem.value.bag_turu !== 'harcama' &&
+    islem.value.bag_turu !== 'gun',
 )
 
 function duzenle(): void {
@@ -114,7 +120,7 @@ function silmeyiSor(): void {
             <span
               class="rounded-full px-2 py-0.5 text-xs font-bold"
               :class="satis ? 'bg-amber-100 text-amber-800' : 'bg-teal-100 text-teal-800'"
-              >{{ islemEtiketi(islem.tur, islem.varlik?.tur) }}</span
+              >{{ kayitEtiketi(islem) }}</span
             >
           </p>
           <p class="flex flex-wrap items-center gap-x-1.5 text-xs text-surface-500">
@@ -241,6 +247,9 @@ function silmeyiSor(): void {
         <template v-if="islem?.islem_zamani">kayıt {{ tarihSaat(islem.islem_zamani) }}</template>
         <template v-if="islem?.bag_turu === 'harcama'">
           · Bu satış bir nakit harcamasından geldi; Bütçe'den düzenlenir.</template
+        >
+        <template v-else-if="islem?.bag_turu === 'gun'">
+          · Altın / döviz gününe verildi; Bütçe → Tasarruf'tan düzenlenir.</template
         >
       </p>
     </div>

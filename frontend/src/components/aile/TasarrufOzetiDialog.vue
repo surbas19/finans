@@ -69,7 +69,7 @@ function duzenle(): void {
             <span class="truncate">{{ kayit.varlik_ad ?? 'Tasarruf' }}</span>
             <span
               class="shrink-0 rounded-full bg-teal-100 px-2 py-0.5 text-xs font-bold text-teal-800"
-              >Tasarruf</span
+              >{{ kayit.elden ? 'Güne verildi' : 'Tasarruf' }}</span
             >
           </p>
           <p class="flex flex-wrap items-center gap-x-1.5 text-xs text-surface-500">
@@ -77,6 +77,9 @@ function duzenle(): void {
             <IslemNo v-if="kayit.islem_no" :no="kayit.islem_no" />
             <span>· {{ tarih(kayit.tarih) }}</span>
             <span v-if="kayit.hesaba_eklendi">· {{ kayit.hesap_ad }}</span>
+            <span v-else-if="kayit.elden" data-test="ozet-elden"
+              >· {{ kayit.hesap_ad }} hesabından çıktı</span
+            >
             <span v-else data-test="ozet-verildi">· verildi, hiçbir hesaba eklenmedi</span>
           </p>
         </div>
@@ -107,10 +110,20 @@ function duzenle(): void {
       />
 
       <section v-else class="kart p-4 text-sm font-semibold text-surface-800" data-test="ozet-sade">
-        Tutar {{ tl(kayit?.tutar) }}
-        <template v-if="miktarMetni && kayit?.varlik_tur !== 'nakit'">
-          · {{ miktarMetni }}</template
-        >
+        <template v-if="kayit?.elden">
+          {{ miktarMetni }} evdekinden verildi<template v-if="kayit.elden_deger !== null">
+            · o günkü değeri {{ tl(kayit.elden_deger) }}</template
+          >
+          <span class="mt-1 block text-xs font-normal text-surface-500"
+            >Bütçeden para çıkmadı; ayın tasarruf toplamına girmez.</span
+          >
+        </template>
+        <template v-else>
+          Tutar {{ tl(kayit?.tutar) }}
+          <template v-if="miktarMetni && kayit?.varlik_tur !== 'nakit'">
+            · {{ miktarMetni }}</template
+          >
+        </template>
       </section>
 
       <p

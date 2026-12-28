@@ -252,6 +252,27 @@ class PortfoyHesabi
         return [$onceki, $gunluk];
     }
 
+    /**
+     * Varlığın o günkü TL fiyatı: bugün güncel fiyat, geçmiş günde o güne kadarki son kapanış; bilinmiyorsa null.
+     */
+    public function gunFiyati(Varlik $varlik, CarbonInterface $tarih): ?float
+    {
+        if ($tarih->isToday()) {
+            return self::tlFiyat($varlik->loadMissing('fiyat'), $this->usdKuru());
+        }
+        $kapanis = function (?int $varlikId) use ($tarih): ?float {
+            $deger = $varlikId === null ? null : FiyatGecmisi::where('varlik_id', $varlikId)->where('tarih', '<=', $tarih->toDateString())
+                ->orderByDesc('tarih')->value('kapanis');
+
+            return $deger === null ? null : (float) $deger;
+        };
+        $usd = $varlik->para_birimi === 'USD'
+            ? $kapanis(Varlik::where('tur', VarlikTuru::Doviz->value)->where('kod', 'USD')->value('id'))
+            : null;
+
+        return self::kapanisTl($varlik, $kapanis($varlik->id), $usd);
+    }
+
     private static function kapanisTl(Varlik $varlik, ?float $kapanis, ?float $usd): ?float
     {
         if ($varlik->tur->sabitFiyatli()) {

@@ -18,6 +18,8 @@ function kalem(id: number, ek: Partial<Tasarruf> = {}): Tasarruf {
     islem_no: `İ-${30 + id}`,
     islem_dahil: true,
     hesaba_eklendi: true,
+    elden: false,
+    elden_deger: null,
     gun_id: null,
     gun_ad: null,
     varlik_id: 5,
@@ -324,6 +326,7 @@ describe('Tasarruf formu: kime verildi yazılınca hesap alanı gizlenir', () =>
         varlik_id: 9,
         varlik_ad: 'Gram altın',
         varlik_kod: 'GRAM',
+        varlik_tur: 'altin',
         varlik_birim: 'gr',
         miktar: '5',
         ay_gunu: 10,
@@ -337,6 +340,7 @@ describe('Tasarruf formu: kime verildi yazılınca hesap alanı gizlenir', () =>
       durum: 'bekliyor' as const,
       vadesi_geldi: true,
       tasarruf_id: null,
+      elden: false,
     }
     const w = mount(TasarrufFormu, {
       props: { visible: true, gun },

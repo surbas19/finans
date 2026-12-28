@@ -7,6 +7,7 @@ import Message from 'primevue/message'
 import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
 import FormAlani from '@/components/FormAlani.vue'
+import GuneVermeAlani from '@/components/aile/GuneVermeAlani.vue'
 import UygulamaPenceresi from '@/components/UygulamaPenceresi.vue'
 import VarlikAdi from '@/components/VarlikAdi.vue'
 import { aileApi, type AyGunu, type Tasarruf, type TasarrufGirdisi } from '@/api/aile'
@@ -23,6 +24,7 @@ import { useAileStore } from '@/stores/aile'
 import { useKatalogStore } from '@/stores/katalog'
 import { useToast } from 'primevue/usetoast'
 import { tarihMetni, tl } from '@/utils/bicim'
+import { evdekiEtiketi } from '@/utils/gunVerme'
 
 /**
  * "Tasarruf yap": bütçeden ayrılan tutarla altın / döviz / hisse / fon / nakit alınır ve seçilen portföy hesabına
@@ -31,9 +33,11 @@ import { tarihMetni, tl } from '@/utils/bicim'
 const gorunur = defineModel<boolean>('visible', { default: false })
 /**
  * `gun`: altın / döviz gününün bu ayki alımı hazır gelir (hesap, varlık, miktar); kime verildiği nota yazılır.
+ * Gün iki yoldan verilir: "Yeni aldım" ya da "Evdeki altından" (`GuneVermeAlani`: hesaptan çıkar, bütçeden para
+ * çıkmaz; `evden` form o seçimle açılsın).
  * `tasarruf`: düzeltme kipi (alanlar dolu gelir, bağlı portföy alışı da güncellenir; "Sil" düğmesi `sil` yayar).
  */
-const props = defineProps<{ gun?: AyGunu | null; tasarruf?: Tasarruf | null }>()
+const props = defineProps<{ gun?: AyGunu | null; tasarruf?: Tasarruf | null; evden?: boolean }>()
 const emit = defineEmits<{ kaydedildi: []; sil: [t: Tasarruf] }>()
 /** Düzeltmede alanlar doldurulurken varlık değişimi piyasa fiyatını yazmasın */
 let dolduruluyor = false
@@ -45,6 +49,9 @@ const hesaplar = ref<HesapOzeti[]>([])
 const yukleniyor = ref(false)
 const tarihSecimi = ref<Date>(new Date())
 const { hatalar, gonderiliyor, gonder } = useFormGonder()
+/** Güne evdekinden (hesaptakinden) veriliyor */
+const elden = ref(false)
+const eldenUygun = ref(false)
 
 function bos(): TasarrufGirdisi {
   return {
@@ -67,6 +74,7 @@ watch(
     if (!acik) return
     hatalar.value = {}
     form.value = bos()
+    elden.value = false
     tarihSecimi.value = new Date()
     yukleniyor.value = true
     // Katalog / hesap listesi biri yüklenemese de form doldurulur (gün alımı ve düzeltme bilgisi kaybolmaz)
@@ -95,6 +103,7 @@ watch(
         not: t.not,
       }
       tarihSecimi.value = new Date(`${t.tarih}T00:00:00`)
+      elden.value = t.elden
       await nextTick()
       dolduruluyor = false
       return
@@ -108,6 +117,7 @@ watch(
       const hedef = g.vadesi_geldi ? new Date(`${g.tarih}T00:00:00`) : new Date()
       tarihSecimi.value = hedef
       form.value.tarih = tarihMetni(hedef)
+      elden.value = props.evden
     }
   },
   { immediate: true },
@@ -132,19 +142,52 @@ const secilenVarlik = computed<Varlik | undefined>(() =>
 const sabit = computed(() => sabitFiyatli(secilenVarlik.value?.tur))
 
 /** Gün alımında "kime verildi" yazılmışsa alım başkasınadır: hiçbir hesaba eklenmez, yalnız tasarruf toplamına girer */
-const verilen = computed(() => !!form.value.gun_id && !!form.value.not?.trim())
+const verilen = computed(() => !elden.value && !!form.value.gun_id && !!form.value.not?.trim())
 
 /** Piyasanın satış fiyatı önerilir (yalnızca TL fiyatlı varlıkta) */
+function fiyatOner(): void {
+  const v = secilenVarlik.value
+  form.value.birim_fiyat = null
+  if (v?.fiyat && !sabit.value && v.para_birimi === 'TRY')
+    form.value.birim_fiyat = v.fiyat.satis ?? v.fiyat.fiyat
+}
 watch(
   () => form.value.varlik_id,
   () => {
-    if (dolduruluyor) return
-    const v = secilenVarlik.value
-    form.value.birim_fiyat = null
-    if (v?.fiyat && !sabit.value && v.para_birimi === 'TRY')
-      form.value.birim_fiyat = v.fiyat.satis ?? v.fiyat.fiyat
+    if (!dolduruluyor) fiyatOner()
   },
 )
+
+/** "Yeni aldım" / "Evdeki altından" seçimi yalnız günde (günü silinmiş evdekinden verme kaydında da) */
+const yontemSecilir = computed(() => !!form.value.gun_id || !!props.tasarruf?.elden)
+const yontemler = computed(() => [
+  { elden: false, ad: 'Yeni aldım' },
+  {
+    elden: true,
+    ad: evdekiEtiketi(props.gun?.gun.varlik_tur ?? props.tasarruf?.varlik_tur ?? null),
+  },
+])
+function yontemSec(yeni: boolean): void {
+  if (elden.value === yeni) return
+  elden.value = yeni
+  hatalar.value = {}
+  if (yeni) return
+  // Yeni alıma dönünce günün hesabı, varlığı ve miktarı yeniden gelir
+  const g = props.gun?.gun
+  if (g) {
+    form.value.hesap_id = g.hesap_id
+    form.value.varlik_id = g.varlik_id
+    form.value.miktar = Number(g.miktar)
+  }
+  if (!form.value.birim_fiyat) fiyatOner()
+}
+
+const baslik = computed(() => {
+  if (props.tasarruf) return elden.value ? 'Güne verileni düzelt' : 'Tasarrufu düzelt'
+  if (props.gun) return `${props.gun.gun.ad}: bu ayın ${elden.value ? 'verileni' : 'alımı'}`
+
+  return 'Tasarruf yap'
+})
 
 const toplam = computed(() => {
   const { miktar, birim_fiyat, komisyon } = form.value
@@ -159,14 +202,18 @@ async function kaydet(): Promise<void> {
   form.value.tarih = tarihMetni(tarihSecimi.value)
   const veri: TasarrufGirdisi = {
     ...form.value,
+    ...(elden.value ? { elden: true } : {}),
     hesap_id: verilen.value ? null : form.value.hesap_id,
-    birim_fiyat: sabit.value ? null : form.value.birim_fiyat,
-    komisyon: sabit.value ? null : form.value.komisyon,
+    birim_fiyat: sabit.value || elden.value ? null : form.value.birim_fiyat,
+    komisyon: sabit.value || elden.value ? null : form.value.komisyon,
   }
   const t = props.tasarruf
   const sonuc = t
     ? await gonder(() => aileApi.tasarrufGuncelle(t.id, veri), 'Tasarruf düzeltildi')
-    : await gonder(() => aileApi.tasarrufEkle(veri), 'Tasarruf kaydedildi')
+    : await gonder(
+        () => aileApi.tasarrufEkle(veri),
+        elden.value ? 'Güne verildi' : 'Tasarruf kaydedildi',
+      )
   if (sonuc) {
     if (sonuc.uyari) toast.add({ severity: 'warn', summary: sonuc.uyari, life: 6000 })
     gorunur.value = false
@@ -176,23 +223,41 @@ async function kaydet(): Promise<void> {
 </script>
 
 <template>
-  <UygulamaPenceresi
-    v-model:visible="gorunur"
-    :baslik="tasarruf ? 'Tasarrufu düzelt' : gun ? `${gun.gun.ad}: bu ayın alımı` : 'Tasarruf yap'"
-    :genislik="34"
-  >
+  <UygulamaPenceresi v-model:visible="gorunur" :baslik="baslik" :genislik="34">
     <Message v-if="gorunur && !yukleniyor && hesaplar.length === 0" severity="warn" class="mb-3">
       Önce bir portföy hesabı ekleyin (Portföy → Hesaplar → Hesap ekle): ev, banka kasası, yatırım
       hesabı…
     </Message>
     <form class="flex flex-col gap-4" @submit.prevent="kaydet">
-      <p class="text-xs text-surface-500">
+      <div
+        v-if="yontemSecilir"
+        class="flex flex-wrap gap-2"
+        role="group"
+        aria-label="Nereden verildi"
+      >
+        <button
+          v-for="y in yontemler"
+          :key="y.ad"
+          type="button"
+          class="hap-sekme min-h-11 flex-1 justify-center"
+          :aria-pressed="elden === y.elden"
+          :data-test="y.elden ? 'yontem-evden' : 'yontem-yeni'"
+          @click="yontemSec(y.elden)"
+        >
+          {{ y.ad }}
+        </button>
+      </div>
+      <p v-if="elden" class="text-xs text-surface-500">
+        Hesabınızdaki altın ya da dövizden verilir; yeni alım yazılmaz. Kaydı silerseniz hesaba geri
+        döner.
+      </p>
+      <p v-else class="text-xs text-surface-500">
         Aldığınız altın, döviz, hisse ya da fon seçtiğiniz hesaba alış olarak yazılır ve bu ayın
         tasarrufu sayılır. Tasarruf gider değildir; kalan paradan düşülür.
       </p>
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FormAlani
-          v-if="!verilen"
+          v-if="!verilen && !elden"
           etiket="Hangi hesaba"
           for="tas-hesap"
           :hata="hatalar.hesap_id"
@@ -219,7 +284,23 @@ async function kaydet(): Promise<void> {
         </FormAlani>
       </div>
 
-      <FormAlani etiket="Ne alındı" for="tas-varlik" :hata="hatalar.varlik_id" zorunlu>
+      <GuneVermeAlani
+        v-if="elden && !yukleniyor"
+        v-model:hesap-id="form.hesap_id"
+        v-model:varlik-id="form.varlik_id"
+        v-model:miktar="form.miktar"
+        v-model:uygun="eldenUygun"
+        :gun="gun?.gun"
+        :kayit="tasarruf"
+        :hatalar="hatalar"
+      />
+      <FormAlani
+        v-if="!elden"
+        etiket="Ne alındı"
+        for="tas-varlik"
+        :hata="hatalar.varlik_id"
+        zorunlu
+      >
         <Select
           id="tas-varlik"
           v-model="form.varlik_id"
@@ -242,7 +323,7 @@ async function kaydet(): Promise<void> {
         </Select>
       </FormAlani>
 
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div v-if="!elden" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FormAlani
           :etiket="
             sabit ? 'Tutar (TL)' : `Miktar${secilenVarlik ? ` (${secilenVarlik.birim})` : ''}`
@@ -281,7 +362,12 @@ async function kaydet(): Promise<void> {
           />
         </FormAlani>
       </div>
-      <FormAlani v-if="!sabit" etiket="Komisyon (TL)" for="tas-komisyon" :hata="hatalar.komisyon">
+      <FormAlani
+        v-if="!sabit && !elden"
+        etiket="Komisyon (TL)"
+        for="tas-komisyon"
+        :hata="hatalar.komisyon"
+      >
         <InputNumber
           v-model="form.komisyon"
           input-id="tas-komisyon"
@@ -301,7 +387,7 @@ async function kaydet(): Promise<void> {
         tasarruf toplamına girer.
       </p>
       <p
-        v-if="toplam !== null"
+        v-if="toplam !== null && !elden"
         class="rounded-2xl bg-emerald-50 p-3 text-sm text-emerald-900"
         data-test="tasarruf-toplam"
       >
@@ -309,7 +395,7 @@ async function kaydet(): Promise<void> {
       </p>
 
       <FormAlani
-        :etiket="form.gun_id ? 'Kime verildi / açıklama' : 'Not'"
+        :etiket="form.gun_id || elden ? 'Kime verildi / açıklama' : 'Not'"
         for="tas-not"
         :hata="hatalar.not"
       >
@@ -337,10 +423,11 @@ async function kaydet(): Promise<void> {
         <Button label="Vazgeç" severity="secondary" text @click="gorunur = false" />
         <Button
           type="submit"
-          :label="tasarruf ? 'Kaydet' : 'Tasarruf et'"
+          :label="tasarruf ? 'Kaydet' : elden ? 'Güne ver' : 'Tasarruf et'"
           icon="pi pi-check"
           :loading="gonderiliyor"
-          :disabled="hesaplar.length === 0 && !verilen"
+          :disabled="elden ? !eldenUygun : hesaplar.length === 0 && !verilen"
+          data-test="tasarruf-kaydet"
         />
       </div>
     </form>

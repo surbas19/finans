@@ -22,6 +22,7 @@ class TasarrufOzeti
     {
         $tasarruf->loadMissing(['hesap', 'islem.varlik.fiyat', 'islem.hesap', 'varlik.fiyat', 'gun']);
         $islem = $tasarruf->islem;
+        // Evdekinden verilende bütçeden ayrılan para yoktur: işlem özeti güne verilen çıkışı karşılaştırmaz
         $karsilastirma = $islem !== null
             ? collect($this->islemOzeti->hesapla($islem))->except(['islem', 'gerceklesen'])->all()
             : $this->islemOzeti->karsilastir(

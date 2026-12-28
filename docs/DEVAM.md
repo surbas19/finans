@@ -5,6 +5,9 @@
 ## Yayın bekleyenler
 Yayın bekleyen yok. Canlı sürüm: `0d6850e` (2026-12-23, yatan temettüde pay sayısı ve pay başına); önceki sürüm etiketi `canli-2026-12-19` (`c88b41a`), geri dönüş için.
 
+## Güne evdeki altından verme ([planlar/gune-evden-verme.md](planlar/gune-evden-verme.md))
+Arka uç ve ön yüz yazıldı, ilgili testler geçti. **Sıradaki adım:** ekran denetimi (açık / koyu), bütün testler, CLAUDE.md + ILERLEME, sonra kullanıcıya yayın sorusu. Migration var.
+
 ## Ekstre profilleri ([planlar/ekstre-profilleri.md](planlar/ekstre-profilleri.md))
 İstek: Garanti BBVA ve Yapı Kredi ekstreleri 0 satır okuyor (tarih ay adıyla, CP1254 karakterler, banka etiketleri). Plan: normalizasyon → banka tanıma → banka profilleri → mutabakat → teşhis; ayrıca fatura dönemi = kesim ayı, asgari = borç × kart oranı (varsayılan %40).
 

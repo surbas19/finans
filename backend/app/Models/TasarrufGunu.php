@@ -54,6 +54,7 @@ class TasarrufGunu extends Model
             'varlik_id' => $this->varlik_id,
             'varlik_ad' => $this->varlik?->ad,
             'varlik_kod' => $this->varlik?->kod,
+            'varlik_tur' => $this->varlik?->tur->value,
             'varlik_birim' => $this->varlik?->birim,
             'miktar' => rtrim(rtrim(number_format((float) $this->miktar, 8, '.', ''), '0'), '.'),
             'ay_gunu' => $this->ay_gunu,

@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import Button from 'primevue/button'
 import Tag from 'primevue/tag'
-import { finansApi, islemEtiketi, type Islem } from '@/api/finans'
+import { finansApi, kayitEtiketi, type Islem } from '@/api/finans'
 import { hataMesaji } from '@/api/http'
 import IslemNo from '@/components/IslemNo.vue'
 import IslemOzetiDialog from '@/components/IslemOzetiDialog.vue'
@@ -142,7 +142,7 @@ function ayrintiMetni(i: Islem, tarihli: boolean): string {
             <button
               type="button"
               class="flex min-h-14 min-w-0 flex-1 items-center gap-3 py-3 text-left transition-colors active:bg-surface-50"
-              :aria-label="`${tarih(s.islem.tarih)} ${islemEtiketi(s.islem.tur, s.islem.varlik?.tur)} ${s.islem.varlik ? `${s.islem.varlik.kod} ${s.islem.varlik.ad}` : ''}: özet`"
+              :aria-label="`${tarih(s.islem.tarih)} ${kayitEtiketi(s.islem)} ${s.islem.varlik ? `${s.islem.varlik.kod} ${s.islem.varlik.ad}` : ''}: özet`"
               data-test="islem-karti"
               @click="ozetAc(s.islem)"
             >
@@ -150,8 +150,8 @@ function ayrintiMetni(i: Islem, tarihli: boolean): string {
               <span class="min-w-0 flex-1">
                 <span class="flex items-center gap-2">
                   <Tag
-                    :value="islemEtiketi(s.islem.tur, s.islem.varlik?.tur)"
-                    :severity="TUR_RENGI[s.islem.tur]"
+                    :value="kayitEtiketi(s.islem)"
+                    :severity="s.islem.bag_turu === 'gun' ? 'warn' : TUR_RENGI[s.islem.tur]"
                     class="shrink-0"
                   />
                   <Tag
@@ -188,7 +188,10 @@ function ayrintiMetni(i: Islem, tarihli: boolean): string {
                 }}</span>
                 <span class="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-surface-400">
                   <IslemNo :no="s.islem.no" />
-                  <span>{{ TARIH_ETIKETI[s.islem.tur] }}: {{ tarih(s.islem.tarih) }}</span>
+                  <span
+                    >{{ s.islem.bag_turu === 'gun' ? 'Verildi' : TARIH_ETIKETI[s.islem.tur] }}:
+                    {{ tarih(s.islem.tarih) }}</span
+                  >
                   <span v-if="s.islem.islem_zamani" data-test="islem-zamani"
                     >İşlem: {{ tarihSaat(s.islem.islem_zamani) }}</span
                   >
@@ -223,14 +226,14 @@ function ayrintiMetni(i: Islem, tarihli: boolean): string {
             <button
               type="button"
               class="min-w-0 flex-1 rounded-xl text-left transition-colors hover:bg-surface-50"
-              :aria-label="`${tarih(s.islem.tarih)} ${islemEtiketi(s.islem.tur, s.islem.varlik?.tur)} ${s.islem.varlik?.kod ?? ''}: özet`"
+              :aria-label="`${tarih(s.islem.tarih)} ${kayitEtiketi(s.islem)} ${s.islem.varlik?.kod ?? ''}: özet`"
               data-test="islem-satiri"
               @click="ozetAc(s.islem)"
             >
               <span class="flex items-center gap-2">
                 <Tag
-                  :value="islemEtiketi(s.islem.tur, s.islem.varlik?.tur)"
-                  :severity="TUR_RENGI[s.islem.tur]"
+                  :value="kayitEtiketi(s.islem)"
+                  :severity="s.islem.bag_turu === 'gun' ? 'warn' : TUR_RENGI[s.islem.tur]"
                   class="shrink-0"
                 />
                 <Tag
@@ -264,7 +267,10 @@ function ayrintiMetni(i: Islem, tarihli: boolean): string {
               </span>
               <span class="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-surface-400">
                 <IslemNo :no="s.islem.no" />
-                <span>{{ TARIH_ETIKETI[s.islem.tur] }}: {{ tarih(s.islem.tarih) }}</span>
+                <span
+                  >{{ s.islem.bag_turu === 'gun' ? 'Verildi' : TARIH_ETIKETI[s.islem.tur] }}:
+                  {{ tarih(s.islem.tarih) }}</span
+                >
                 <span v-if="s.islem.islem_zamani" data-test="islem-zamani"
                   >İşlem: {{ tarihSaat(s.islem.islem_zamani) }}</span
                 >
@@ -287,7 +293,7 @@ function ayrintiMetni(i: Islem, tarihli: boolean): string {
                 @click="dahilDegistir(s.islem)"
               />
               <Button
-                v-if="!s.islem.aktarim_kodu"
+                v-if="!s.islem.aktarim_kodu && s.islem.bag_turu !== 'gun'"
                 icon="pi pi-pencil"
                 text
                 rounded
@@ -296,6 +302,7 @@ function ayrintiMetni(i: Islem, tarihli: boolean): string {
                 @click="emit('duzenle', s.islem)"
               />
               <Button
+                v-if="s.islem.bag_turu !== 'gun'"
                 icon="pi pi-trash"
                 text
                 rounded

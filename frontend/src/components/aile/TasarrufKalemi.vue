@@ -8,7 +8,8 @@ import { miktar as miktarMetni, tarih, tarihSaat, tl } from '@/utils/bicim'
 import { degerGorunumu } from '@/utils/tasarrufDegeri'
 
 /**
- * Tasarruf kalemi (Özet ve Tasarruf sekmesi): ne alındı, adet, tutar, hesap ya da "Verildi", gün adı ve açıklama,
+ * Tasarruf kalemi (Özet ve Tasarruf sekmesi): ne alındı, adet, tutar, hesap ya da "Verildi" / "Evdekinden verildi"
+ * (hesaptan çıktı, tutar yerine o günkü değeri soluk: bütçeden para çıkmadı), gün adı ve açıklama,
  * işlem numaraları (kırmızı, küçük), alım tarihi ve işlem (kayıt) zamanı. Kaleme dokununca özet kartı (`TasarrufOzetiDialog`) açılır.
  */
 const props = defineProps<{ kalem: Tasarruf }>()
@@ -38,7 +39,7 @@ const emit = defineEmits<{
         <span class="truncate text-sm font-semibold">{{ kalem.varlik_ad }}</span>
         <Tag
           v-if="!kalem.hesaba_eklendi"
-          value="Verildi"
+          :value="kalem.elden ? 'Evdekinden verildi' : 'Verildi'"
           severity="warn"
           data-test="verildi-etiketi"
         />
@@ -52,6 +53,7 @@ const emit = defineEmits<{
           ·
         </template>
         <template v-if="kalem.hesaba_eklendi">{{ kalem.hesap_ad }}</template>
+        <template v-else-if="kalem.elden">{{ kalem.hesap_ad }} hesabından çıktı</template>
         <template v-else>hiçbir hesaba eklenmedi</template>
       </span>
       <span
@@ -66,14 +68,24 @@ const emit = defineEmits<{
       <span class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-surface-400">
         <IslemNo :no="kalem.no" />
         <IslemNo v-if="kalem.islem_no" :no="kalem.islem_no" />
-        <span>Alım: {{ tarih(kalem.tarih) }}</span>
+        <span>{{ kalem.elden ? 'Verildi' : 'Alım' }}: {{ tarih(kalem.tarih) }}</span>
         <span v-if="kalem.islem_zamani" data-test="islem-zamani"
           >İşlem: {{ tarihSaat(kalem.islem_zamani) }}</span
         >
       </span>
     </button>
     <span
-      v-if="kalem.deger && gorunum"
+      v-if="kalem.elden"
+      class="flex flex-col items-end whitespace-nowrap text-surface-500 tabular-nums"
+      data-test="elden-deger"
+    >
+      <span class="font-semibold">{{
+        kalem.elden_deger === null ? '—' : tl(kalem.elden_deger)
+      }}</span>
+      <span class="text-xs">bütçeden çıkmadı</span>
+    </span>
+    <span
+      v-else-if="kalem.deger && gorunum"
       class="flex flex-col items-end whitespace-nowrap tabular-nums"
       :aria-label="`Bugünkü değeri ${tl(kalem.deger.bugun ?? kalem.tutar)}, ${gorunum.etiket}`"
       data-test="kalem-degeri"
@@ -89,7 +101,7 @@ const emit = defineEmits<{
     <span v-else class="font-semibold text-sky-700 tabular-nums">{{ tl(kalem.tutar) }}</span>
     <span class="flex shrink-0 flex-col items-center">
       <Button
-        v-if="kalem.islem_id !== null"
+        v-if="kalem.islem_id !== null && !kalem.elden"
         :icon="kalem.islem_dahil === false ? 'pi pi-eye-slash' : 'pi pi-eye'"
         text
         rounded

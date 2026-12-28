@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Bütçeden ayrılan tasarruf: portföy hesabına yazılan alış işleminin bütçedeki dönem bağı. Gider sayılmaz.
+ * `elden`: güne evdeki altından / dövizden verildi; bütçeden para çıkmaz (tutar 0), `islem` hesaptan çıkıştır (`GuneVerme`).
  */
 class Tasarruf extends Model
 {
@@ -36,14 +37,14 @@ class Tasarruf extends Model
 
     protected $table = 'tasarruflar';
 
-    protected $fillable = ['hane_id', 'uye_id', 'hesap_id', 'varlik_id', 'miktar', 'islem_id', 'gun_id', 'tarih', 'donem', 'tutar_tl', 'not', 'olusturan_id'];
+    protected $fillable = ['hane_id', 'uye_id', 'hesap_id', 'varlik_id', 'miktar', 'islem_id', 'gun_id', 'elden', 'tarih', 'donem', 'tutar_tl', 'not', 'olusturan_id'];
 
     /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
-        return ['tarih' => 'date', 'tutar_tl' => 'decimal:2'];
+        return ['tarih' => 'date', 'tutar_tl' => 'decimal:2', 'elden' => 'boolean'];
     }
 
     /**
@@ -100,7 +101,10 @@ class Tasarruf extends Model
             'gun_id' => $this->gun_id,
             'gun_ad' => $this->gun?->ad,
             // Verilen alım: kime verildiği notta; hiçbir hesaba yazılmadı, yalnız aylık tasarruf toplamında
-            'hesaba_eklendi' => $this->islem_id !== null,
+            'hesaba_eklendi' => $this->islem_id !== null && ! $this->elden,
+            // Güne evdekinden verildi: `hesap` çıktığı hesaptır, bütçeden para çıkmadı; o günkü değeri yalnız bilgi
+            'elden' => (bool) $this->elden,
+            'elden_deger' => $this->elden && $this->islem?->birim_fiyat !== null ? round((float) $this->islem->miktar * (float) $this->islem->birim_fiyat, 2) : null,
             'varlik_id' => $varlik?->id,
             'varlik_ad' => $varlik?->ad,
             'varlik_kod' => $varlik?->kod,
@@ -108,8 +112,8 @@ class Tasarruf extends Model
             'varlik_birim' => $varlik?->birim,
             'miktar' => $this->islem?->miktar ?? ($this->miktar !== null ? (float) $this->miktar : null),
             // Düzeltme formu için: alışın fiyatı ve komisyonu (verilen alımda yalnız miktar / tutar bilinir)
-            'birim_fiyat' => $this->islem?->birim_fiyat,
-            'komisyon' => $this->islem?->komisyon,
+            'birim_fiyat' => $this->elden ? null : $this->islem?->birim_fiyat,
+            'komisyon' => $this->elden ? null : $this->islem?->komisyon,
             'tarih' => $this->tarih->toDateString(),
             'islem_zamani' => $this->created_at?->toIso8601String(),
             'donem' => $this->donem,

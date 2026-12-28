@@ -219,6 +219,10 @@ export interface Tasarruf {
   /** Bağlı portföy işlemi genel toplama dahil mi (işlem yoksa null) */
   islem_dahil: boolean | null
   hesaba_eklendi: boolean
+  /** Güne hesaptakinden (evdeki altından) verildi: `hesap` çıktığı hesap, tutar 0 (bütçeden para çıkmadı) */
+  elden: boolean
+  /** Verilenin o günkü değeri (yalnız bilgi; fiyat bilinmiyorsa null) */
+  elden_deger: number | null
   gun_id: number | null
   gun_ad: string | null
   varlik_id: number | null
@@ -254,6 +258,7 @@ export interface TasarrufGunu {
   varlik_id: number
   varlik_ad: string | null
   varlik_kod: string | null
+  varlik_tur: string | null
   varlik_birim: string | null
   miktar: string
   ay_gunu: number
@@ -283,6 +288,8 @@ export interface AyGunu {
   durum: 'bekliyor' | 'yapildi' | 'sira_bizde'
   vadesi_geldi: boolean
   tasarruf_id: number | null
+  /** Bu ay evdekinden (hesaptakinden) verildi */
+  elden: boolean
 }
 
 /**
@@ -342,6 +349,8 @@ export interface TasarrufOzeti {
 
 export interface TasarrufGirdisi {
   gun_id?: number | null
+  /** Yalnız gün için: yeni alınmaz, `hesap_id` hesabındaki varlıktan verilir (fiyat gönderilmez) */
+  elden?: boolean
   hesap_id: number | null
   varlik_id: number | null
   uye_id: number | null
@@ -1142,7 +1151,7 @@ export interface DefterKalemi {
   deger_son: number | null
   islemler: {
     tarih: string
-    tur: 'alis' | 'satis' | 'deger'
+    tur: 'alis' | 'satis' | 'deger' | 'gun'
     adet: number
     fiyat: number | null
     yazan: string

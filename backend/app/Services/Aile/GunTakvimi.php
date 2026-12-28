@@ -52,6 +52,7 @@ class GunTakvimi
                 'durum' => $kayitlar->isNotEmpty() ? 'yapildi' : ($siraBizde ? 'sira_bizde' : 'bekliyor'),
                 'vadesi_geldi' => $kayitlar->isEmpty() && ! $siraBizde && $planlanan->lte($bugun),
                 'tasarruf_id' => $kayitlar->first()?->id,
+                'elden' => (bool) $kayitlar->first()?->elden,
             ];
         })->values();
     }

@@ -13,7 +13,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Alış / satış / elde olan. Birim fiyat TL'dir; boşsa maliyet (satışta satış fiyatı) bilinmiyor.
  * Temettüde `miktar` net TL, `komisyon` stopaj; bedelsizde `miktar` oran yüzdesi (IslemTuru).
- * Eşleşik kayıtlar `aktarim_kodu` taşır; `bag_turu` ne olduklarını söyler (`aktarim` | `temettu`).
+ * Eşleşik kayıtlar `aktarim_kodu` taşır; `bag_turu` ne olduklarını söyler (`aktarim` | `temettu`);
+ * eşleşiksiz bağlar: `harcama` (nakit harcaması), `gun` (altın / döviz gününe verildi).
  */
 class Islem extends Model
 {
@@ -25,7 +26,7 @@ class Islem extends Model
     /** Nakit harcamasının hesaba yazdığı satış gider kaydında zaten arşivlenir */
     public function arsivlenecekMi(): bool
     {
-        return $this->bag_turu !== 'harcama';
+        return ! in_array($this->bag_turu, ['harcama', 'gun'], true);
     }
 
     public function arsivBaslik(): string

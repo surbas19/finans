@@ -187,4 +187,119 @@ class TasarrufGunuTest extends TestCase
         $this->actingAs($yabanci)->getJson('/api/v1/aile/ozet?ay=2026-11')->assertJsonPath('tasarruf.toplam', 0);
         $this->deleteJson("/api/v1/aile/tasarruflar/{$v}")->assertForbidden();
     }
+
+    private function evdeAltin(float $miktar, ?float $fiyat = 2000, string $tarih = '2026-10-01'): Islem
+    {
+        return Islem::create(['user_id' => $this->ben->id, 'hesap_id' => $this->hesap->id, 'varlik_id' => $this->altin->id,
+            'tur' => $fiyat === null ? 'mevcut' : 'alis', 'miktar' => $miktar, 'birim_fiyat' => $fiyat, 'komisyon' => 0, 'tarih' => $tarih]);
+    }
+
+    /** @return array<string, mixed> */
+    private function eldeki(): array
+    {
+        return app(PortfoyHesabi::class)->hesapla($this->ben)['pozisyonlar']->firstWhere('varlik.kod', 'GRAM') ?? ['miktar' => 0];
+    }
+
+    public function test_evdeki_altindan_verilir_hesaptan_cikar_butce_ve_gerceklesen_degismez_gun_yapildi(): void
+    {
+        $id = $this->gunEkle();
+        $this->evdeAltin(8);
+        $this->evdeAltin(4, null);
+
+        $kayit = $this->postJson('/api/v1/aile/tasarruflar', [
+            'elden' => true, 'gun_id' => $id, 'hesap_id' => $this->hesap->id, 'varlik_id' => $this->altin->id, 'miktar' => 3, 'tarih' => '2026-11-13', 'not' => 'Ayşe teyze',
+        ])->assertCreated()->assertJsonPath('tasarruf.elden', true)->assertJsonPath('tasarruf.hesaba_eklendi', false)
+            ->assertJsonPath('tasarruf.tutar', 0)->assertJsonPath('tasarruf.elden_deger', 9000)->assertJsonPath('tasarruf.hesap_ad', 'Evde')
+            ->json('tasarruf');
+
+        $eldeki = $this->eldeki();
+        $this->assertEquals(9, $eldeki['miktar']);
+        // Ortalama maliyet aynı; satış değil: gerçekleşen kâr / zarar yok, eksik de sayılmaz
+        $this->assertEquals(2000, $eldeki['ortalama_maliyet']);
+        $this->assertNull($eldeki['gerceklesen_kz']);
+        $this->assertFalse($eldeki['gerceklesen_kz_eksik']);
+
+        // Bütçeden para çıkmadı, gün yapıldı; Ay saatinde tutar yok
+        $this->getJson('/api/v1/aile/ozet?ay=2026-11')->assertJsonPath('tasarruf.toplam', 0)->assertJsonPath('kalan', 0)
+            ->assertJsonPath('gunler.0.durum', 'yapildi')->assertJsonPath('gunler.0.elden', true)->assertJsonPath('tasarruf.kalemler.0.not', 'Ayşe teyze');
+        $olay = collect($this->getJson('/api/v1/aile/para-takvimi?ay=2026-11')->assertOk()->json('olaylar'))->firstWhere('tur', 'gun');
+        $this->assertSame('tamam', $olay['durum']);
+        $this->assertNull($olay['tutar']);
+        $ay = collect($this->getJson('/api/v1/aile/tasarruf-ozeti?yil=2026')->assertOk()->json('aylar'))->firstWhere('donem', '2026-11');
+        $this->assertNull($ay['deger']);
+        $this->getJson("/api/v1/aile/tasarruflar/{$kayit['id']}/ozet")->assertOk()->assertJsonPath('karsilastirilir', false);
+
+        // Çıkış Portföy'den düzenlenmez / silinmez; tasarruf silinince altın hesaba döner
+        $this->getJson("/api/v1/islemler/{$kayit['islem_id']}/ozet")->assertOk()->assertJsonPath('karsilastirilir', false)->assertJsonPath('islem.bag_turu', 'gun');
+        $this->deleteJson("/api/v1/islemler/{$kayit['islem_id']}")->assertStatus(422);
+        $this->putJson("/api/v1/islemler/{$kayit['islem_id']}", ['hesap_id' => $this->hesap->id, 'varlik_id' => $this->altin->id, 'tur' => 'satis', 'miktar' => 1, 'tarih' => '2026-11-13'])->assertStatus(422);
+        $this->deleteJson("/api/v1/aile/tasarruflar/{$kayit['id']}")->assertOk();
+        $this->assertEquals(12, $this->eldeki()['miktar']);
+        $this->getJson('/api/v1/aile/ozet?ay=2026-11')->assertJsonPath('gunler.0.durum', 'bekliyor');
+    }
+
+    public function test_evdekinden_verme_dogrulanir_yetmeyen_miktar_gunsuz_nakit_ve_sonraki_satis(): void
+    {
+        $id = $this->gunEkle();
+        $this->evdeAltin(5);
+        $govde = ['elden' => true, 'gun_id' => $id, 'hesap_id' => $this->hesap->id, 'varlik_id' => $this->altin->id, 'miktar' => 5, 'tarih' => '2026-11-10'];
+
+        $this->postJson('/api/v1/aile/tasarruflar', [...$govde, 'miktar' => 6])->assertStatus(422)->assertJsonValidationErrors('miktar');
+        $this->postJson('/api/v1/aile/tasarruflar', [...$govde, 'tarih' => '2026-09-15'])->assertStatus(422)->assertJsonValidationErrors('miktar');
+        $this->postJson('/api/v1/aile/tasarruflar', [...$govde, 'gun_id' => null])->assertStatus(422)->assertJsonValidationErrors('gun_id');
+        $this->postJson('/api/v1/aile/tasarruflar', [...$govde, 'hesap_id' => null, 'not' => 'Ayşe'])->assertStatus(422)->assertJsonValidationErrors('hesap_id');
+        $nakit = $this->varlik('TL', 'nakit', null, kaynak: 'sabit');
+        $this->postJson('/api/v1/aile/tasarruflar', [...$govde, 'varlik_id' => $nakit->id])->assertStatus(422)->assertJsonValidationErrors('varlik_id');
+        // Sonraki tarihli satış elde olandan fazla kalır
+        Islem::create(['user_id' => $this->ben->id, 'hesap_id' => $this->hesap->id, 'varlik_id' => $this->altin->id, 'tur' => 'satis', 'miktar' => 2, 'birim_fiyat' => 3000, 'komisyon' => 0, 'tarih' => '2026-11-12']);
+        $this->postJson('/api/v1/aile/tasarruflar', $govde)->assertStatus(422)->assertJsonValidationErrors('miktar');
+
+        $this->assertSame(0, Tasarruf::count());
+        $this->assertSame(2, Islem::count());
+    }
+
+    public function test_evdekinden_verilen_duzeltilir_yeni_alima_ve_geri_cevrilir(): void
+    {
+        $id = $this->gunEkle();
+        $this->evdeAltin(5);
+        $govde = ['elden' => true, 'gun_id' => $id, 'hesap_id' => $this->hesap->id, 'varlik_id' => $this->altin->id, 'miktar' => 5, 'tarih' => '2026-11-10'];
+        $t = $this->postJson('/api/v1/aile/tasarruflar', $govde)->assertCreated()->json('tasarruf.id');
+
+        // Kendi çıkardığı miktar geri sayılır: 5'ten 4'e
+        $this->putJson("/api/v1/aile/tasarruflar/{$t}", [...$govde, 'miktar' => 4])->assertOk()->assertJsonPath('tasarruf.miktar', 4);
+        $this->assertEquals(1, $this->eldeki()['miktar']);
+
+        // Yeni alındı: hesaba alış, bütçede tutar
+        $this->putJson("/api/v1/aile/tasarruflar/{$t}", [...$govde, 'elden' => false, 'miktar' => 2, 'birim_fiyat' => 3000])->assertOk()
+            ->assertJsonPath('tasarruf.elden', false)->assertJsonPath('tasarruf.hesaba_eklendi', true)->assertJsonPath('tasarruf.tutar', 6000);
+        $this->assertEquals(7, $this->eldeki()['miktar']);
+
+        // Yeniden evdekinden: alış kalkar, çıkış yazılır
+        $this->putJson("/api/v1/aile/tasarruflar/{$t}", [...$govde, 'miktar' => 2])->assertOk()->assertJsonPath('tasarruf.tutar', 0);
+        $this->assertEquals(3, $this->eldeki()['miktar']);
+        $this->assertSame(1, Tasarruf::count());
+        $this->assertSame(2, Islem::count());
+
+        // Gün silinse de kayıt düzeltilir
+        $this->deleteJson("/api/v1/aile/tasarruf-gunleri/{$id}")->assertOk();
+        $this->putJson("/api/v1/aile/tasarruflar/{$t}", [...$govde, 'gun_id' => null, 'miktar' => 1])->assertOk();
+        $this->assertEquals(4, $this->eldeki()['miktar']);
+    }
+
+    public function test_baska_hane_evdekinden_veremez_goremez_degistiremez(): void
+    {
+        $id = $this->gunEkle();
+        $this->evdeAltin(5);
+        $govde = ['elden' => true, 'gun_id' => $id, 'hesap_id' => $this->hesap->id, 'varlik_id' => $this->altin->id, 'miktar' => 1, 'tarih' => '2026-11-10'];
+        $t = $this->postJson('/api/v1/aile/tasarruflar', $govde)->assertCreated()->json('tasarruf.id');
+
+        $yabanci = User::factory()->create();
+        app(HaneYonetimi::class)->hazirla($yabanci);
+        $this->actingAs($yabanci);
+        $this->postJson('/api/v1/aile/tasarruflar', $govde)->assertStatus(422)->assertJsonValidationErrors(['gun_id', 'hesap_id']);
+        $this->putJson("/api/v1/aile/tasarruflar/{$t}", $govde)->assertForbidden();
+        $this->getJson("/api/v1/aile/tasarruflar/{$t}/ozet")->assertForbidden();
+        $this->deleteJson("/api/v1/aile/tasarruflar/{$t}")->assertForbidden();
+        $this->assertEquals(4, $this->eldeki()['miktar']);
+    }
 }
