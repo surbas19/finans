@@ -15,5 +15,5 @@
 ## Adımlar
 - [x] Arka uç + testler
 - [x] Ön yüz (`GuneVermeAlani`, `TasarrufFormu` seçimi, listeler, özetler, Ay saati) + testler
-- [ ] Ekran denetimi, bütün testler, CLAUDE.md, ILERLEME
+- [x] Ekran denetimi, bütün testler, CLAUDE.md, ILERLEME
 - [ ] Yayın (kullanıcı onayıyla)

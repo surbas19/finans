@@ -65,8 +65,10 @@ function duzenle(): void {
           :boyut="44"
         />
         <div class="min-w-0 flex-1">
-          <p class="flex items-center gap-2 truncate text-lg font-extrabold text-surface-900">
-            <span class="truncate">{{ kayit.varlik_ad ?? 'Tasarruf' }}</span>
+          <p
+            class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-lg font-extrabold text-surface-900"
+          >
+            <span class="max-w-full truncate">{{ kayit.varlik_ad ?? 'Tasarruf' }}</span>
             <span
               class="shrink-0 rounded-full bg-teal-100 px-2 py-0.5 text-xs font-bold text-teal-800"
               >{{ kayit.elden ? 'Güne verildi' : 'Tasarruf' }}</span

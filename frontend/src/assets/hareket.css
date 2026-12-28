@@ -373,6 +373,10 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  /* Açılır listenin yeri geçişle değil hemen atanır: yoksa PrimeVue seçili satırı eski yerinde ölçüp sayfayı kaydırır */
+  .p-select-overlay {
+    transition: none !important;
+  }
   .etkilesimli-kart:hover {
     transform: none;
   }
