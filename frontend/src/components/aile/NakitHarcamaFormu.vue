@@ -13,6 +13,7 @@ import EvNakdiHareketFormu from '@/components/aile/EvNakdiHareketFormu.vue'
 import { aileApi, type OdemeKaynaklari } from '@/api/aile'
 import { useFormGonder } from '@/composables/useFormGonder'
 import { useAileStore } from '@/stores/aile'
+import { butceHesaplari } from '@/utils/hesapSecimi'
 import { tarihMetni, tl } from '@/utils/bicim'
 import { tarihtenDonem } from '@/utils/donem'
 import { kategoriNoktasi } from '@/utils/kategoriRengi'
@@ -46,7 +47,8 @@ const SON_HESAP = 'finans-nakit-hesap'
 
 async function kaynaklariYukle(): Promise<void> {
   try {
-    kaynaklar.value = await aileApi.odemeKaynaklari()
+    const k = await aileApi.odemeKaynaklari()
+    kaynaklar.value = { ...k, hesaplar: butceHesaplari(k.hesaplar) }
   } catch {
     kaynaklar.value = null
   }

@@ -21,6 +21,8 @@ const props = defineProps<{
   renkler?: Map<number, string>
   /** Her satırın yanında "Genel toplama dahil" düğmesi (yalnız hesaba bağlı satırlarda) */
   degistirilebilir?: boolean
+  /** Hesaplar arası toplanmış satırda da "Aktar" (kaynak hesap pencerede seçilir) */
+  aktarilabilir?: boolean
 }>()
 const emit = defineEmits<{
   dahilDegistir: [p: Pozisyon, dahil: boolean]
@@ -40,25 +42,31 @@ function altSatir(p: Pozisyon): string {
   return [ilk, hesap].filter(Boolean).join(' · ')
 }
 
-/** Telefondaki ⋯ menüsü: Aktar (BES hariç) ve genel toplama dahil / hariç */
+const aktarilir = (p: Pozisyon): boolean =>
+  (!!props.degistirilebilir && p.hesap_id !== null) || !!props.aktarilabilir
+/** Hesabı genel toplama dahil değilse ayar hesaptadır; satırdaki düğme bir şey değiştirmezdi */
+const dahilDegisir = (p: Pozisyon): boolean =>
+  !!props.degistirilebilir && p.hesap_id !== null && p.hesap_dahil !== false
+
+/** Telefondaki ⋯ menüsü: Aktar ve genel toplama dahil / hariç */
 const eylemMenusu = ref<InstanceType<typeof Menu> | null>(null)
 const eylemler = ref<MenuItem[]>([])
 function eylemAc(olay: Event, p: Pozisyon): void {
   eylemler.value = [
-    ...(p.varlik.tur !== 'bes'
+    {
+      label: 'Başka hesaba aktar',
+      icon: 'pi pi-arrow-right-arrow-left',
+      command: () => emit('aktar', p),
+    },
+    ...(dahilDegisir(p)
       ? [
           {
-            label: 'Başka hesaba aktar',
-            icon: 'pi pi-arrow-right-arrow-left',
-            command: () => emit('aktar', p),
+            label: p.dahil === false ? 'Genel toplama ekle' : 'Genel toplamdan çıkar',
+            icon: p.dahil === false ? 'pi pi-eye' : 'pi pi-eye-slash',
+            command: () => emit('dahilDegistir', p, p.dahil === false),
           },
         ]
       : []),
-    {
-      label: p.dahil === false ? 'Genel toplama ekle' : 'Genel toplamdan çıkar',
-      icon: p.dahil === false ? 'pi pi-eye' : 'pi pi-eye-slash',
-      command: () => emit('dahilDegistir', p, p.dahil === false),
-    },
   ]
   eylemMenusu.value?.toggle(olay)
 }
@@ -139,7 +147,7 @@ function eylemAc(olay: Event, p: Pozisyon): void {
       </RouterLink>
       <!-- Telefonda satır eylemleri tek ⋯ düğmesinde (44 px dokunma alanı) -->
       <button
-        v-if="degistirilebilir && p.hesap_id !== null"
+        v-if="aktarilir(p)"
         type="button"
         class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-surface-500 hover:bg-surface-100 sm:hidden"
         :aria-label="`${p.varlik.ad} eylemleri`"
@@ -150,10 +158,9 @@ function eylemAc(olay: Event, p: Pozisyon): void {
         <i class="pi pi-ellipsis-v" />
       </button>
       <!-- Geniş ekranda satır eylemleri yan yana -->
-      <div v-if="degistirilebilir && p.hesap_id !== null" class="hidden shrink-0 sm:flex">
-        <!-- Başka hesaba aktar (bireysel emeklilik aktarılamaz) -->
+      <div v-if="aktarilir(p)" class="hidden shrink-0 sm:flex">
+        <!-- Başka hesaba aktar -->
         <button
-          v-if="p.varlik.tur !== 'bes'"
           type="button"
           class="flex w-9 shrink-0 flex-col items-center gap-0.5 rounded-xl py-1.5 text-surface-500 transition-colors hover:bg-surface-100 sm:w-11"
           :aria-label="`${p.varlik.ad} başka hesaba aktarılsın`"
@@ -165,6 +172,7 @@ function eylemAc(olay: Event, p: Pozisyon): void {
         </button>
         <!-- Genel toplama dahil: kapalıysa satır toplamlara ve zekâta girmez -->
         <button
+          v-if="dahilDegisir(p)"
           type="button"
           class="flex w-9 shrink-0 flex-col items-center gap-0.5 rounded-xl py-1.5 text-surface-500 transition-colors hover:bg-surface-100 sm:ml-1 sm:w-11"
           :aria-label="

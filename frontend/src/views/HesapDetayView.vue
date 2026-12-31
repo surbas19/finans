@@ -222,6 +222,13 @@ function islemDegisti(): void {
   void ekYukle()
 }
 
+/** Hesabın ayarı (ad, genel toplama dahil) değişince genel toplam ve üst şerit de tazelenir */
+function hesapKaydedildi(): void {
+  void yukle()
+  void ekYukle()
+  void hesaplarYukle()
+}
+
 const { aktarAcik, aktarPozisyon, aktarAc } = usePozisyonAktar()
 
 /** Dahil / hariç değişince hesap toplamı ve performans grafiği de tazelenir */
@@ -295,11 +302,16 @@ function geriGit(): void {
 
 const altBaslik = computed(() => {
   if (!hesap.value) return ''
-  const tur = HESAP_TURLERI[hesap.value.tur].etiket
-  // Başkasının (hanedeki eşin) hesabıysa sahibinin adı da
-  return hesap.value.sahip_ad && hesap.value.sahip_id !== auth.kullanici?.id
-    ? `${tur} • ${hesap.value.sahip_ad}`
-    : tur
+  return [
+    HESAP_TURLERI[hesap.value.tur].etiket,
+    // Başkasının (hanedeki eşin) hesabıysa sahibinin adı da
+    hesap.value.sahip_ad && hesap.value.sahip_id !== auth.kullanici?.id
+      ? hesap.value.sahip_ad
+      : null,
+    hesap.value.toplama_dahil === false ? 'Toplama dahil değil' : null,
+  ]
+    .filter(Boolean)
+    .join(' • ')
 })
 
 const temettuIslemleri = computed(() => islemler.value.filter((i) => i.tur === 'temettu'))
@@ -445,7 +457,11 @@ const temettuSayfasi = () => router.push({ name: 'temettu' })
                 <HesapDagilimi :pozisyonlar="pozisyonlar" :hesap-degeri="hesap.deger" />
                 <HesapPerformansi :seri="seri" />
               </div>
-              <HesapIstatistikleri :hesap="hesap" :genel-toplam="genelToplam" />
+              <!-- Genel toplama dahil olmayan hesabın payı yoktur -->
+              <HesapIstatistikleri
+                :hesap="hesap"
+                :genel-toplam="hesap.toplama_dahil === false ? null : genelToplam"
+              />
             </template>
           </template>
 
@@ -589,7 +605,7 @@ const temettuSayfasi = () => router.push({ name: 'temettu' })
         </template>
       </div>
 
-      <HesapFormu v-model:visible="hesapFormuAcik" :hesap="hesap" @kaydedildi="yukle" />
+      <HesapFormu v-model:visible="hesapFormuAcik" :hesap="hesap" @kaydedildi="hesapKaydedildi" />
       <IslemFormu
         v-model:visible="islemFormuAcik"
         :islem="duzenlenen"

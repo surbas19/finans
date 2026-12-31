@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import Button from 'primevue/button'
 import Skeleton from 'primevue/skeleton'
-import { finansApi, kayitEtiketi, type Islem, type IslemOzetiYaniti } from '@/api/finans'
+import {
+  finansApi,
+  kayitEtiketi,
+  tasinabilir,
+  type Islem,
+  type IslemOzetiYaniti,
+} from '@/api/finans'
 import { hataMesaji } from '@/api/http'
 import IslemNo from '@/components/IslemNo.vue'
 import OGunBugunKarti from '@/components/OGunBugunKarti.vue'
@@ -19,7 +26,7 @@ import { fiyat, isaretliTl, miktar, neZaman, tarih, tarihSaat, tl, yuzde } from 
  * Hesap sunucuda (`IslemOzeti`), burada yalnız gösterilir.
  */
 const props = defineProps<{ islem: Islem | null }>()
-const emit = defineEmits<{ duzenle: [islem: Islem]; silindi: [] }>()
+const emit = defineEmits<{ duzenle: [islem: Islem]; silindi: []; tasi: [islem: Islem] }>()
 const gorunur = defineModel<boolean>('visible', { default: false })
 
 const ozet = ref<IslemOzetiYaniti | null>(null)
@@ -98,6 +105,12 @@ function duzenle(): void {
   if (!props.islem) return
   gorunur.value = false
   emit('duzenle', props.islem)
+}
+
+function tasi(): void {
+  if (!props.islem) return
+  gorunur.value = false
+  emit('tasi', props.islem)
 }
 
 function silmeyiSor(): void {
@@ -240,6 +253,17 @@ function silmeyiSor(): void {
 
       <!-- İşlem notu -->
       <OzetNotu v-if="islem" :not="islem.not" :duzenlenebilir="duzenlenebilir" />
+
+      <Button
+        v-if="islem && tasinabilir(islem)"
+        label="Başka hesaba taşı"
+        icon="pi pi-arrow-right-arrow-left"
+        severity="secondary"
+        outlined
+        class="w-full"
+        data-test="ozet-tasi"
+        @click="tasi"
+      />
 
       <p v-if="ozet" class="text-xs text-surface-500">
         <template v-if="ozet.fiyat_zamani">Fiyat {{ neZaman(ozet.fiyat_zamani) }}</template>

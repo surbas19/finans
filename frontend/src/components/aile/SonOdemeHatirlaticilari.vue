@@ -10,6 +10,7 @@ import KartEtiketi from '@/components/aile/KartEtiketi.vue'
 import { aileApi, type Ekstre } from '@/api/aile'
 import { hataMesaji } from '@/api/http'
 import { useGeriAl } from '@/composables/useGeriAl'
+import { useSiraTasima } from '@/composables/useSiraTasima'
 import { useAileStore } from '@/stores/aile'
 import { bugun, tarih, tl } from '@/utils/bicim'
 import { toplamTl } from '@/utils/fatura'
@@ -109,55 +110,21 @@ async function temizle(): Promise<void> {
 
 /* ---------- Düzenle: sürükle-bırak sıra ---------- */
 const duzenle = ref(false)
-/** Düzenlerken ekranda görünen sıra (ekstre kimlikleri) */
-const yerel = ref<number[]>([])
-const suruklenen = ref<number | null>(null)
-const ogeler = ref<HTMLElement[]>([])
+/** Düzenlerken ekranda görünen sıra (`sira`: ekstre kimlikleri) */
+const { sira, suruklenen, ogeler, tutamakBas, tutamakKaydir, tutamakBirak, klavye } = useSiraTasima(
+  () => kaydet(),
+)
 
 const gorunen = computed(() => {
   if (!duzenle.value) return satirlar.value
   const harita = new Map(satirlar.value.map((s) => [s.ekstre.id, s]))
 
-  return yerel.value.map((id) => harita.get(id)).filter((s) => s !== undefined)
+  return sira.value.map((id) => harita.get(id)).filter((s) => s !== undefined)
 })
 
 function duzenleAc(): void {
-  yerel.value = satirlar.value.map((s) => s.ekstre.id)
+  sira.value = satirlar.value.map((s) => s.ekstre.id)
   duzenle.value = true
-}
-
-function tasi(id: number, yeniYer: number): void {
-  const liste = yerel.value.filter((x) => x !== id)
-  liste.splice(Math.max(0, Math.min(yeniYer, liste.length)), 0, id)
-  yerel.value = liste
-}
-
-function tutamakBas(olay: PointerEvent, id: number): void {
-  suruklenen.value = id
-  ;(olay.currentTarget as HTMLElement | null)?.setPointerCapture?.(olay.pointerId)
-}
-function tutamakKaydir(olay: PointerEvent): void {
-  if (suruklenen.value === null) return
-  // Parmağın altındaki yer: ortası parmağın altında kalan ilk öğenin yeri
-  const yer = ogeler.value.findIndex((el) => {
-    const k = el.getBoundingClientRect()
-    return olay.clientY < k.top + k.height / 2
-  })
-  const hedef = yer < 0 ? yerel.value.length - 1 : yer
-  if (yerel.value.indexOf(suruklenen.value) !== hedef) tasi(suruklenen.value, hedef)
-}
-function tutamakBirak(): void {
-  if (suruklenen.value === null) return
-  suruklenen.value = null
-  void kaydet()
-}
-function klavye(olay: KeyboardEvent, id: number): void {
-  const yer = yerel.value.indexOf(id)
-  if (olay.key === 'ArrowUp' && yer > 0) tasi(id, yer - 1)
-  else if (olay.key === 'ArrowDown' && yer < yerel.value.length - 1) tasi(id, yer + 1)
-  else return
-  olay.preventDefault()
-  void kaydet()
 }
 
 /**
@@ -167,7 +134,7 @@ function klavye(olay: KeyboardEvent, id: number): void {
 async function kaydet(): Promise<void> {
   const harita = new Map(satirlar.value.map((s) => [s.ekstre.id, s.ekstre.kart_id]))
   const ekrandakiler = [
-    ...new Set(yerel.value.map((id) => harita.get(id)).filter((k) => k !== undefined)),
+    ...new Set(sira.value.map((id) => harita.get(id)).filter((k) => k !== undefined)),
   ]
   const digerleri = [...aile.kartlar]
     .filter(
@@ -178,14 +145,14 @@ async function kaydet(): Promise<void> {
     )
     .sort((a, b) => (a.hatirlatici_sira ?? 0) - (b.hatirlatici_sira ?? 0))
     .map((k) => k.id)
-  const sira = [...ekrandakiler, ...digerleri]
+  const kartSira = [...ekrandakiler, ...digerleri]
   // Ekranda hemen: mağazadaki sıra güncellenir
   aile.kartlar.forEach((k) => {
-    const i = sira.indexOf(k.id)
+    const i = kartSira.indexOf(k.id)
     k.hatirlatici_sira = i < 0 ? null : i
   })
   try {
-    await aileApi.kartHatirlaticiSirasi(sira)
+    await aileApi.kartHatirlaticiSirasi(kartSira)
   } catch (h) {
     toast.add({
       severity: 'error',

@@ -33,6 +33,7 @@ const form = ref<HesapGirdisi>({
   tur: 'araci_kurum',
   renk: 'teal',
   not: null,
+  toplama_dahil: true,
   zekata_dahil: true,
 })
 const { hatalar, gonderiliyor, gonder } = useFormGonder()
@@ -46,10 +47,18 @@ watch(gorunur, (acik) => {
         tur: props.hesap.tur,
         renk: props.hesap.renk,
         not: props.hesap.not,
+        toplama_dahil: props.hesap.toplama_dahil ?? true,
         zekata_dahil: props.hesap.zekata_dahil ?? true,
         zekat_notu: props.hesap.zekat_notu ?? null,
       }
-    : { ad: '', tur: 'araci_kurum', renk: 'teal', not: null, zekata_dahil: true }
+    : {
+        ad: '',
+        tur: 'araci_kurum',
+        renk: 'teal',
+        not: null,
+        toplama_dahil: true,
+        zekata_dahil: true,
+      }
 })
 
 async function kaydet(): Promise<void> {
@@ -104,6 +113,22 @@ async function kaydet(): Promise<void> {
         <Textarea id="hesap-not" v-model="form.not" rows="2" maxlength="500" auto-resize />
       </FormAlani>
       <FormAlani
+        etiket="Genel toplam"
+        for="hesap-toplam"
+        :hata="hatalar.toplama_dahil"
+        ipucu="Size ait olmayan hesabı (ör. okul adına) kapatın: kendi sayfasında tam görünür, toplam varlığa, grafiklere ve zekâta girmez, Bütçe formlarında önerilmez."
+      >
+        <label class="flex items-center gap-3 text-sm">
+          <ToggleSwitch
+            v-model="form.toplama_dahil"
+            input-id="hesap-toplam"
+            data-test="hesap-toplama-dahil"
+          />
+          Genel toplama dahil et
+        </label>
+      </FormAlani>
+      <FormAlani
+        v-if="form.toplama_dahil"
         etiket="Zekât"
         for="hesap-zekat"
         :hata="hatalar.zekat_notu"

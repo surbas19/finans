@@ -16,6 +16,7 @@ import { hataMesaji } from '@/api/http'
 import { finansApi, VARLIK_TURLERI, type HesapOzeti, type VarlikTuru } from '@/api/finans'
 import { useFormGonder } from '@/composables/useFormGonder'
 import { useKatalogStore } from '@/stores/katalog'
+import { butceHesaplari } from '@/utils/hesapSecimi'
 import { tarihMetni } from '@/utils/bicim'
 
 /**
@@ -74,8 +75,8 @@ watch(gorunur, async (acik) => {
     await Promise.all([
       katalog.yukle(),
       finansApi.hesaplar().then((v) => {
-        hesaplar.value = v.hesaplar
-        if (!g && v.hesaplar.length === 1) form.value.hesap_id = v.hesaplar[0]!.id
+        hesaplar.value = butceHesaplari(v.hesaplar, g?.hesap_id)
+        if (!g && hesaplar.value.length === 1) form.value.hesap_id = hesaplar.value[0]!.id
       }),
     ])
   } finally {

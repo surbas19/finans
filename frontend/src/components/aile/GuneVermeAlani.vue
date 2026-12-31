@@ -54,6 +54,8 @@ async function yukle(): Promise<void> {
     const tur = props.gun?.varlik_tur ?? props.kayit?.varlik_tur
     const k = props.kayit
     const liste: Kaynak[] = ozet.pozisyonlar
+      // Genel toplama dahil olmayan hesaptan (ör. okul adına) verilmez; kayıt zaten oradansa durur
+      .filter((p) => p.hesap_dahil !== false || p.hesap_id === k?.hesap_id)
       .filter((p) => p.hesap_id !== null && p.varlik.tur === tur && !sabitFiyatli(p.varlik.tur))
       .map((p) => ({
         anahtar: anahtar(p.hesap_id, p.varlik.id),

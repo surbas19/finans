@@ -8,7 +8,9 @@ Yayın bekleyen yok. Canlı sürüm: `fa25b90` (2026-12-28, Raporlar); önceki s
 ## Genel toplama dahil olmayan hesap + gelir türü sırası ([planlar/hesap-toplam-disi.md](planlar/hesap-toplam-disi.md))
 Kullanıcı onayladı (2026-12-31); "sonra yayınla", "iş bitince bilgisayarı kapat" dedi.
 
-**Durum:** plan yazıldı. **Sıradaki adım:** arka uç (migration, `PortfoyHesabi`, Zekât, Temettü, Defter, Rapor, `gelir-turleri/sirala`) + testler, sonra ön yüz. Komutlar: `cd backend && php artisan migrate && php artisan test`; `cd frontend && npm run type-check && npm run lint && npx vitest run`; yayın `bash backend/deploy/yayinla.sh`.
+Ek istek: "Herhangi bir işlem veya varlık hesaplar arasında transfer edilebilsin" (işlemi taşı + bireysel emeklilik aktarma + toplu listede aktar).
+
+**Durum:** arka uç bitti (381 test geçti), ön yüz yazıldı (tip ve lint temiz). **Sıradaki adım:** ön yüz testleri (`hesapToplamDisi`, `islemTasi`, gelir türü sırası), ekran denetimi, belgeler, yayın (`bash backend/deploy/yayinla.sh`, 1 migration), sonra bilgisayarı kapat.
 
 ## Ekstre profilleri ([planlar/ekstre-profilleri.md](planlar/ekstre-profilleri.md))
 İstek: Garanti BBVA ve Yapı Kredi ekstreleri 0 satır okuyor (tarih ay adıyla, CP1254 karakterler, banka etiketleri). Plan: normalizasyon → banka tanıma → banka profilleri → mutabakat → teşhis; ayrıca fatura dönemi = kesim ayı, asgari = borç × kart oranı (varsayılan %40).

@@ -28,8 +28,11 @@ async function yukle(): Promise<void> {
 
 onMounted(yukle)
 
-const toplam = computed(() => (hesaplar.value ?? []).reduce((t, h) => t + h.deger, 0))
-const gunluk = computed(() => (hesaplar.value ?? []).reduce((t, h) => t + h.gunluk_degisim, 0))
+/** Genel toplama dahil olmayan hesap (ör. okul adına) listede durur, toplanmaz */
+const dahiller = computed(() => (hesaplar.value ?? []).filter((h) => h.toplama_dahil !== false))
+const haricSayisi = computed(() => (hesaplar.value?.length ?? 0) - dahiller.value.length)
+const toplam = computed(() => dahiller.value.reduce((t, h) => t + h.deger, 0))
+const gunluk = computed(() => dahiller.value.reduce((t, h) => t + h.gunluk_degisim, 0))
 </script>
 
 <template>
@@ -77,7 +80,11 @@ const gunluk = computed(() => (hesaplar.value ?? []).reduce((t, h) => t + h.gunl
         data-test="hesaplar-toplam"
       >
         <div class="min-w-0 flex-[1_1_10.5rem]">
-          <p class="text-sm font-medium text-white/85">Toplam · {{ hesaplar.length }} hesap</p>
+          <p class="text-sm font-medium text-white/85" data-test="hesaplar-sayisi">
+            Toplam · {{ dahiller.length }} hesap<template v-if="haricSayisi">
+              ({{ haricSayisi }} hesap hariç)</template
+            >
+          </p>
           <AkiskanTutar :metin="tl(toplam)" class="font-extrabold" />
         </div>
         <div class="koyu-kutu shrink-0 px-2.5 py-1 text-center">

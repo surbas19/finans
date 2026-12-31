@@ -372,11 +372,12 @@ async function borcSil(b: ZekatElleBorcu): Promise<void> {
           :key="h.id"
           class="flex items-center gap-3 rounded-xl bg-surface-50 px-3 py-2 text-sm"
         >
-          <ToggleSwitch v-model="hesapDurumu[h.id]" />
+          <ToggleSwitch v-model="hesapDurumu[h.id]" :disabled="h.toplama_dahil === false" />
           <span class="min-w-0 flex-1 truncate"
             >{{ h.ad
-            }}<span v-if="h.sahip_ad" class="text-xs text-surface-500">
-              · {{ h.sahip_ad }}</span
+            }}<span v-if="h.sahip_ad" class="text-xs text-surface-500"> · {{ h.sahip_ad }}</span
+            ><span v-if="h.toplama_dahil === false" class="block text-xs text-surface-500"
+              >genel toplama dahil değil, zekâta girmez</span
             ></span
           >
         </label>

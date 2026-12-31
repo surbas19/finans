@@ -130,7 +130,7 @@ export type OdemeYeri = 'ev' | 'banka'
 export interface OdemeKaynaklari {
   /** `hesap`: ev nakdi bir portföy hesabıysa (ör. "Ev"); null = ayrı kasa */
   ev: { bakiye: number; hesap?: { id: number; ad: string } | null }
-  hesaplar: { id: number; ad: string; nakit: number }[]
+  hesaplar: { id: number; ad: string; nakit: number; toplama_dahil?: boolean }[]
 }
 
 export interface DuzenliGiderGirdisi {
@@ -859,6 +859,8 @@ export interface ZekatHesapAyari {
   id: number
   ad: string
   sahip_ad: string | null
+  /** Genel toplama dahil değilse zekâta da girmez (ayar hesaptadır) */
+  toplama_dahil?: boolean
   zekata_dahil: boolean
   zekat_notu: string | null
 }
@@ -1389,6 +1391,7 @@ export const aileApi = {
   gelirTuruEkle: (ad: string) =>
     http.post<{ tur: GelirTuru }>('/aile/gelir-turleri', { ad }).then((r) => r.data.tur),
   gelirTuruSil: (id: number) => http.delete(`/aile/gelir-turleri/${id}`),
+  gelirTuruSirala: (ids: number[]) => http.put('/aile/gelir-turleri/sirala', { ids }),
 
   bankalar: () => http.get<{ bankalar: Banka[] }>('/aile/bankalar').then((r) => r.data.bankalar),
   bankaEkle: (ad: string) =>

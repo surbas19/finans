@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import Button from 'primevue/button'
 import Skeleton from 'primevue/skeleton'
+import Tag from 'primevue/tag'
 import { useToast } from 'primevue/usetoast'
 import BosDurum from '@/components/BosDurum.vue'
 import UygulamaPenceresi from '@/components/UygulamaPenceresi.vue'
@@ -33,6 +34,8 @@ interface HesapBolumu {
   ad: string
   renk: string | null
   deger: number
+  /** Genel toplama dahil değilse "Hariç" yazar, altta toplanmaz */
+  haric: boolean
   satirlar: Pozisyon[]
 }
 
@@ -43,13 +46,16 @@ const hesaplar = computed<HesapBolumu[]>(() =>
       ad: h.ad,
       renk: h.renk,
       deger: h.deger,
+      haric: h.toplama_dahil === false,
       satirlar: (ozet.value?.pozisyonlar ?? [])
         .filter((p) => p.hesap_id === h.id)
         .sort((a, b) => (b.deger ?? 0) - (a.deger ?? 0)),
     }))
     .filter((h) => h.satirlar.length > 0),
 )
-const genel = computed(() => hesaplar.value.reduce((t, h) => t + h.deger, 0))
+const genel = computed(() =>
+  hesaplar.value.filter((h) => !h.haric).reduce((t, h) => t + h.deger, 0),
+)
 
 function adetMetni(p: Pozisyon): string {
   return `${miktar(p.miktar)} ${p.varlik.birim}`
@@ -59,7 +65,10 @@ function adetMetni(p: Pozisyon): string {
 const metin = computed(() => {
   const satirlar = [`Portföy özeti · ${tarih(bugun())}`]
   for (const h of hesaplar.value) {
-    satirlar.push('', `${h.ad.toLocaleUpperCase('tr-TR')} — ${tl(h.deger)}`)
+    satirlar.push(
+      '',
+      `${h.ad.toLocaleUpperCase('tr-TR')} — ${tl(h.deger)}${h.haric ? ' (genel toplama dahil değil)' : ''}`,
+    )
     for (const p of h.satirlar) {
       satirlar.push(`${p.varlik.kod} · ${adetMetni(p)} · ${tl(p.deger)}`)
     }
@@ -126,7 +135,16 @@ async function kopyala(): Promise<void> {
               : undefined
           "
         >
-          <h3 class="min-w-0 truncate text-base font-bold text-surface-900">{{ h.ad }}</h3>
+          <h3 class="flex min-w-0 items-center gap-2 text-base font-bold text-surface-900">
+            <span class="truncate">{{ h.ad }}</span>
+            <Tag
+              v-if="h.haric"
+              value="Hariç"
+              severity="secondary"
+              class="shrink-0"
+              data-test="ozet-haric"
+            />
+          </h3>
           <span
             class="shrink-0 font-bold text-surface-900 tabular-nums"
             data-test="ozet-hesap-toplam"

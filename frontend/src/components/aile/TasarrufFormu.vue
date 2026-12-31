@@ -23,6 +23,7 @@ import { useFormGonder } from '@/composables/useFormGonder'
 import { useAileStore } from '@/stores/aile'
 import { useKatalogStore } from '@/stores/katalog'
 import { useToast } from 'primevue/usetoast'
+import { butceHesaplari } from '@/utils/hesapSecimi'
 import { tarihMetni, tl } from '@/utils/bicim'
 import { evdekiEtiketi } from '@/utils/gunVerme'
 
@@ -81,8 +82,11 @@ watch(
     await Promise.allSettled([
       katalog.yukle(),
       finansApi.hesaplar().then((v) => {
-        hesaplar.value = v.hesaplar
-        if (v.hesaplar.length === 1) form.value.hesap_id = v.hesaplar[0]!.id
+        hesaplar.value = butceHesaplari(
+          v.hesaplar,
+          props.tasarruf?.hesap_id ?? props.gun?.gun.hesap_id,
+        )
+        if (hesaplar.value.length === 1) form.value.hesap_id = hesaplar.value[0]!.id
       }),
     ])
     yukleniyor.value = false

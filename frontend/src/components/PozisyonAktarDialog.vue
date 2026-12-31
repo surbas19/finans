@@ -12,12 +12,14 @@ import VarlikAdi from '@/components/VarlikAdi.vue'
 import { finansApi, type HesapOzeti, type Pozisyon } from '@/api/finans'
 import { useFormGonder } from '@/composables/useFormGonder'
 import { miktar as miktarMetni, tarihMetni } from '@/utils/bicim'
+import { hesapSecenekAdi } from '@/utils/hesapSecimi'
 
 /**
  * Yatırımı başka hesaba aktarır (kısmen ya da tamamen). Kaynakta satış, hedefte alış yazılır; maliyet taşınır,
- * toplam değer ile kâr / zarar değişmez.
+ * toplam değer ile kâr / zarar değişmez. Bireysel emeklilik bölünmez: tamamı, kayıtlarıyla birlikte taşınır. Hesaplar arası
+ * toplanmış satırda (`hesap_id` boş) kaynak hesap `kaynaklar`dan seçilir.
  */
-const props = defineProps<{ pozisyon: Pozisyon | null }>()
+const props = defineProps<{ pozisyon: Pozisyon | null; kaynaklar?: Pozisyon[] }>()
 const gorunur = defineModel<boolean>('visible', { default: false })
 const emit = defineEmits<{ aktarildi: [] }>()
 
@@ -28,16 +30,42 @@ const miktar = ref<number | null>(null)
 const tarihSecimi = ref<Date>(new Date())
 const not = ref<string | null>(null)
 
-const hedefler = computed(() => hesaplar.value.filter((h) => h.id !== props.pozisyon?.hesap_id))
-const kaynakAdi = computed(
-  () => hesaplar.value.find((h) => h.id === props.pozisyon?.hesap_id)?.ad ?? '',
+/** Aktarılan satır: hesaba bağlı satırın kendisi, toplanmış satırda seçilen kaynak hesaptaki */
+const kaynakId = ref<number | null>(null)
+const kaynak = computed<Pozisyon | null>(() =>
+  props.pozisyon && props.pozisyon.hesap_id === null
+    ? (props.kaynaklar?.find((k) => k.hesap_id === kaynakId.value) ?? null)
+    : props.pozisyon,
 )
+const hesapAdi = (id: number | null) => hesaplar.value.find((h) => h.id === id)?.ad ?? ''
+const kaynakSecenekleri = computed(() =>
+  props.pozisyon?.hesap_id === null && (props.kaynaklar?.length ?? 0) > 1
+    ? props.kaynaklar!.map((k) => ({
+        id: k.hesap_id,
+        ad: `${hesapAdi(k.hesap_id)} · ${miktarMetni(k.miktar)} ${k.varlik.birim}`,
+      }))
+    : [],
+)
+const hedefler = computed(() =>
+  hesaplar.value
+    .filter((h) => h.id !== kaynak.value?.hesap_id)
+    .map((h) => ({ id: h.id, ad: hesapSecenekAdi(h) })),
+)
+const bes = computed(() => props.pozisyon?.varlik.tur === 'bes')
+
+/** Kaynak değişince miktar o hesaptakinin tamamı olur; hedef aynı hesapsa boşalır */
+watch(kaynak, (k) => {
+  if (!k) return
+  miktar.value = k.miktar
+  if (hedefId.value === k.hesap_id) hedefId.value = null
+})
 
 watch(gorunur, async (acik) => {
   if (!acik || !props.pozisyon) return
   hatalar.value = {}
   hedefId.value = null
-  miktar.value = props.pozisyon.miktar
+  kaynakId.value = props.kaynaklar?.[0]?.hesap_id ?? null
+  miktar.value = kaynak.value?.miktar ?? null
   tarihSecimi.value = new Date()
   not.value = null
   hesaplar.value = (await finansApi.hesaplar()).hesaplar
@@ -45,13 +73,13 @@ watch(gorunur, async (acik) => {
 })
 
 async function kaydet(): Promise<void> {
-  const p = props.pozisyon
+  const p = kaynak.value
   if (!p || p.hesap_id === null || hedefId.value === null || miktar.value === null) return
   const sonuc = await gonder(
     () =>
       finansApi.pozisyonAktar(p.hesap_id!, p.varlik.id, {
         hedef_hesap_id: hedefId.value!,
-        miktar: miktar.value!,
+        miktar: bes.value ? p.miktar : miktar.value!,
         tarih: tarihMetni(tarihSecimi.value),
         not: not.value,
       }),
@@ -70,9 +98,22 @@ async function kaydet(): Promise<void> {
       <p class="rounded-2xl bg-surface-50 p-3 text-sm">
         <VarlikAdi :kod="pozisyon.varlik.kod" :ad="pozisyon.varlik.ad" />
         <span class="block text-xs text-surface-500">
-          {{ kaynakAdi }} hesabında {{ miktarMetni(pozisyon.miktar) }} {{ pozisyon.varlik.birim }}
+          <template v-if="kaynak"
+            >{{ hesapAdi(kaynak.hesap_id) }} hesabında {{ miktarMetni(kaynak.miktar) }}
+            {{ pozisyon.varlik.birim }}</template
+          >
         </span>
       </p>
+      <FormAlani v-if="kaynakSecenekleri.length" etiket="Hangi hesaptan" for="akt-kaynak" zorunlu>
+        <Select
+          id="akt-kaynak"
+          v-model="kaynakId"
+          :options="kaynakSecenekleri"
+          option-label="ad"
+          option-value="id"
+          data-test="aktar-kaynak"
+        />
+      </FormAlani>
       <Message v-if="hesaplar.length > 0 && hedefler.length === 0" severity="warn">
         Aktarmak için başka bir hesap gerekir (Hesaplar → Hesap ekle).
       </Message>
@@ -87,7 +128,7 @@ async function kaydet(): Promise<void> {
           data-test="aktar-hedef"
         />
       </FormAlani>
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div v-if="!bes" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FormAlani
           :etiket="`Miktar (${pozisyon.varlik.birim})`"
           for="akt-miktar"
@@ -101,7 +142,7 @@ async function kaydet(): Promise<void> {
             :min-fraction-digits="0"
             :max-fraction-digits="8"
             :min="0"
-            :max="pozisyon.miktar"
+            :max="kaynak?.miktar"
             inputmode="decimal"
             fluid
           />
@@ -117,10 +158,14 @@ async function kaydet(): Promise<void> {
           />
         </FormAlani>
       </div>
-      <FormAlani etiket="Not" for="akt-not" :hata="hatalar.not">
+      <FormAlani v-if="!bes" etiket="Not" for="akt-not" :hata="hatalar.not">
         <Textarea id="akt-not" v-model="not" rows="2" maxlength="200" auto-resize />
       </FormAlani>
-      <p class="text-xs text-surface-500">
+      <p v-if="bes" class="text-xs text-surface-500" data-test="aktar-bes">
+        Bireysel emeklilik bölünmez: hesaptaki bütün tutar kayıtları birlikte taşınır, toplam değer
+        ve kâr / zarar değişmez.
+      </p>
+      <p v-else class="text-xs text-surface-500">
         Kaynakta satış, hedefte alış yazılır; maliyet taşınır, toplam değer ve kâr / zarar değişmez.
       </p>
       <div class="flex justify-end gap-2">

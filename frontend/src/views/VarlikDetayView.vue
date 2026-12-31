@@ -130,7 +130,13 @@ async function elleKaydet(): Promise<void> {
       data-test="varlik-yukleme-hatasi"
     >
       <p>Varlık bulunamadı veya yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
-      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yukle" />
+      <Button
+        label="Tekrar dene"
+        icon="pi pi-refresh"
+        severity="secondary"
+        outlined
+        @click="yukle"
+      />
     </div>
     <template v-else>
       <!-- Üst kart (koyu): logo, kod / ad, izle, fiyat, günlük değişim hapı, alış / satış, kaynak -->
@@ -271,9 +277,21 @@ async function elleKaydet(): Promise<void> {
             @dahil-degistir="dahilDegistir"
             @aktar="aktarAc"
           />
-          <p v-else-if="pozisyonlar[0]" class="text-xs text-surface-500">
-            Hesap: {{ pozisyonlar[0].hesap_ad }}
-          </p>
+          <div
+            v-else-if="pozisyonlar[0]"
+            class="flex items-center justify-between gap-2 text-xs text-surface-500"
+          >
+            <span class="min-w-0 truncate">Hesap: {{ pozisyonlar[0].hesap_ad }}</span>
+            <Button
+              label="Başka hesaba aktar"
+              icon="pi pi-arrow-right-arrow-left"
+              size="small"
+              text
+              class="shrink-0"
+              data-test="varlik-aktar"
+              @click="aktarAc(pozisyonlar[0])"
+            />
+          </div>
         </template>
       </section>
 

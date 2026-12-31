@@ -20,6 +20,7 @@ const props = defineProps<{
   pozisyonlar: Pozisyon[]
   renkler?: Map<number, string>
   degistirilebilir?: boolean
+  aktarilabilir?: boolean
   hesapAdi?: (p: Pozisyon) => string | undefined
 }>()
 const emit = defineEmits<{ dahilDegistir: [p: Pozisyon, dahil: boolean]; aktar: [p: Pozisyon] }>()
@@ -124,6 +125,7 @@ const yuzde = (n: number): string => `%${n.toLocaleString('tr-TR', { maximumFrac
           :renkler="renkler"
           :hesap-adi="hesapAdi"
           :degistirilebilir="degistirilebilir"
+          :aktarilabilir="aktarilabilir"
           @dahil-degistir="(p, d) => emit('dahilDegistir', p, d)"
           @aktar="(p) => emit('aktar', p)"
         />

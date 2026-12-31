@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Tag from 'primevue/tag'
 import { HESAP_TURLERI, type HesapOzeti } from '@/api/finans'
 import KisiEtiketi from '@/components/KisiEtiketi.vue'
 import { useAuthStore } from '@/stores/auth'
@@ -9,7 +10,7 @@ import { pay, payMetni } from '@/utils/varlikGorunumu'
 /**
  * Hesap listesi (Portföy Özet "Hesaplarım" ve Hesaplar sayfası): her satır hesap detayına gider. Solda hesabın renginde
  * ikon kutusu, ad, tür · varlık sayısı (hanede başkasının hesabıysa sahibi), altında genel toplamdaki payı çubuk; sağda
- * değer, bugünkü değişim ve ›. Hesap detayı tasarımıyla aynı dil (En Değerli satırları).
+ * değer, bugünkü değişim ve ›. Genel toplama dahil olmayan hesap "Hariç" etiketlidir, payı yazılmaz. Hesap detayı tasarımıyla aynı dil (En Değerli satırları).
  */
 const props = defineProps<{ hesaplar: HesapOzeti[]; genelToplam: number }>()
 const auth = useAuthStore()
@@ -50,7 +51,15 @@ function gunlukMetni(h: HesapOzeti): string {
               · <KisiEtiketi :kisi="{ ad: h.sahip_ad, resim: h.sahip_resim }" />
             </template>
           </span>
-          <span class="mt-1 flex items-center gap-1.5">
+          <span
+            v-if="h.toplama_dahil === false"
+            class="mt-1 flex items-center gap-1.5 text-xs text-surface-500"
+            data-test="hesap-haric"
+          >
+            <Tag value="Hariç" severity="secondary" class="shrink-0" />
+            <span class="min-w-0 truncate">genel toplama dahil değil</span>
+          </span>
+          <span v-else class="mt-1 flex items-center gap-1.5">
             <span class="block h-1.5 min-w-8 flex-1 overflow-hidden rounded-full bg-surface-200">
               <span
                 class="block h-full rounded-full"

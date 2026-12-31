@@ -60,6 +60,8 @@ export interface HesapOzeti extends Toplam {
   renk: string | null
   sira: number
   not: string | null
+  /** Genel toplama dahil mi (hayır: kendi toplamı görünür; genel toplam, performans, zekât ve Defter saymaz) */
+  toplama_dahil?: boolean
   /** Zekât hesabına dahil mi (varsayılan evet) */
   zekata_dahil?: boolean
   zekat_notu?: string | null
@@ -92,6 +94,8 @@ export interface Pozisyon {
   hesap_ad?: string
   /** Genel yatırım toplamına ve zekâta dahil mi (false: listede soluk, toplamlara girmez) */
   dahil: boolean
+  /** Hesabı genel toplama dahil mi (false: ayar hesaptadır, satırdan değiştirilemez) */
+  hesap_dahil?: boolean
 }
 
 export interface DagilimDilimi {
@@ -267,6 +271,7 @@ export interface HesapGirdisi {
   tur: HesapTuru
   renk: string | null
   not: string | null
+  toplama_dahil?: boolean
   zekata_dahil?: boolean
   zekat_notu?: string | null
 }
@@ -391,6 +396,13 @@ export const finansApi = {
   hesapSirala: (ids: number[]) => http.put('/hesaplar/sira', { ids }),
   islemOzeti: (id: number) =>
     http.get<IslemOzetiYaniti>(`/islemler/${id}/ozet`).then((r) => r.data),
+  /** Kaydı olduğu gibi başka hesaba taşır (bağlı kayıtlarla) */
+  islemTasi: (id: number, hedefHesapId: number) =>
+    http
+      .post<{ islem: Islem; tasinan: number; message: string }>(`/islemler/${id}/tasi`, {
+        hedef_hesap_id: hedefHesapId,
+      })
+      .then((r) => r.data),
   islemDahil: (id: number, dahil: boolean) =>
     http
       .put<{ dahil: boolean; message: string }>(`/islemler/${id}/dahil`, { dahil })
@@ -557,6 +569,11 @@ export function islemEtiketi(tur: IslemTuru, varlikTuru?: VarlikTuru): string {
 /** İşlem kaydının etiketi: güne verilen altın satış değildir */
 export function kayitEtiketi(i: Pick<Islem, 'tur' | 'bag_turu' | 'varlik'>): string {
   return i.bag_turu === 'gun' ? 'Güne verildi' : islemEtiketi(i.tur, i.varlik?.tur)
+}
+
+/** Kayıt başka hesaba taşınabilir mi: aktarımın çıkış satışı hariç hepsi (o, aktarım silinip yeniden yapılarak değişir) */
+export function tasinabilir(i: Pick<Islem, 'tur' | 'bag_turu' | 'aktarim_kodu'>): boolean {
+  return !(i.tur === 'satis' && !!i.aktarim_kodu && i.bag_turu !== 'temettu')
 }
 
 /** Hesap kartı renkleri (Tailwind / PrimeVue paleti) */

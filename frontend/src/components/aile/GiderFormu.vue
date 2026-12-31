@@ -21,6 +21,7 @@ import {
 import { hataMesaji } from '@/api/http'
 import { useFormGonder } from '@/composables/useFormGonder'
 import { useAileStore } from '@/stores/aile'
+import { butceHesaplari } from '@/utils/hesapSecimi'
 import { tarihMetni, tl } from '@/utils/bicim'
 import { buAy, donemdenTarih, donemEtiketi, tarihtenDonem } from '@/utils/donem'
 
@@ -91,9 +92,10 @@ watch(gorunur, (acik) => {
   aileApi
     .odemeKaynaklari()
     .then((k) => {
-      kaynakBilgisi.value = k
+      const uygun = butceHesaplari(k.hesaplar, g?.hesap_id)
+      kaynakBilgisi.value = { ...k, hesaplar: uygun }
       if (form.value.odeme_yeri === 'banka' && form.value.hesap_id === null)
-        form.value.hesap_id = k.hesaplar[0]?.id ?? null
+        form.value.hesap_id = uygun[0]?.id ?? null
     })
     .catch(() => (kaynakBilgisi.value = null))
 })
@@ -279,7 +281,9 @@ function sil(): void {
             </span>
           </template>
         </Select>
-        <p class="mt-1 text-xs text-surface-500">Harcama hesaba Nakit (TL) satışı olarak yazılır.</p>
+        <p class="mt-1 text-xs text-surface-500">
+          Harcama hesaba Nakit (TL) satışı olarak yazılır.
+        </p>
       </FormAlani>
       <p
         v-else-if="form.odeme_yeri === 'ev'"

@@ -8,6 +8,7 @@ import EvNakdiHareketFormu from '@/components/aile/EvNakdiHareketFormu.vue'
 import { aileApi, type EvNakdiHareketi, type EvNakdiOzeti } from '@/api/aile'
 import { finansApi, type HesapOzeti } from '@/api/finans'
 import { hataMesaji } from '@/api/http'
+import { butceHesaplari } from '@/utils/hesapSecimi'
 import { tarih, tl } from '@/utils/bicim'
 
 /**
@@ -41,7 +42,10 @@ onMounted(async () => {
 const hesaplar = ref<HesapOzeti[]>([])
 const hesapSecenekleri = computed(() => [
   { id: null as number | null, ad: 'Ayrı kasa' },
-  ...hesaplar.value.map((h) => ({ id: h.id as number | null, ad: h.ad })),
+  ...butceHesaplari(hesaplar.value, ozet.value?.hesap?.id).map((h) => ({
+    id: h.id as number | null,
+    ad: h.ad,
+  })),
 ])
 const hesapKaydediliyor = ref(false)
 async function hesapSec(id: number | null): Promise<void> {

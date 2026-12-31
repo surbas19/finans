@@ -2,10 +2,11 @@
 import { computed, ref } from 'vue'
 import Button from 'primevue/button'
 import Tag from 'primevue/tag'
-import { finansApi, kayitEtiketi, type Islem } from '@/api/finans'
+import { finansApi, kayitEtiketi, tasinabilir, type Islem } from '@/api/finans'
 import { hataMesaji } from '@/api/http'
 import IslemNo from '@/components/IslemNo.vue'
 import IslemOzetiDialog from '@/components/IslemOzetiDialog.vue'
+import IslemTasiDialog from '@/components/IslemTasiDialog.vue'
 import VarlikAdi from '@/components/VarlikAdi.vue'
 import VarlikLogosu from '@/components/hesap/VarlikLogosu.vue'
 import { useIslemSil } from '@/composables/useIslemSil'
@@ -42,6 +43,13 @@ const ozetAcik = ref(false)
 function ozetAc(i: Islem): void {
   ozetIslem.value = i
   ozetAcik.value = true
+}
+/** Başka hesaba taşıma penceresi (özetten ya da satır sonundaki düğmeden) */
+const tasiIslem = ref<Islem | null>(null)
+const tasiAcik = ref(false)
+function tasiAc(i: Islem): void {
+  tasiIslem.value = i
+  tasiAcik.value = true
 }
 const toast = useToast()
 
@@ -293,6 +301,18 @@ function ayrintiMetni(i: Islem, tarihli: boolean): string {
                 @click="dahilDegistir(s.islem)"
               />
               <Button
+                v-if="tasinabilir(s.islem)"
+                icon="pi pi-arrow-right-arrow-left"
+                text
+                rounded
+                size="small"
+                severity="secondary"
+                aria-label="Başka hesaba taşı"
+                title="Başka hesaba taşı"
+                data-test="islem-tasi-dugmesi"
+                @click="tasiAc(s.islem)"
+              />
+              <Button
                 v-if="!s.islem.aktarim_kodu && s.islem.bag_turu !== 'gun'"
                 icon="pi pi-pencil"
                 text
@@ -321,6 +341,8 @@ function ayrintiMetni(i: Islem, tarihli: boolean): string {
       :islem="ozetIslem"
       @duzenle="emit('duzenle', $event)"
       @silindi="emit('silindi')"
+      @tasi="tasiAc"
     />
+    <IslemTasiDialog v-model:visible="tasiAcik" :islem="tasiIslem" @tasindi="emit('silindi')" />
   </div>
 </template>

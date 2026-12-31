@@ -68,12 +68,21 @@ const varliklar = computed(() =>
   ozet.value ? (cokHesap.value ? ozet.value.varliklar : ozet.value.pozisyonlar) : [],
 )
 
-/** Birden çok hesapta toplu listede görünmeyen, genel toplama dahil olmayan satırlar (geri eklenebilsin) */
+/**
+ * Birden çok hesapta toplu listede görünmeyen, genel toplama dahil olmayan satırlar (geri eklenebilsin). Hesabın tamamı
+ * dahil değilse satırları burada sıralanmaz: hesap "Hesaplarım"da "Hariç" etiketiyle durur.
+ */
 const haricSatirlar = computed(() =>
-  cokHesap.value ? (ozet.value?.pozisyonlar.filter((p) => !p.dahil) ?? []) : [],
+  cokHesap.value
+    ? (ozet.value?.pozisyonlar.filter((p) => !p.dahil && p.hesap_dahil !== false) ?? [])
+    : [],
 )
 const dahilDegistir = usePozisyonDahil(() => yukle())
 const { aktarAcik, aktarPozisyon, aktarAc } = usePozisyonAktar()
+/** Toplanmış satır aktarılırken: varlığın durduğu hesaplar */
+const aktarKaynaklari = computed(
+  () => ozet.value?.pozisyonlar.filter((p) => p.varlik.id === aktarPozisyon.value?.varlik.id) ?? [],
+)
 
 function islemKaydedildi(): void {
   yenile.value++
@@ -245,6 +254,7 @@ function varliklaraGit(): void {
             v-else
             :pozisyonlar="varliklar"
             :degistirilebilir="!cokHesap"
+            :aktarilabilir="cokHesap"
             @dahil-degistir="dahilDegistir"
             @aktar="aktarAc"
           />
@@ -269,6 +279,11 @@ function varliklaraGit(): void {
     </template>
 
     <IslemFormu v-model:visible="islemAcik" @kaydedildi="islemKaydedildi" />
-    <PozisyonAktarDialog v-model:visible="aktarAcik" :pozisyon="aktarPozisyon" @aktarildi="yukle" />
+    <PozisyonAktarDialog
+      v-model:visible="aktarAcik"
+      :pozisyon="aktarPozisyon"
+      :kaynaklar="aktarKaynaklari"
+      @aktarildi="yukle"
+    />
   </div>
 </template>
