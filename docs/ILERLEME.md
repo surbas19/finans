@@ -10,13 +10,13 @@
 - [ ] Gerçek OpenAI ile ilk deneme: yerel `.env`'e anahtar, `ekstre:ai-dene` (arka plan modu + `store:false` + strict şema + `input_file` bileşimi, süre, token); sonra canlı `.env`'e anahtar
 - [ ] Fiyat alarmı ve bildirim (Web Push)
 - [ ] Banka hesabı ekstresini Bütçe'ye aktarma (kartsız giderler: kira, havale; şimdilik yalnızca önizleme) ve kişiye göre gider
-- [ ] Hesaplar arası aktarma (kasadan yatırım hesabına)
 - [ ] Faiz / kira geliri (temettü ve bedelsiz yapıldı)
 - [ ] Excel'e aktarma
 - [ ] Fonlar için resmî fiyat kaynağı (TEFAS otomatik isteği engelliyor; şimdilik elle)
 - [ ] TCMB döviz yedeği
 
 ## Son tamamlananlar
+- (2026-12-31) Genel toplama dahil olmayan hesap, işlem taşıma ve gelir türü sırası ([planlar/hesap-toplam-disi.md](planlar/hesap-toplam-disi.md)): hesap formunda "Genel toplama dahil et" (kapalı hesap kendi sayfasında tam görünür, toplam varlık, grafik, zekât, temettü toplamı ve Defter saymaz); her işlem "Başka hesaba taşı" ile başka hesaba geçer (temettü nakdiyle, harcama ve tasarruf Bütçe kaydıyla), bireysel emeklilik de aktarılır, Portföy özetindeki toplu listede de Aktar; Bütçe ayarlarında gelir türleri sürükleyerek ya da oklarla sıralanır. Testler: arka uç 381, ön yüz 328.
 - (2026-12-28) Raporlar ([planlar/raporlar.md](planlar/raporlar.md); 5 tasarımdan 2 "Bölüm bölüm"): Kayıtlar → Raporlar; ay, yıl ya da bütün kayıtlar için her modülün bütün işlemleri PDF ya da MD dosyası olarak; toplamlar işlem tarihine göre.
 - (2026-12-28) Altın / döviz gününe evdeki altından verme ([planlar/gune-evden-verme.md](planlar/gune-evden-verme.md)): gün formunda "Yeni aldım / Evdeki altından"; seçilen hesaptan çıkar, gün yapılmış sayılır, bütçeden para çıkmaz, kayıt silinince geri döner. Ayrıca "hareketi azalt" ayarında açılır liste açılınca sayfanın tepeye kayması giderildi. Testler: arka uç 356, ön yüz 288.
 - (2026-12-23) Yatan temettüde pay sayısı ve pay başına temettü: Temettü sayfası, hesap detayı, Portföy işlemleri ve işlem özetinde; ödeme anındaki adetten hesaplanır, eski kayıtlarda da görünür. Planlı temettüde pay başına tutar yuvarlanmadan yazılır (₺9,44).

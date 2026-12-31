@@ -195,5 +195,12 @@ function eylemAc(olay: Event, p: Pozisyon): void {
       </div>
     </li>
   </ul>
-  <Menu ref="eylemMenusu" :model="eylemler" popup data-test="satir-eylem-menusu" />
+  <!-- Hareketi azaltta yeri geçişle değil hemen atanır: yoksa PrimeVue odaklarken sayfa başa kayar -->
+  <Menu
+    ref="eylemMenusu"
+    :model="eylemler"
+    popup
+    class="motion-reduce:transition-none!"
+    data-test="satir-eylem-menusu"
+  />
 </template>

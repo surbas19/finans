@@ -57,7 +57,7 @@ function gunlukMetni(h: HesapOzeti): string {
             data-test="hesap-haric"
           >
             <Tag value="Hariç" severity="secondary" class="shrink-0" />
-            <span class="min-w-0 truncate">genel toplama dahil değil</span>
+            <span class="hidden min-w-0 truncate sm:inline">genel toplama dahil değil</span>
           </span>
           <span v-else class="mt-1 flex items-center gap-1.5">
             <span class="block h-1.5 min-w-8 flex-1 overflow-hidden rounded-full bg-surface-200">

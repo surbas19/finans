@@ -52,12 +52,24 @@ const hedefler = computed(() =>
     .map((h) => ({ id: h.id, ad: hesapSecenekAdi(h) })),
 )
 const bes = computed(() => props.pozisyon?.varlik.tur === 'bes')
+/** Bireysel emeklilikte miktar / tarih alanı yok: sunucunun o alanlara yazdığı hata burada görünür */
+const hedefHatasi = computed(
+  () =>
+    hatalar.value.hedef_hesap_id ??
+    (bes.value ? (hatalar.value.miktar ?? hatalar.value.tarih) : undefined),
+)
+
+/** Tek hedef varsa sorulmadan seçilir */
+function tekHedefiSec(): void {
+  if (hedefler.value.length === 1) hedefId.value = hedefler.value[0]!.id
+}
 
 /** Kaynak değişince miktar o hesaptakinin tamamı olur; hedef aynı hesapsa boşalır */
 watch(kaynak, (k) => {
   if (!k) return
   miktar.value = k.miktar
   if (hedefId.value === k.hesap_id) hedefId.value = null
+  tekHedefiSec()
 })
 
 watch(gorunur, async (acik) => {
@@ -69,7 +81,7 @@ watch(gorunur, async (acik) => {
   tarihSecimi.value = new Date()
   not.value = null
   hesaplar.value = (await finansApi.hesaplar()).hesaplar
-  if (hedefler.value.length === 1) hedefId.value = hedefler.value[0]!.id
+  tekHedefiSec()
 })
 
 async function kaydet(): Promise<void> {
@@ -99,7 +111,7 @@ async function kaydet(): Promise<void> {
         <VarlikAdi :kod="pozisyon.varlik.kod" :ad="pozisyon.varlik.ad" />
         <span class="block text-xs text-surface-500">
           <template v-if="kaynak"
-            >{{ hesapAdi(kaynak.hesap_id) }} hesabında {{ miktarMetni(kaynak.miktar) }}
+            >{{ hesapAdi(kaynak.hesap_id) }} · {{ miktarMetni(kaynak.miktar) }}
             {{ pozisyon.varlik.birim }}</template
           >
         </span>
@@ -117,7 +129,7 @@ async function kaydet(): Promise<void> {
       <Message v-if="hesaplar.length > 0 && hedefler.length === 0" severity="warn">
         Aktarmak için başka bir hesap gerekir (Hesaplar → Hesap ekle).
       </Message>
-      <FormAlani etiket="Hangi hesaba" for="akt-hedef" :hata="hatalar.hedef_hesap_id" zorunlu>
+      <FormAlani etiket="Hangi hesaba" for="akt-hedef" :hata="hedefHatasi" zorunlu>
         <Select
           id="akt-hedef"
           v-model="hedefId"
@@ -175,7 +187,7 @@ async function kaydet(): Promise<void> {
           label="Aktar"
           icon="pi pi-arrow-right-arrow-left"
           :loading="gonderiliyor"
-          :disabled="hedefler.length === 0"
+          :disabled="hedefId === null || miktar === null"
           data-test="aktar-kaydet"
         />
       </div>

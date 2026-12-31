@@ -10,7 +10,7 @@ Kullanıcı onayladı (2026-12-31); "sonra yayınla", "iş bitince bilgisayarı 
 
 Ek istek: "Herhangi bir işlem veya varlık hesaplar arasında transfer edilebilsin" (işlemi taşı + bireysel emeklilik aktarma + toplu listede aktar).
 
-**Durum:** arka uç bitti (381 test geçti), ön yüz yazıldı (tip ve lint temiz). **Sıradaki adım:** ön yüz testleri (`hesapToplamDisi`, `islemTasi`, gelir türü sırası), ekran denetimi, belgeler, yayın (`bash backend/deploy/yayinla.sh`, 1 migration), sonra bilgisayarı kapat.
+**Durum:** kod, testler (arka uç 381, ön yüz 328), ekran denetimi ve belgeler bitti. **Sıradaki adım:** yayın (`bash backend/deploy/yayinla.sh`, 1 migration), sonra bilgisayarı kapat.
 
 ## Ekstre profilleri ([planlar/ekstre-profilleri.md](planlar/ekstre-profilleri.md))
 İstek: Garanti BBVA ve Yapı Kredi ekstreleri 0 satır okuyor (tarih ay adıyla, CP1254 karakterler, banka etiketleri). Plan: normalizasyon → banka tanıma → banka profilleri → mutabakat → teşhis; ayrıca fatura dönemi = kesim ayı, asgari = borç × kart oranı (varsayılan %40).

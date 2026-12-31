@@ -308,7 +308,7 @@ const altBaslik = computed(() => {
     hesap.value.sahip_ad && hesap.value.sahip_id !== auth.kullanici?.id
       ? hesap.value.sahip_ad
       : null,
-    hesap.value.toplama_dahil === false ? 'Toplama dahil değil' : null,
+    hesap.value.toplama_dahil === false ? 'Hariç' : null,
   ]
     .filter(Boolean)
     .join(' • ')
@@ -391,7 +391,7 @@ const temettuSayfasi = () => router.push({ name: 'temettu' })
               data-test="hesap-menu"
               @click="menu?.toggle($event)"
             />
-            <Menu ref="menu" :model="menuOgeleri" popup />
+            <Menu ref="menu" :model="menuOgeleri" popup class="motion-reduce:transition-none!" />
           </header>
 
           <HesapDegerKarti v-if="hesap" :hesap="hesap" :seri="seri" />
