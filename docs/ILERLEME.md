@@ -16,6 +16,7 @@
 - [ ] TCMB döviz yedeği
 
 ## Son tamamlananlar
+- (2026-12-31) İşlem penceresi dokunulan satırın logosundan büyüyerek açılır (kapanışın tersi, 450 ms).
 - (2026-12-31) İşlem penceresi telefonda ekranın üstüne hizalı açılır; hisse logoları 416 şirkete çıktı, bulanık olanlar yenilendi.
 - (2026-12-31) Hesaptaki varlık satırı "Denklem satırı" ([planlar/varlik-satiri.md](planlar/varlik-satiri.md)): tür simgesi yerine logo, adet × güncel fiyat, K/Z, ortalama maliyet. 127 BIST şirketine logo eklendi (toplam 134). Testler: arka uç 385, ön yüz 348.
 - (2026-12-31) Hisse ve fon birimi her yerde "lot" (varlık listeleri, formlar, temettü ekranları, rapor, Defter); migration mevcut kayıtları çevirir.

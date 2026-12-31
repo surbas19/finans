@@ -94,6 +94,24 @@
   }
 }
 
+/* İşlem özeti açılışı, kapanışın tersi: satırın logosu büyüyerek pencereye dönüşür ve yerine gider */
+@keyframes hareket-logodan-giris {
+  from {
+    clip-path: circle(20px at var(--cikis-x) var(--cikis-y));
+    transform: translate(var(--cikis-dx), var(--cikis-dy));
+    opacity: 0;
+  }
+  10% {
+    clip-path: circle(22px at var(--cikis-x) var(--cikis-y));
+    transform: translate(calc(var(--cikis-dx) * 0.97), calc(var(--cikis-dy) * 0.97));
+    opacity: 1;
+  }
+  to {
+    clip-path: circle(var(--cikis-r) at var(--cikis-x) var(--cikis-y));
+    transform: none;
+  }
+}
+
 /* İşlem özeti kapanışı: pencere daire hâlinde küçülürken satırın logosuna gider (değişkenleri IslemOzetiDialog ölçer) */
 @keyframes hareket-logoya-cikis {
   from {
@@ -348,6 +366,12 @@
   /* İşlem özeti: düğmeler dipte yapışkan durduğundan içerik dibe kadar iner */
   .islem-penceresi .p-dialog-content {
     padding-bottom: 0;
+  }
+  .p-dialog.pencere.islem-penceresi[data-giris].p-dialog-enter-active {
+    animation: hareket-logodan-giris 450ms cubic-bezier(0.3, 0, 0.1, 1);
+  }
+  .p-overlay-mask-enter-active:has(> .islem-penceresi[data-giris]) {
+    animation-duration: 390ms;
   }
   .p-dialog.pencere.islem-penceresi[data-hedef].p-dialog-leave-active {
     animation: hareket-logoya-cikis 300ms cubic-bezier(0.4, 0, 0.2, 1) forwards;

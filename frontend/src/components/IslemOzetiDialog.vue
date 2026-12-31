@@ -32,7 +32,8 @@ import {
  * dokununca açılır. O günün tutarını bugünküne bağlayan çizgi ve fark (`DegerYolu`), satışta gerçekleşen K/Z, miktar
  * (mavi) ve birim fiyat (mor), komisyon, hesap, tarih, not, genel toplama dahil anahtarı. Düzenleme yalnız ✎ düğmesiyle
  * (eşleşik aktarım / temettü kaydında Sil, nakit harcamasından gelen satışta hiçbiri). Hesap sunucuda (`IslemOzeti`).
- * Kapanış: pencere daire hâlinde `kaynak`taki (satırın logosu) yere küçülür; o öğe yoksa olağan kapanış.
+ * Açılış: pencere `kaynak`taki (satırın logosu) yerden daire hâlinde büyür; kapanış tersi: oraya küçülür. O öğe yoksa
+ * olağan açılış / kapanış.
  */
 const props = defineProps<{ islem: Islem | null; kaynak?: HTMLElement | null }>()
 const emit = defineEmits<{
@@ -63,21 +64,24 @@ watch(
   { immediate: true },
 )
 
-/** Kapanmadan hemen önce hedefin yeri ölçülür; hareket.css bu değişkenlerle küçültür (`islem-penceresi`) */
+/** Açılırken ve kapanmadan hemen önce logonun yeri ölçülür; hareket.css bu değişkenlerle büyütür / küçültür */
 watch(
   gorunur,
   (acik) => {
-    if (!acik) hedefiYaz()
+    if (!acik) logoyuOlc('hedef')
   },
   { flush: 'sync' },
 )
-function hedefiYaz(): void {
+function logoyuOlc(yon: 'giris' | 'hedef'): void {
   const pencere = document.querySelector<HTMLElement>('.islem-penceresi')
   const logo = pencere?.querySelector('[data-test="ozet-baslik"] [data-test="varlik-logosu"]')
   if (!pencere || !logo || !props.kaynak?.isConnected) return
+  // Açılışta olağan giriş hareketi başlamıştır: ölçü yerine oturmuş pencereden alınır
+  if (yon === 'giris') pencere.style.animation = 'none'
   const p = pencere.getBoundingClientRect()
   const l = logo.getBoundingClientRect()
   const h = props.kaynak.getBoundingClientRect()
+  pencere.style.animation = ''
   if (h.width === 0 || h.bottom < 0 || h.top > window.innerHeight) return
   const x = l.left - p.left + l.width / 2
   const y = l.top - p.top + l.height / 2
@@ -85,10 +89,12 @@ function hedefiYaz(): void {
     pencere.style.setProperty(ad, `${Math.round(deger * 10) / 10}px`)
   yaz('--cikis-x', x)
   yaz('--cikis-y', y)
-  yaz('--cikis-r', Math.hypot(Math.max(x, p.width - x), Math.max(y, p.height - y)))
+  // Açılırken özet henüz yüklenmemiştir; içerik gelip pencere uzayınca da daire yetsin
+  const boy = yon === 'giris' ? Math.max(p.height, window.innerHeight * 0.8) : p.height
+  yaz('--cikis-r', Math.hypot(Math.max(x, p.width - x), Math.max(y, boy - y)))
   yaz('--cikis-dx', h.left + h.width / 2 - (p.left + x))
   yaz('--cikis-dy', h.top + h.height / 2 - (p.top + y))
-  pencere.dataset.hedef = 'logo'
+  pencere.dataset[yon] = 'logo'
 }
 
 /** Başlıkta yükleme sırasında listedeki kayıt, gelince sunucunun güncel kaydı */
@@ -205,7 +211,13 @@ function silmeyiSor(): void {
 </script>
 
 <template>
-  <UygulamaPenceresi v-model:visible="gorunur" :genislik="26" ust class="islem-penceresi">
+  <UygulamaPenceresi
+    v-model:visible="gorunur"
+    :genislik="26"
+    ust
+    class="islem-penceresi"
+    @show="logoyuOlc('giris')"
+  >
     <template #header>
       <div v-if="islem" class="flex min-w-0 flex-1 items-center gap-3" data-test="ozet-baslik">
         <VarlikLogosu v-if="islem.varlik" :varlik="islem.varlik" :boyut="44" />

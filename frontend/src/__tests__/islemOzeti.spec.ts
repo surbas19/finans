@@ -202,9 +202,17 @@ describe('İşlem özeti: dahil anahtarı ve kapanış', () => {
     expect(w.find('[data-test="ozet-dahil"]').exists()).toBe(false)
   })
 
-  it('kapanırken satırın logosu hedef yazılır; hedef yoksa olağan kapanış', async () => {
+  it('satırın logosundan açılır, kapanırken oraya küçülür; logo yoksa olağan hareket', async () => {
     const i = islem()
     islemOzeti.mockResolvedValue(yanit(i))
+    // Gerçek pencere açılırken `show` yayar; açılış ölçüsü o anda alınır
+    const acilan = {
+      ...stubs.UygulamaPenceresi,
+      emits: ['show'],
+      mounted(this: { $emit: (olay: string) => void }) {
+        this.$emit('show')
+      },
+    }
     const kaynak = document.createElement('span')
     document.body.append(kaynak)
     kaynak.getBoundingClientRect = () => new DOMRect(20, 100, 40, 40)
@@ -215,11 +223,14 @@ describe('İşlem özeti: dahil anahtarı ve kapanış', () => {
       const w = mount(IslemOzetiDialog, {
         props: { islem: i, visible: true, kaynak: hedef },
         attachTo: document.body,
-        global: { plugins, stubs },
+        global: { plugins, stubs: { UygulamaPenceresi: acilan } },
       })
       await flushPromises()
-      await w.setProps({ visible: false })
       const p = document.querySelector<HTMLElement>('.islem-penceresi')!
+      expect(p.dataset.giris).toBe(beklenen)
+      expect(p.style.getPropertyValue('--cikis-dy')).toBe(dy)
+      expect(p.style.animation).toBe('')
+      await w.setProps({ visible: false })
       expect(p.dataset.hedef).toBe(beklenen)
       expect(p.style.getPropertyValue('--cikis-dy')).toBe(dy)
       w.unmount()
