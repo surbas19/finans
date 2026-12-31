@@ -3,7 +3,15 @@ import { computed } from 'vue'
 import type { Pozisyon } from '@/api/finans'
 import VarlikLogosu from '@/components/hesap/VarlikLogosu.vue'
 import { tl } from '@/utils/bicim'
-import { altYazi, baslik, enDegerliler, miktarMetni, pay, payMetni } from '@/utils/varlikGorunumu'
+import {
+  altYazi,
+  baslik,
+  enDegerliler,
+  miktarMetni,
+  pay,
+  payMetni,
+  varlikYolu,
+} from '@/utils/varlikGorunumu'
 
 /**
  * En değerli 6 varlık: tür ayırmadan (hisse, altın türleri, döviz, nakit…) güncel TL değerine göre ilk 6. Başlıkta
@@ -69,7 +77,7 @@ const ROZET = ['sira-altin', 'sira-gumus', 'sira-bronz'] as const
         class="border-b border-surface-100 last:border-b-0"
       >
         <RouterLink
-          :to="{ name: 'varlik', params: { id: s.p.varlik.id } }"
+          :to="varlikYolu(s.p)"
           class="satir grid min-h-14 items-center gap-x-2 px-3 py-2 transition-colors hover:bg-surface-50"
           :class="s.p.dahil ? '' : 'opacity-60'"
           data-test="en-degerli-satir"

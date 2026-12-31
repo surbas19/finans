@@ -8,6 +8,7 @@ import { VARLIK_TURLERI } from '@/api/finans'
 import DegisimEtiketi from '@/components/DegisimEtiketi.vue'
 import VarlikAdi from '@/components/VarlikAdi.vue'
 import { fiyat, miktar, tl } from '@/utils/bicim'
+import { varlikYolu } from '@/utils/varlikGorunumu'
 
 /**
  * Varlıklar (pozisyonlar): ad, miktar, değer, kâr / zarar, bugünkü değişim. Satıra dokununca varlık sayfası açılır.
@@ -82,7 +83,7 @@ function eylemAc(olay: Event, p: Pozisyon): void {
       :data-dahil="p.dahil === false ? 'hayir' : 'evet'"
     >
       <RouterLink
-        :to="{ name: 'varlik', params: { id: p.varlik.id } }"
+        :to="varlikYolu(p)"
         class="relative flex min-w-0 flex-1 items-center gap-2 px-1 py-3.5 sm:gap-3 transition-colors hover:bg-surface-50 sm:px-3 sm:py-3"
       >
         <!-- Şerit kartın sol boşluğunda durur: telefonda varlık adına yer kalsın -->

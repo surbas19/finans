@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import InputNumber from 'primevue/inputnumber'
 import Skeleton from 'primevue/skeleton'
@@ -46,9 +47,26 @@ useSayfaBasligi(() => varlik.value?.kod ?? varlik.value?.ad)
 const sabit = computed(() => sabitFiyatli(varlik.value?.tur))
 /** Günlük değişim yüzdesi (önceki kapanışa göre); bilinmiyorsa null */
 const gunlukYuzde = computed(() => varlik.value?.fiyat?.degisim_yuzde ?? null)
-const toplam = ref<Pozisyon | null>(null)
-const pozisyonlar = ref<Pozisyon[]>([])
-const islemler = ref<Islem[]>([])
+const genelToplam = ref<Pozisyon | null>(null)
+const tumPozisyonlar = ref<Pozisyon[]>([])
+const tumIslemler = ref<Islem[]>([])
+/** Hesaptaki varlıktan gelindiyse (`?hesap=`) yalnız o hesaptaki miktar, değer ve işlemler; çip kaldırılınca hepsi */
+const route = useRoute()
+const router = useRouter()
+const hesapId = computed(() => Number(route.query.hesap) || null)
+const pozisyonlar = computed(() =>
+  hesapId.value
+    ? tumPozisyonlar.value.filter((p) => p.hesap_id === hesapId.value)
+    : tumPozisyonlar.value,
+)
+const islemler = computed(() =>
+  hesapId.value ? tumIslemler.value.filter((i) => i.hesap_id === hesapId.value) : tumIslemler.value,
+)
+const toplam = computed(() => (hesapId.value ? (pozisyonlar.value[0] ?? null) : genelToplam.value))
+const hesapAdi = computed(
+  () => pozisyonlar.value[0]?.hesap_ad ?? islemler.value[0]?.hesap_ad ?? 'Seçili hesap',
+)
+const butunHesaplar = () => router.replace({ query: { ...route.query, hesap: undefined } })
 const yuklemeHatasi = ref(false)
 const islemFormuAcik = ref(false)
 const duzenlenen = ref<Islem | null>(null)
@@ -66,9 +84,9 @@ async function yukle(): Promise<void> {
     )
     if (veri === undefined) return
     varlik.value = veri[0].varlik
-    toplam.value = veri[0].toplam
-    pozisyonlar.value = veri[0].pozisyonlar
-    islemler.value = veri[1]
+    genelToplam.value = veri[0].toplam
+    tumPozisyonlar.value = veri[0].pozisyonlar
+    tumIslemler.value = veri[1]
   } catch {
     yuklemeHatasi.value = true
   }
@@ -231,14 +249,31 @@ async function elleKaydet(): Promise<void> {
 
       <section class="kart p-4 sm:p-5">
         <div class="mb-2 flex items-center justify-between gap-2">
-          <h2 class="bolum-etiketi">Bende</h2>
+          <button
+            v-if="varlik && hesapId"
+            type="button"
+            class="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-primary-50 px-3 py-1.5 text-sm font-semibold text-primary-700 ring-1 ring-primary-200"
+            :aria-label="`Yalnız ${hesapAdi}; bütün hesapları göster`"
+            data-test="varlik-hesap-cipi"
+            @click="butunHesaplar"
+          >
+            <span class="truncate">{{ hesapAdi }}</span> <i class="pi pi-times text-xs" />
+          </button>
+          <h2 v-else class="bolum-etiketi">Bende</h2>
           <Button label="İşlem ekle" icon="pi pi-plus" size="small" @click="islemEkle" />
         </div>
-        <p v-if="!toplam" class="py-4 text-center text-sm text-surface-500">
-          Bu varlıktan hiçbir hesabınızda yok.
+        <p
+          v-if="pozisyonlar.length === 0"
+          class="py-4 text-center text-sm text-surface-500"
+          data-test="varlik-yok"
+        >
+          {{
+            hesapId ? 'Bu hesapta bu varlıktan kalmamış.' : 'Bu varlıktan hiçbir hesabınızda yok.'
+          }}
         </p>
         <template v-else>
-          <div class="mb-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <!-- Yalnız genel toplama dahil olmayan hesaptaysa genel toplam yoktur; hesap satırı yine görünür -->
+          <div v-if="toplam" class="mb-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div v-if="!sabit" class="rounded-2xl bg-surface-50 p-3">
               <i class="pi pi-box text-lg text-teal-700" aria-hidden="true" />
               <p class="mt-1 text-xs text-surface-500">Miktar</p>
@@ -311,7 +346,7 @@ async function elleKaydet(): Promise<void> {
     <IslemFormu
       v-model:visible="islemFormuAcik"
       :islem="duzenlenen"
-      :varsayilan="{ varlik_id: id }"
+      :varsayilan="{ varlik_id: id, hesap_id: hesapId ?? undefined }"
       @kaydedildi="yukle"
     />
 

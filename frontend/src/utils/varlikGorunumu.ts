@@ -155,3 +155,12 @@ export function donemGetirisi(seri: PerformansNoktasi[]): number | null {
 
   return ((son.kz + son.gerceklesen - (ilk.kz + ilk.gerceklesen)) / ilk.deger) * 100
 }
+
+/** Varlık sayfası: hesaba bağlı satırdan gidilince yalnız o hesaptaki miktar ve işlemler (`?hesap=`) */
+export function varlikYolu(p: Pozisyon) {
+  return {
+    name: 'varlik',
+    params: { id: p.varlik.id },
+    query: p.hesap_id !== null ? { hesap: String(p.hesap_id) } : {},
+  }
+}
