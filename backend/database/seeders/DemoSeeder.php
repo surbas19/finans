@@ -41,10 +41,10 @@ class DemoSeeder extends Seeder
         User::factory()->create(['ad' => 'Demo', 'soyad' => 'Kullanıcı', 'email' => 'es@finans.test']);
 
         $ek = [
-            ['tur' => 'hisse', 'kod' => 'THYAO', 'ad' => 'Türk Hava Yolları A.O.', 'birim' => 'pay', 'kaynak' => 'yahoo', 'kaynak_kodu' => 'THYAO.IS', 'gecikmeli' => true],
-            ['tur' => 'hisse', 'kod' => 'ASELS', 'ad' => 'Aselsan Elektronik Sanayi ve Ticaret A.Ş.', 'birim' => 'pay', 'kaynak' => 'yahoo', 'kaynak_kodu' => 'ASELS.IS', 'gecikmeli' => true],
-            ['tur' => 'hisse', 'kod' => 'BIMAS', 'ad' => 'BİM Birleşik Mağazalar A.Ş.', 'birim' => 'pay', 'kaynak' => 'yahoo', 'kaynak_kodu' => 'BIMAS.IS', 'gecikmeli' => true],
-            ['tur' => 'fon', 'kod' => 'AFT', 'ad' => 'Örnek teknoloji fonu', 'birim' => 'pay', 'kaynak' => 'elle', 'kaynak_kodu' => null],
+            ['tur' => 'hisse', 'kod' => 'THYAO', 'ad' => 'Türk Hava Yolları A.O.', 'birim' => 'lot', 'kaynak' => 'yahoo', 'kaynak_kodu' => 'THYAO.IS', 'gecikmeli' => true],
+            ['tur' => 'hisse', 'kod' => 'ASELS', 'ad' => 'Aselsan Elektronik Sanayi ve Ticaret A.Ş.', 'birim' => 'lot', 'kaynak' => 'yahoo', 'kaynak_kodu' => 'ASELS.IS', 'gecikmeli' => true],
+            ['tur' => 'hisse', 'kod' => 'BIMAS', 'ad' => 'BİM Birleşik Mağazalar A.Ş.', 'birim' => 'lot', 'kaynak' => 'yahoo', 'kaynak_kodu' => 'BIMAS.IS', 'gecikmeli' => true],
+            ['tur' => 'fon', 'kod' => 'AFT', 'ad' => 'Örnek teknoloji fonu', 'birim' => 'lot', 'kaynak' => 'elle', 'kaynak_kodu' => null],
         ];
         foreach ($ek as $kalem) {
             Varlik::create([...$kalem, 'aktif' => true, 'sira' => 1000, 'ekleyen_id' => $ben->id]);

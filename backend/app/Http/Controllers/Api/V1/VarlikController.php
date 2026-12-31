@@ -106,7 +106,7 @@ class VarlikController extends Controller
         [$alanlar, $fiyat] = match ($tur) {
             VarlikTuru::Hisse => $this->hisse($yahoo, $kod),
             VarlikTuru::Kripto => $this->kripto($binance, $kod),
-            VarlikTuru::Fon => [['ad' => trim((string) $veri['ad']), 'birim' => 'pay', 'kaynak' => 'elle', 'kaynak_kodu' => null], null],
+            VarlikTuru::Fon => [['ad' => trim((string) $veri['ad']), 'birim' => 'lot', 'kaynak' => 'elle', 'kaynak_kodu' => null], null],
         };
         $varlik = $this->olustur($tur, $kod, $alanlar, $fiyat, $request->user()->id, $guncelleyici);
 
@@ -232,7 +232,7 @@ class VarlikController extends Controller
      */
     private static function hisseAlanlari(string $kod, string $ad): array
     {
-        return ['ad' => $ad, 'birim' => 'pay', 'kaynak' => 'yahoo', 'kaynak_kodu' => $kod.'.IS', 'gecikmeli' => true];
+        return ['ad' => $ad, 'birim' => 'lot', 'kaynak' => 'yahoo', 'kaynak_kodu' => $kod.'.IS', 'gecikmeli' => true];
     }
 
     /**

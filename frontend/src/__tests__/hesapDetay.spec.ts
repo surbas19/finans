@@ -33,10 +33,10 @@ function poz(
 ): Pozisyon {
   const birim: Record<VarlikTuru, string> = {
     altin: kod === 'CEYREK' ? 'adet' : 'gram',
-    hisse: 'pay',
+    hisse: 'lot',
     doviz: 'adet',
     nakit: 'TL',
-    fon: 'pay',
+    fon: 'lot',
     kripto: 'adet',
     bes: 'TL',
   }

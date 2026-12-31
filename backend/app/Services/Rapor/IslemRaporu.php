@@ -333,7 +333,7 @@ class IslemRaporu
                     ], $not($i));
                 }), null, '', 'Tutar komisyonsuzdur (miktar × birim fiyat)'),
             $this->bolum('temettu', 'Temettüler',
-                [['No'], ['Tarih'], ['Hisse', 'kalin' => true], ['Hesap', 'esnek' => true], ['Pay', 'sag' => true], ['Pay başına', 'sag' => true], ['Stopaj', 'sag' => true], ['Net', 'sag' => true]],
+                [['No'], ['Tarih'], ['Hisse', 'kalin' => true], ['Hesap', 'esnek' => true], ['Lot', 'sag' => true], ['Lot başına', 'sag' => true], ['Stopaj', 'sag' => true], ['Net', 'sag' => true]],
                 $temettu->map(fn (Islem $i): array => $this->satir([
                     'İ-'.$i->id,
                     $this->gun($i->tarih),

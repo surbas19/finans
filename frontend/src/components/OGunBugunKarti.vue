@@ -10,7 +10,7 @@ import { farkOzeti } from '@/utils/oGunBugun'
 const props = defineProps<{
   karsilastirma: OGunBugun
   satis?: boolean
-  /** "50 pay", "2 gram" */
+  /** "50 lot", "2 gram" */
   miktarMetni: string
   /** O günün birim fiyatı; yoksa `oGunAlt` ya da "fiyat bilinmiyor" */
   oGunFiyat: number | null

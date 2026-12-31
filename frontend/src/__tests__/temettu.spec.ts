@@ -40,7 +40,7 @@ describe('IslemListesi temettü ve bedelsiz satırları', () => {
     islem_zamani: null,
     hesap_ad: 'Yatırım',
   }
-  const thyao = { id: 1, tur: 'hisse', kod: 'THYAO', ad: 'Türk Hava Yolları', birim: 'pay' }
+  const thyao = { id: 1, tur: 'hisse', kod: 'THYAO', ad: 'Türk Hava Yolları', birim: 'lot' }
   const satirlar = [
     {
       ...ortak,

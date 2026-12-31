@@ -87,7 +87,7 @@ function baslik(p: TemettuPlani): string {
         >
       </div>
       <p class="text-xs text-amber-900">
-        {{ miktar(p.lot) }} pay · yatacak net {{ tl(p.net)
+        {{ miktar(p.lot) }} lot · yatacak net {{ tl(p.net)
         }}<template v-if="p.oran_yuzde !== null"> · oran %{{ sayi(p.oran_yuzde) }}</template>
       </p>
       <div class="mt-1 flex gap-2">

@@ -7,8 +7,8 @@ use App\Models\Islem;
 use Illuminate\Support\Collection;
 
 /**
- * Yatmış temettünün pay sayısı ve pay başına tutarı (tek yer). İkisi de kayda yazılmaz: pay sayısı temettü anında hesaptaki
- * hisse adedi (o ana kadarki işlemler sırayla uygulanır), pay başına = brüt / pay (stopaj girilmediyse net / pay).
+ * Yatmış temettünün lot sayısı ve lot başına tutarı (tek yer). İkisi de kayda yazılmaz: lot sayısı temettü anında hesaptaki
+ * hisse adedi (o ana kadarki işlemler sırayla uygulanır), lot başına = brüt / lot (stopaj girilmediyse net / lot).
  * Adet bulunamazsa null kalır, uydurulmaz.
  */
 class TemettuPaylari

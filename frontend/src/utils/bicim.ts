@@ -102,9 +102,17 @@ export function kisaTarih(deger: string | null | undefined, simdi: Date = new Da
   })
 }
 
-/** Miktarın birimi: katalogdaki "pay" işlem satırında ve özetinde "lot" yazılır (kullanıcı kararı 2026-12-31) */
+/**
+ * Hisse / fon birimi her yerde "lot" (kullanıcı kararı 2026-12-31; katalogda da öyle). Eskiden "pay" ile saklanmış
+ * değişmez kayıtlar (Defter'in mühürlü ayları) gösterilirken çevrilir.
+ */
 export function birimAdi(birim: string | null | undefined): string {
   return birim === 'pay' ? 'lot' : (birim ?? '')
+}
+
+/** Saklanmış başlık: "THYAO alım 100 pay" → "THYAO alım 100 lot" */
+export function lotla(metin: string): string {
+  return metin.replace(/(\d) pay$/, '$1 lot')
 }
 
 /** ISO → "13.11.2026 14:05" */

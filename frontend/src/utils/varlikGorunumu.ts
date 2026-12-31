@@ -119,7 +119,7 @@ export function miktarMetni(p: Pozisyon): string {
     return p.miktar.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
   }
   if (v.birim === 'gram') return `${miktarKisa(p.miktar)} gr`
-  if (v.tur === 'hisse' || v.birim === 'adet' || v.birim === 'pay') {
+  if (v.tur === 'hisse' || v.birim === 'adet' || v.birim === 'lot') {
     return `${p.miktar.toLocaleString('tr-TR', { maximumFractionDigits: 4 })} adet`
   }
 

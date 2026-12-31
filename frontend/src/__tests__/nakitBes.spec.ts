@@ -162,7 +162,7 @@ describe('listelerde nakit ve BES', () => {
     const [nakit, bes] = w.findAll('li')
     expect(nakit!.text()).not.toContain('K/Z')
     expect(nakit!.text()).not.toContain('×')
-    expect(bes!.text()).toContain('Ödenen')
+    expect(bes!.text()).toContain('ödenen')
     expect(bes!.text()).toContain('120.000')
   })
 })

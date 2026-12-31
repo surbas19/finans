@@ -54,7 +54,7 @@ async function kaydet(): Promise<void> {
       @submit.prevent="kaydet"
     >
       <p class="text-sm text-surface-600">
-        <strong>{{ plan.varlik.kod }}</strong> · {{ miktar(plan.lot) }} pay ·
+        <strong>{{ plan.varlik.kod }}</strong> · {{ miktar(plan.lot) }} lot ·
         {{ plan.hesap_ad }} hesabına yatan net tutarı onaylayın.
       </p>
       <FormAlani

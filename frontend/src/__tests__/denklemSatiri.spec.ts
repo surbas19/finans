@@ -6,7 +6,7 @@ import ToastService from 'primevue/toastservice'
 import { finansApi, type Islem, type Varlik } from '@/api/finans'
 import IslemListesi from '@/components/IslemListesi.vue'
 import IslemOzetiDialog from '@/components/IslemOzetiDialog.vue'
-import { birimAdi, kisaTarih } from '@/utils/bicim'
+import { birimAdi, kisaTarih, lotla } from '@/utils/bicim'
 
 const HISSE: Varlik = {
   id: 2,
@@ -98,5 +98,7 @@ describe('Denklem satırı', () => {
     expect(kisaTarih('2026-12-30', simdi)).toBe('30 Ara')
     expect(kisaTarih('2025-12-30', simdi)).toBe('30 Ara 2025')
     expect([birimAdi('pay'), birimAdi('gr'), birimAdi(null)]).toEqual(['lot', 'gr', ''])
+    expect(lotla('THYAO alım 100 pay')).toBe('THYAO alım 100 lot')
+    expect(lotla('GRAM alım 2 gram')).toBe('GRAM alım 2 gram')
   })
 })

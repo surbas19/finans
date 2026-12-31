@@ -10,7 +10,7 @@ const ASELS: Varlik = {
   tur: 'hisse',
   kod: 'ASELS',
   ad: 'Aselsan Elektronik Sanayi ve Ticaret A.Ş.',
-  birim: 'pay',
+  birim: 'lot',
   para_birimi: 'TRY',
   kaynak: 'yahoo',
   gecikmeli: true,

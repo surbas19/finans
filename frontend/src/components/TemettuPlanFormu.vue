@@ -36,7 +36,7 @@ const liste = computed(() =>
   secenekler.value.map((s) => ({
     ...s,
     anahtar: anahtar(s),
-    etiket: `${s.kod} · ${miktar(s.lot)} pay · ${s.hesap_ad}`,
+    etiket: `${s.kod} · ${miktar(s.lot)} lot · ${s.hesap_ad}`,
   })),
 )
 const secili = computed(() => liste.value.find((s) => s.anahtar === secim.value) ?? null)
@@ -150,7 +150,7 @@ async function kaydet(): Promise<void> {
         </FormAlani>
       </div>
       <FormAlani
-        etiket="Pay başına brüt temettü (TL)"
+        etiket="Lot başına brüt temettü (TL)"
         for="tp-hisse-basi"
         :hata="hatalar.hisse_basi"
         zorunlu
@@ -173,7 +173,7 @@ async function kaydet(): Promise<void> {
         class="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 rounded-2xl bg-primary-50 p-3 text-sm"
         data-test="temettu-hesap"
       >
-        <dt class="text-surface-600">Pay sayısı (ödeme gününde)</dt>
+        <dt class="text-surface-600">Lot sayısı (ödeme gününde)</dt>
         <dd class="font-semibold tabular-nums">{{ miktar(hesap.lot) }}</dd>
         <template v-if="hesap.oran !== null">
           <dt class="text-surface-600">Temettü oranı</dt>

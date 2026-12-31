@@ -3,7 +3,7 @@
 > Kural: CLAUDE.md → "Kaldığın yeri kaydet". Oturum başında `git pull`'dan sonra burayı oku; dolu bir iş varsa oradan devam et.
 
 ## Yayın bekleyenler
-Yayın bekleyen yok. Canlı sürüm: `85e38cc` (2026-12-31, Denklem satırı, Değer yolu, hesapta son 15 işlem); önceki sürüm etiketi `canli-2026-12-19` (`c88b41a`), geri dönüş için.
+**Bekliyor (1 migration: `varliklar.birim` → lot):** her yerde "lot", hesaptaki varlık satırı "Denklem satırı", 127 yeni hisse logosu. Kullanıcı onayı gerekiyor; sonra `bash backend/deploy/yayinla.sh`. Canlı sürüm: `85e38cc` (2026-12-31, Denklem satırı, Değer yolu, hesapta son 15 işlem); önceki sürüm etiketi `canli-2026-12-19` (`c88b41a`), geri dönüş için.
 
 ## Ekstre profilleri ([planlar/ekstre-profilleri.md](planlar/ekstre-profilleri.md))
 İstek: Garanti BBVA ve Yapı Kredi ekstreleri 0 satır okuyor (tarih ay adıyla, CP1254 karakterler, banka etiketleri). Plan: normalizasyon → banka tanıma → banka profilleri → mutabakat → teşhis; ayrıca fatura dönemi = kesim ayı, asgari = borç × kart oranı (varsayılan %40).

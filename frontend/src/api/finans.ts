@@ -229,7 +229,7 @@ export interface Islem {
   /** Temettü: stopaj ve brüt (net = `tutar`) */
   stopaj?: number | null
   brut?: number | null
-  /** Temettü: ödeme anında hesaptaki pay sayısı ve pay başına tutar (brüt; stopaj girilmediyse net) */
+  /** Temettü: ödeme anında hesaptaki lot sayısı ve lot başına tutar (brüt; stopaj girilmediyse net) */
   lot?: number | null
   hisse_basi?: number | null
   /** Bedelsiz: oran yüzdesi (miktar alanı) */

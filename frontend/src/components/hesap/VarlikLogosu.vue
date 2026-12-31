@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import type { Varlik } from '@/api/finans'
 
 /**
- * Varlığın yuvarlak görseli. Hisse: `assets/logolar/{KOD}.svg|png` (uygulamayla gelir, dış istek yok); logosu
+ * Varlığın yuvarlak görseli. Hisse: `assets/logolar/{KOD}.svg|png` (uygulamayla gelir, dış istek yok; şirketlerin sitelerindeki simgeler); logosu
  * olmayan hissede nötr baş harf dairesi. Altın türleri (külçe, sikke, bilezik), gümüş, döviz, nakit, fon, kripto ve
  * BES için çizilmiş simgeler. Renkler tema değişkenlerinden.
  */
@@ -13,7 +13,8 @@ const props = withDefaults(defineProps<{ varlik: Pick<Varlik, 'tur' | 'kod'>; bo
 
 const LOGOLAR = import.meta.glob<string>('@/assets/logolar/*.{svg,png,webp}', {
   eager: true,
-  query: '?url',
+  // Gömülmez, ayrı dosyadır: çok logo var, yalnız ekrandakiler indirilir
+  query: '?url&no-inline',
   import: 'default',
 })
 const logoAdresi = new Map<string, string>(

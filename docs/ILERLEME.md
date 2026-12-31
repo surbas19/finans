@@ -16,6 +16,8 @@
 - [ ] TCMB döviz yedeği
 
 ## Son tamamlananlar
+- (2026-12-31) Hesaptaki varlık satırı "Denklem satırı" ([planlar/varlik-satiri.md](planlar/varlik-satiri.md)): tür simgesi yerine logo, adet × güncel fiyat, K/Z, ortalama maliyet. 127 BIST şirketine logo eklendi (toplam 134). Testler: arka uç 385, ön yüz 348.
+- (2026-12-31) Hisse ve fon birimi her yerde "lot" (varlık listeleri, formlar, temettü ekranları, rapor, Defter); migration mevcut kayıtları çevirir.
 - (2026-12-31) İşlem özeti "Değer yolu" ([planlar/deger-yolu.md](planlar/deger-yolu.md)): o günden bugüne çizgi, dahil anahtarı, kapanışta satırın logosuna küçülme; hesap sayfasında Özet'in en altında son 15 işlem. Testler: arka uç 385, ön yüz 346.
 - (2026-12-31) Portföy işlem satırı "Denklem satırı" (5 tasarımdan 2; [planlar/denklem-satiri.md](planlar/denklem-satiri.md)): adet mavi, birim fiyat mor ve büyük, "pay" yerine "lot"; not, komisyon ve dahil / hariç işlem özetinde. Testler: ön yüz 343.
 - (2026-12-31) Hesaptaki varlığa dokununca varlık sayfası yalnız o hesabın miktarını ve işlemlerini gösterir; hesap adı çipi kaldırılınca bütün hesaplar. Testler: arka uç 385, ön yüz 337.

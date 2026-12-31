@@ -17,7 +17,7 @@ function pozisyon(id: number, kod: string, deger: number | null): Pozisyon {
       tur: 'hisse',
       kod,
       ad: `${kod} adı`,
-      birim: 'pay',
+      birim: 'lot',
       para_birimi: 'TRY',
       kaynak: 'yahoo',
       gecikmeli: true,

@@ -103,7 +103,7 @@ describe('Temettü sayfası', () => {
     expect(kart.get('[data-test="temettu-gun"]').text()).toContain('3 gün')
     expect(kart.get('[data-test="temettu-net"]').text()).toContain('4.248')
     const ayrinti = kart.get('[data-test="temettu-ayrinti"]').text()
-    expect(ayrinti).toContain('500 pay · pay başına ₺9,44')
+    expect(ayrinti).toContain('500 lot · lot başına ₺9,44')
     expect(ayrinti).toContain('%2,8')
     expect(ayrinti).toContain('472')
     // Yatanlar: gerçek temettü işlemi, tutarı ve bu yılın toplamı görünür; "Yattı" düğmesi yok

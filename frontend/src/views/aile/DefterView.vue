@@ -7,7 +7,7 @@ import UygulamaPenceresi from '@/components/UygulamaPenceresi.vue'
 import AySecici from '@/components/aile/AySecici.vue'
 import { aileApi, type DefterKalemi, type DefterSatiri, type DefterYaniti } from '@/api/aile'
 import { buAy } from '@/utils/donem'
-import { fiyat, miktar, tarih, tarihSaat, tl } from '@/utils/bicim'
+import { birimAdi, fiyat, lotla, miktar, tarih, tarihSaat, tl } from '@/utils/bicim'
 
 /**
  * Defter: ayın kayıtlarını el yazısı görünümlü, salt okunur gösterir. Telefonda sade: yalnız iki ana bölüm (Kalemler,
@@ -335,7 +335,7 @@ function netHareketAdi(k: DefterKalemi): string {
                 >
               </div>
               <p>
-                {{ miktar(k.ilk) }} → {{ miktar(k.son) }} {{ k.birim
+                {{ miktar(k.ilk) }} → {{ miktar(k.son) }} {{ birimAdi(k.birim)
                 }}<template v-if="k.son !== k.ilk">
                   (<span :class="sinif(k.son - k.ilk)"
                     >{{ isaret(k.son - k.ilk) }}{{ miktar(Math.abs(k.son - k.ilk)) }}</span
@@ -494,7 +494,7 @@ function netHareketAdi(k: DefterKalemi): string {
                 TIP_ETIKETI[d.tip]
               }}</span>
               <span class="a" :class="{ iptal: d.tip === 'silindi' }"
-                >{{ TUR_ETIKETI[d.tur] ?? d.tur }} · {{ d.baslik
+                >{{ TUR_ETIKETI[d.tur] ?? d.tur }} · {{ lotla(d.baslik)
                 }}<small
                   >Kayıt tarihi {{ tarih(d.kayit_tarihi) }} · {{ d.yapan_ad }} ·
                   {{ tarihSaat(d.yapildi_at) }}</small

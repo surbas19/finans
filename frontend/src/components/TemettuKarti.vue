@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import Button from 'primevue/button'
+import VarlikLogosu from '@/components/hesap/VarlikLogosu.vue'
 import type { TemettuPlani } from '@/api/finans'
 import { fiyat, miktar, sayi, tl } from '@/utils/bicim'
 
 /**
- * Planlı temettü kartı: hisse, kalan gün rozeti, yatacak net para büyük; altında pay sayısı, pay başına brüt, oran ve stopaj.
+ * Planlı temettü kartı: hisse, kalan gün rozeti, yatacak net para büyük; altında lot sayısı, lot başına brüt, oran ve stopaj.
  * Yatan temettü burada değil, işlem listesinde gösterilir.
  */
 const props = defineProps<{ plan: TemettuPlani }>()
@@ -29,9 +30,12 @@ const yakin = computed(() => props.plan.gun_kaldi <= 3)
 <template>
   <article class="kart flex flex-col gap-1.5 p-4" data-test="temettu-karti">
     <div class="flex items-center justify-between gap-2">
-      <span class="font-extrabold text-surface-900" data-test="temettu-kod">{{
-        plan.varlik.kod
-      }}</span>
+      <span class="flex items-center gap-2">
+        <VarlikLogosu :varlik="{ tur: 'hisse', kod: plan.varlik.kod }" :boyut="32" />
+        <span class="font-extrabold text-surface-900" data-test="temettu-kod">{{
+          plan.varlik.kod
+        }}</span>
+      </span>
       <span
         class="rounded-full px-2.5 py-0.5 text-xs font-bold"
         :class="yakin ? 'bg-amber-100 text-amber-800' : 'bg-primary-50 text-primary-700'"
@@ -46,7 +50,7 @@ const yakin = computed(() => props.plan.gun_kaldi <= 3)
       <span class="text-xs text-surface-500">yatacak (net)</span>
     </p>
     <p v-if="plan.lot !== null" class="text-xs text-surface-500" data-test="temettu-ayrinti">
-      {{ miktar(plan.lot) }} pay · pay başına {{ fiyat(plan.hisse_basi)
+      {{ miktar(plan.lot) }} lot · lot başına {{ fiyat(plan.hisse_basi)
       }}<template v-if="plan.oran_yuzde !== null">
         · temettü oranı %{{ sayi(plan.oran_yuzde) }}</template
       >
