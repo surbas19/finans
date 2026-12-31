@@ -3,7 +3,7 @@
 > Kural: CLAUDE.md → "Kaldığın yeri kaydet". Oturum başında `git pull`'dan sonra burayı oku; dolu bir iş varsa oradan devam et.
 
 ## Yayın bekleyenler
-Yayın bekleyen yok. Canlı sürüm: `e14749d` (2026-12-31, toplam dışı hesap düzeltmeleri, işlem arama); önceki sürüm etiketi `canli-2026-12-19` (`c88b41a`), geri dönüş için.
+Yayın bekleyen yok. Canlı sürüm: `e91e68e` (2026-12-31, hesaba göre varlık sayfası); önceki sürüm etiketi `canli-2026-12-19` (`c88b41a`), geri dönüş için.
 
 ## Ekstre profilleri ([planlar/ekstre-profilleri.md](planlar/ekstre-profilleri.md))
 İstek: Garanti BBVA ve Yapı Kredi ekstreleri 0 satır okuyor (tarih ay adıyla, CP1254 karakterler, banka etiketleri). Plan: normalizasyon → banka tanıma → banka profilleri → mutabakat → teşhis; ayrıca fatura dönemi = kesim ayı, asgari = borç × kart oranı (varsayılan %40).
