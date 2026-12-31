@@ -109,6 +109,50 @@ describe('Hesaplar arası geçiş (yönlü kayma)', () => {
     w.unmount()
   })
 
+  it('Özet sekmesinin en altında hesabın en son 15 işlemi; "Tümü" Hareketler sekmesini açar', async () => {
+    const islemler = Array.from({ length: 17 }, (_, n) => ({
+      id: n + 1,
+      no: `İ-${n + 1}`,
+      dahil: true,
+      islem_zamani: null,
+      hesap_id: 1,
+      varlik_id: 1,
+      tur: 'alis',
+      miktar: 1,
+      birim_fiyat: 10,
+      komisyon: 0,
+      tutar: 10,
+      // Son iki kayıt aynı gün: sonra girilen önce
+      tarih: `2026-11-${String(Math.min(n + 1, 16)).padStart(2, '0')}`,
+      not: null,
+    }))
+    api.hesap.mockResolvedValue({ hesap: HESAPLAR[0], pozisyonlar: [], dagilim: [], islemler })
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/hesaplar/:id', name: 'hesap', component: { template: '<div />' } }],
+    })
+    await router.push('/hesaplar/1')
+    const { default: HesapDetayView } = await import('@/views/HesapDetayView.vue')
+    const w = mount(HesapDetayView, {
+      props: { id: 1 },
+      global: {
+        plugins: [PrimeVue, ConfirmationService, ToastService, router],
+        stubs: { IslemFormu: true, HesapFormu: true, TopluEkleDialog: true },
+      },
+    })
+    await flushPromises()
+    const son = w.get('[data-test="hesap-son-islemler"]')
+    const numaralar = son.findAll('[data-test="islem-no"]').map((x) => x.text())
+    expect(numaralar).toHaveLength(15)
+    expect(numaralar.slice(0, 3)).toEqual(['İ-17', 'İ-16', 'İ-15'])
+    expect(son.get('[data-test="son-islemler-tumu"]').text()).toContain('17')
+    await son.get('[data-test="son-islemler-tumu"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query.sekme).toBe('hareketler')
+    expect(w.find('[data-test="hesap-son-islemler"]').exists()).toBe(false)
+    w.unmount()
+  })
+
   it('RouterView anahtarı: kendi geçişini yapan sayfada rota adı, diğerlerinde yol', () => {
     expect(
       sayfaAnahtari({ path: '/hesaplar/1', name: 'hesap', meta: { kayitGecisi: true } }, 0),

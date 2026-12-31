@@ -48,7 +48,12 @@ const { sil } = useIslemSil()
 /** Özet penceresi: dokunulan işlem */
 const ozetIslem = ref<Islem | null>(null)
 const ozetAcik = ref(false)
-function ozetAc(i: Islem): void {
+/** Özet kapanırken küçüleceği yer: dokunulan satırın logosu */
+const ozetKaynagi = ref<HTMLElement | null>(null)
+function ozetAc(i: Islem, e: Event): void {
+  ozetKaynagi.value =
+    (e.currentTarget as HTMLElement).querySelector<HTMLElement>('[data-test="varlik-logosu"]') ??
+    null
   ozetIslem.value = i
   ozetAcik.value = true
 }
@@ -66,13 +71,20 @@ const isaretlenir = (i: Islem): boolean => i.hesap_dahil !== false
 const haric = (i: Islem): boolean => i.dahil === false && isaretlenir(i)
 
 /** İşlemi genel toplama / zekâta dahil eder ya da çıkarır (aktarım çiftinde eşi de değişir); sonra liste yenilenir */
+const dahilSuruyor = ref(false)
 async function dahilDegistir(i: Islem): Promise<void> {
+  if (dahilSuruyor.value) return
+  dahilSuruyor.value = true
   try {
     const r = await finansApi.islemDahil(i.id, i.dahil === false)
     toast.add({ severity: 'success', summary: r.message, life: 3000 })
+    // Açık özetin anahtarı da yeni duruma geçer
+    if (ozetIslem.value?.id === i.id) ozetIslem.value = { ...i, dahil: i.dahil === false }
     emit('silindi')
   } catch (e) {
     toast.add({ severity: 'error', summary: 'Yapılamadı', detail: hataMesaji(e), life: 6000 })
+  } finally {
+    dahilSuruyor.value = false
   }
 }
 
@@ -197,7 +209,7 @@ function okunus(i: Islem, d: Denklem | null): string {
           class="flex min-h-14 min-w-0 flex-1 items-start gap-3 rounded-xl py-3 text-left transition-colors hover:bg-surface-50 active:bg-surface-50"
           :aria-label="`${okunus(i, d)}: özet`"
           data-test="islem-karti"
-          @click="ozetAc(i)"
+          @click="ozetAc(i, $event)"
         >
           <span v-if="i.varlik" class="relative mt-0.5 shrink-0">
             <VarlikLogosu :varlik="i.varlik" :boyut="40" />
@@ -320,6 +332,7 @@ function okunus(i: Islem, d: Denklem | null): string {
     <IslemOzetiDialog
       v-model:visible="ozetAcik"
       :islem="ozetIslem"
+      :kaynak="ozetKaynagi"
       @duzenle="emit('duzenle', $event)"
       @silindi="emit('silindi')"
       @tasi="tasiAc"

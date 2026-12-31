@@ -6,6 +6,7 @@ import Menu from 'primevue/menu'
 import Skeleton from 'primevue/skeleton'
 import { useConfirm } from 'primevue/useconfirm'
 import { useToast } from 'primevue/usetoast'
+import BolumBasligi from '@/components/BolumBasligi.vue'
 import BosDurum from '@/components/BosDurum.vue'
 import DagilimKarti from '@/components/DagilimKarti.vue'
 import HesapFormu from '@/components/HesapFormu.vue'
@@ -314,6 +315,13 @@ const altBaslik = computed(() => {
     .join(' • ')
 })
 
+/** Özet sekmesinin sonundaki kısa liste: en son 15 işlem (tamamı Hareketler'de) */
+const SON_ISLEM_SAYISI = 15
+const sonIslemler = computed(() =>
+  [...islemler.value]
+    .sort((a, b) => b.tarih.localeCompare(a.tarih) || b.id - a.id)
+    .slice(0, SON_ISLEM_SAYISI),
+)
 const temettuIslemleri = computed(() => islemler.value.filter((i) => i.tur === 'temettu'))
 const temettuSayfasi = () => router.push({ name: 'temettu' })
 </script>
@@ -603,6 +611,32 @@ const temettuSayfasi = () => router.push({ name: 'temettu' })
           </div>
 
           <p v-if="hesap?.not" class="px-1 text-sm text-surface-500">{{ hesap.not }}</p>
+
+          <!-- Özet'in en altı: hesabın son işlemleri -->
+          <section
+            v-if="sekme === 'ozet' && sonIslemler.length > 0"
+            class="kart px-3 pt-4 pb-1 sm:px-5"
+            data-test="hesap-son-islemler"
+          >
+            <BolumBasligi ikon="pi pi-history" baslik="Son işlemler">
+              <Button
+                v-if="islemler.length > sonIslemler.length"
+                :label="`Tümü (${islemler.length})`"
+                icon="pi pi-angle-right"
+                icon-pos="right"
+                size="small"
+                text
+                data-test="son-islemler-tumu"
+                @click="sekmeSec('hareketler')"
+              />
+            </BolumBasligi>
+            <IslemListesi
+              class="mt-1"
+              :islemler="sonIslemler"
+              @duzenle="islemDuzenle"
+              @silindi="islemDegisti"
+            />
+          </section>
         </template>
       </div>
 

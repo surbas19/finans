@@ -84,6 +84,24 @@
   }
 }
 
+/* İşlem özeti kapanışı: pencere daire hâlinde küçülürken satırın logosuna gider (değişkenleri IslemOzetiDialog ölçer) */
+@keyframes hareket-logoya-cikis {
+  from {
+    clip-path: circle(var(--cikis-r) at var(--cikis-x) var(--cikis-y));
+    transform: none;
+  }
+  85% {
+    clip-path: circle(22px at var(--cikis-x) var(--cikis-y));
+    transform: translate(var(--cikis-dx), var(--cikis-dy));
+    opacity: 1;
+  }
+  to {
+    clip-path: circle(20px at var(--cikis-x) var(--cikis-y));
+    transform: translate(var(--cikis-dx), var(--cikis-dy));
+    opacity: 0;
+  }
+}
+
 /* ---- Utility'ler (mixin karşılığı) ---- */
 
 /* Tıklanabilir kart: yalnızca fare/kalem ile hover'da 2px kalkar, gölge biraz güçlenir; basınca hafifçe çöker. */
@@ -315,6 +333,18 @@
   .p-skeleton::after {
     animation-duration: 1.6s;
     opacity: 0.6;
+  }
+
+  /* İşlem özeti: düğmeler dipte yapışkan durduğundan içerik dibe kadar iner */
+  .islem-penceresi .p-dialog-content {
+    padding-bottom: 0;
+  }
+  .p-dialog.pencere.islem-penceresi[data-hedef].p-dialog-leave-active {
+    animation: hareket-logoya-cikis 300ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+  .p-overlay-mask-leave-active:has(> .islem-penceresi[data-hedef]) {
+    animation-duration: 260ms;
+    animation-fill-mode: forwards;
   }
 
   /* Telefonda açılır paneller ve bildirimler ekran dışına taşmasın */

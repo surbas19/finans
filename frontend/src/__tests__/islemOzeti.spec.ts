@@ -78,7 +78,10 @@ describe('İşlem özeti (o gün → bugün)', () => {
     const w = await kur(i, yanit(i))
     expect(islemOzeti).toHaveBeenCalledWith(40)
     expect(w.get('[data-test="ozet-o-gun"]').text()).toContain('₺12.000')
-    expect(w.get('[data-test="ozet-o-gun"]').text()).toContain('100 lot × ₺120,00')
+    expect(w.get('[data-test="ozet-o-gun"]').text()).toContain('O gün (alış)')
+    expect(w.get('[data-test="ozet-miktar"]').text()).toBe('100 lot')
+    expect(w.get('[data-test="ozet-birim"]').text()).toBe('₺120,00')
+    expect(w.get('[data-test="deger-yolu"]').attributes('data-yon')).toBe('1')
     expect(w.get('[data-test="ozet-bugun"]').text()).toContain('₺13.150')
     const fark = w.get('[data-test="ozet-fark"]')
     expect(fark.attributes('data-ton')).toBe('iyi')
@@ -147,6 +150,7 @@ describe('İşlem özeti (o gün → bugün)', () => {
     const fark = w.get('[data-test="ozet-fark"]')
     expect(fark.attributes('data-ton')).toBe('notr')
     expect(fark.text()).toContain('Alış fiyatı bilinmiyor')
+    expect(w.find('[data-test="deger-yolu"]').exists()).toBe(false)
     expect(w.find('[data-test="ozet-duzenle"]').exists()).toBe(false)
     expect(w.find('[data-test="ozet-sil"]').exists()).toBe(true)
   })
@@ -177,5 +181,49 @@ describe('İşlem özeti (o gün → bugün)', () => {
     ])
     expect(degerler).toEqual(['200', '₺2,50', '₺500', '−₺50', '₺450'])
     expect(w.get('[data-test="ozet-not"]').text()).toContain('Mayıs ödemesi')
+  })
+})
+
+describe('İşlem özeti: dahil anahtarı ve kapanış', () => {
+  it('anahtar listedeki kayda göre; basınca pencere açık kalır, özet yeniden istenmez', async () => {
+    const i = islem()
+    const w = await kur(i, yanit(i))
+    const a = w.get('[data-test="ozet-dahil"]')
+    expect(a.attributes('aria-checked')).toBe('true')
+    await a.trigger('click')
+    expect(w.emitted('dahil')?.[0]).toEqual([i])
+    expect(w.emitted('update:visible')).toBeUndefined()
+    await w.setProps({ islem: { ...i, dahil: false } })
+    await flushPromises()
+    expect(w.get('[data-test="ozet-dahil"]').attributes('aria-checked')).toBe('false')
+    expect(islemOzeti).toHaveBeenCalledTimes(1)
+    // Hesabı toplam dışındaysa anahtar yok
+    await w.setProps({ islem: { ...i, hesap_dahil: false } })
+    expect(w.find('[data-test="ozet-dahil"]').exists()).toBe(false)
+  })
+
+  it('kapanırken satırın logosu hedef yazılır; hedef yoksa olağan kapanış', async () => {
+    const i = islem()
+    islemOzeti.mockResolvedValue(yanit(i))
+    const kaynak = document.createElement('span')
+    document.body.append(kaynak)
+    kaynak.getBoundingClientRect = () => new DOMRect(20, 100, 40, 40)
+    for (const [hedef, beklenen, dy] of [
+      [kaynak, 'logo', '120px'],
+      [null, undefined, ''],
+    ] as const) {
+      const w = mount(IslemOzetiDialog, {
+        props: { islem: i, visible: true, kaynak: hedef },
+        attachTo: document.body,
+        global: { plugins, stubs },
+      })
+      await flushPromises()
+      await w.setProps({ visible: false })
+      const p = document.querySelector<HTMLElement>('.islem-penceresi')!
+      expect(p.dataset.hedef).toBe(beklenen)
+      expect(p.style.getPropertyValue('--cikis-dy')).toBe(dy)
+      w.unmount()
+    }
+    kaynak.remove()
   })
 })

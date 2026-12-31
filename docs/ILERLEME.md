@@ -16,6 +16,7 @@
 - [ ] TCMB döviz yedeği
 
 ## Son tamamlananlar
+- (2026-12-31) İşlem özeti "Değer yolu" ([planlar/deger-yolu.md](planlar/deger-yolu.md)): o günden bugüne çizgi, dahil anahtarı, kapanışta satırın logosuna küçülme; hesap sayfasında Özet'in en altında son 15 işlem. Testler: arka uç 385, ön yüz 346.
 - (2026-12-31) Portföy işlem satırı "Denklem satırı" (5 tasarımdan 2; [planlar/denklem-satiri.md](planlar/denklem-satiri.md)): adet mavi, birim fiyat mor ve büyük, "pay" yerine "lot"; not, komisyon ve dahil / hariç işlem özetinde. Testler: ön yüz 343.
 - (2026-12-31) Hesaptaki varlığa dokununca varlık sayfası yalnız o hesabın miktarını ve işlemlerini gösterir; hesap adı çipi kaldırılınca bütün hesaplar. Testler: arka uç 385, ön yüz 337.
 - (2026-12-31) Toplam dışı hesaba geçen "Hariç" işaretli varlık / işlem o hesabın kendi toplamında görünür; bir kısmı güne verilmiş ya da satılmış alışta elde duran miktar aktarılabilir; portföy işlemlerinde arama (varlık, not, hesap, tür, tarih, tutar). Testler: arka uç 385, ön yüz 334.
