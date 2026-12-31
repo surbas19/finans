@@ -31,14 +31,14 @@ class Hesap extends Model
 
     protected $table = 'hesaplar';
 
-    protected $fillable = ['user_id', 'ad', 'tur', 'renk', 'sira', 'not', 'zekata_dahil', 'zekat_notu'];
+    protected $fillable = ['user_id', 'ad', 'tur', 'renk', 'sira', 'not', 'toplama_dahil', 'zekata_dahil', 'zekat_notu'];
 
     /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
-        return ['tur' => HesapTuru::class, 'zekata_dahil' => 'boolean'];
+        return ['tur' => HesapTuru::class, 'toplama_dahil' => 'boolean', 'zekata_dahil' => 'boolean'];
     }
 
     /**
@@ -68,6 +68,16 @@ class Hesap extends Model
     }
 
     /**
+     * Genel toplama dahil hesaplar. Dahil olmayan (ör. okul adına tutulan) hesap yalnız kendi sayfasında sayılır.
+     *
+     * @param  Builder<Hesap>  $sorgu
+     */
+    public function scopeToplamaDahil(Builder $sorgu): void
+    {
+        $sorgu->where('hesaplar.toplama_dahil', true);
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function ozet(): array
@@ -83,6 +93,8 @@ class Hesap extends Model
             'renk' => $this->renk,
             'sira' => $this->sira,
             'not' => $this->not,
+            // Kapalıysa hesap kendi toplamını gösterir ama genel toplama, performansa, zekâta ve Defter'e girmez
+            'toplama_dahil' => $this->toplama_dahil ?? true,
             'zekata_dahil' => $this->zekata_dahil ?? true,
             'zekat_notu' => $this->zekat_notu,
         ];

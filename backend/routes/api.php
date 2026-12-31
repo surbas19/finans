@@ -113,6 +113,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
 
             Route::apiResource('gelir-kaynaklari', GelirKaynagiController::class)->except('show')->parameters(['gelir-kaynaklari' => 'kaynak']);
             Route::apiResource('gelirler', GelirController::class)->except('show')->parameters(['gelirler' => 'gelir']);
+            Route::put('gelir-turleri/sirala', [GelirTuruController::class, 'sirala'])->name('gelir-turleri.sirala');
             Route::apiResource('gelir-turleri', GelirTuruController::class)->except('show')->parameters(['gelir-turleri' => 'tur']);
 
             Route::apiResource('gider-kaynaklari', GiderKaynagiController::class)->except('show')->parameters(['gider-kaynaklari' => 'kaynak']);

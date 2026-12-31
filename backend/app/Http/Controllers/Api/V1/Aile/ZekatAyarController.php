@@ -112,7 +112,7 @@ class ZekatAyarController extends Controller
             'zekat_gunu' => $this->kayit->gunBilgisi($ayar),
             'turler' => collect(VarlikTuru::cases())->map(fn (VarlikTuru $t): array => ['deger' => $t->value, 'etiket' => $t->etiket()])->values(),
             'hesaplar' => Hesap::erisilebilir($request->user())->with('user:id,ad')->orderBy('sira')->orderBy('id')->get()
-                ->map(fn (Hesap $h): array => ['id' => $h->id, 'ad' => $h->ad, 'sahip_ad' => $h->user?->ad, 'zekata_dahil' => $h->zekata_dahil ?? true, 'zekat_notu' => $h->zekat_notu])->values(),
+                ->map(fn (Hesap $h): array => ['id' => $h->id, 'ad' => $h->ad, 'sahip_ad' => $h->user?->ad, 'toplama_dahil' => $h->toplama_dahil ?? true, 'zekata_dahil' => $h->zekata_dahil ?? true, 'zekat_notu' => $h->zekat_notu])->values(),
             'varsayilanlar' => ['nisab_altin_gram' => ZekatVarsayilanlari::NISAB_ALTIN_GRAM, 'nisab_gumus_gram' => ZekatVarsayilanlari::NISAB_GUMUS_GRAM, 'oran_binde' => 25],
             'uyari' => ZekatVarsayilanlari::UYARI,
         ];

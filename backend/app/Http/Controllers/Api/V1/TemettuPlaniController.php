@@ -35,15 +35,16 @@ class TemettuPlaniController extends Controller
         $yatan = Islem::whereIn('hesap_id', Hesap::erisilebilir($request->user())->select('id'))->where('tur', IslemTuru::Temettu)
             ->with(['varlik', 'hesap'])->orderByDesc('tarih')->orderByDesc('id')->get();
         $paylar = $this->paylar->bul($yatan);
-        $buYil = $yatan->filter(fn (Islem $i): bool => ($i->dahil ?? true) && $i->tarih->year === now()->year)
+        $disHesap = Hesap::erisilebilir($request->user())->where('toplama_dahil', false)->pluck('id')->all();
+        $buYil = $yatan->filter(fn (Islem $i): bool => ($i->dahil ?? true) && ! in_array($i->hesap_id, $disHesap, true) && $i->tarih->year === now()->year)
             ->sum(fn (Islem $i): int => Kurus::kurus(number_format($i->miktar, 2, '.', '')));
 
         return response()->json([
             'bekleyenler' => $bekleyen,
             'yatanlar' => $yatan->map(fn (Islem $i): array => [...$i->ozet(), ...$paylar[$i->id], 'varlik' => $i->varlik->ozet(), 'hesap_ad' => $i->hesap->ad]),
-            // Bu yıl yatan net toplam (genel toplama dahil edilmeyen işlem sayılmaz)
+            // Bu yıl yatan net toplam (genel toplama dahil edilmeyen işlem ve hesap sayılmaz)
             'yatan_bu_yil' => Kurus::tl($buYil),
-            'toplam_net' => round((float) $bekleyen->sum('net'), 2),
+            'toplam_net' => round((float) $bekleyen->whereNotIn('hesap_id', $disHesap)->sum('net'), 2),
             'serit' => $this->planlar->serit($request->user()),
             'hatirlatma_gun' => TemettuPlanlari::HATIRLATMA_GUN,
         ]);

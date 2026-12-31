@@ -50,11 +50,19 @@ class PortfoyHesabi
     }
 
     /**
+     * Bütün hesaplar (genel toplam) ya da tek hesap. Satırdaki `dahil`, burada verilen toplama girip girmediğidir. Genel
+     * toplama dahil olmayan hesabın (`hesaplar.toplama_dahil` = false) satırları genel toplama girmez (`hesap_dahil` =
+     * false), ama hesabın kendi toplamı ve tek hesap görünümü tam hesaplanır.
+     *
      * @return array<string, mixed>
      */
     public function hesapla(User $user, ?int $hesapId = null): array
     {
         $hesaplar = $this->hesaplar($user, $hesapId)->get();
+        /** @var array<int, true> $toplamDisi Genel toplama dahil olmayan hesaplar */
+        $toplamDisi = $hesaplar->where('toplama_dahil', false)->mapWithKeys(fn (Hesap $h): array => [$h->id => true])->all();
+        // Tek hesap görünümünde toplam hesabın kendisidir: ayrım yapılmaz
+        $disHesap = $hesapId === null ? $toplamDisi : [];
         // Hesaptaki bütün işlemler: hanede eşin girdiği işlem de sayılır
         $islemler = self::sirala(
             Islem::whereIn('hesap_id', $hesaplar->modelKeys())->where('dahil', true)
@@ -81,24 +89,28 @@ class PortfoyHesabi
 
         $satirlar = collect($pozisyonlar)->map(fn (Pozisyon $p, string $anahtar): array => [
             ...$this->degerle($p, $varliklar[$p->varlikId], $usd),
-            'dahil' => ! isset($haric[$anahtar]),
+            'dahil' => ! isset($haric[$anahtar]) && ! isset($disHesap[$p->hesapId]),
+            'hesap_dahil' => ! isset($toplamDisi[$p->hesapId]),
         ])->values();
         $acik = $satirlar->filter(fn (array $s): bool => $s['miktar'] > Pozisyon::EPS)->values();
         // Genel toplam, hesap toplamı, dağılım ve varlık toplamı yalnızca dahil olan satırlardan; hariç satır listede kalır
         $dahilSatirlar = $satirlar->where('dahil', true)->values();
         $acikDahil = $acik->where('dahil', true)->values();
+        // Hesabın kendi toplamı: yalnız satır düzeyindeki hariç tutma geçerlidir (genel toplam dışı hesap da kendi değerini gösterir)
+        $kendi = fn (Collection $liste, Hesap $h): Collection => $liste->where('hesap_id', $h->id)
+            ->reject(fn (array $s): bool => isset($haric[$s['hesap_id'].'-'.$s['varlik']['id']]));
 
         return [
             'usd_kuru' => $usd,
             'toplam' => self::topla($dahilSatirlar),
             'hesaplar' => $hesaplar->map(fn (Hesap $h): array => [
                 ...$h->ozet(),
-                ...self::topla($dahilSatirlar->where('hesap_id', $h->id)),
-                'varlik_sayisi' => $acikDahil->where('hesap_id', $h->id)->count(),
-                'dagilim' => $this->dagilim($acikDahil->where('hesap_id', $h->id)),
+                ...self::topla($kendi($satirlar, $h)),
+                'varlik_sayisi' => $kendi($acik, $h)->count(),
+                'dagilim' => $this->dagilim($kendi($acik, $h)),
             ])->values(),
             'dagilim' => $this->dagilim($acikDahil),
-            'varliklar' => $this->varlikBazinda(array_diff_key($pozisyonlar, $haric), $varliklar, $usd),
+            'varliklar' => $this->varlikBazinda(array_filter(array_diff_key($pozisyonlar, $haric), fn (Pozisyon $p): bool => ! isset($disHesap[$p->hesapId])), $varliklar, $usd),
             'pozisyonlar' => $acik->sortBy([
                 fn (array $a, array $b): int => (int) $b['dahil'] <=> (int) $a['dahil'],
                 fn (array $a, array $b): int => ($b['deger'] ?? -1) <=> ($a['deger'] ?? -1),
@@ -119,7 +131,8 @@ class PortfoyHesabi
      */
     public function gecmis(User $user, ?int $hesapId, CarbonInterface $baslangic, CarbonInterface $bitis): array
     {
-        $hesapIdleri = $this->hesaplar($user, $hesapId)->pluck('id');
+        // Genel toplama dahil olmayan hesap yalnız kendi serisinde (hesap seçiliyken) sayılır
+        $hesapIdleri = $this->hesaplar($user, $hesapId)->when($hesapId === null, fn (Builder $q) => $q->toplamaDahil())->pluck('id');
         $haric = $this->haricCiftler($hesapIdleri);
         // Genel toplama dahil olmayan satırların işlemleri seriye alınmaz (grafik toplamla tutarlı)
         $islemler = self::sirala(

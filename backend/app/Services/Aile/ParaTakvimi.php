@@ -203,7 +203,9 @@ class ParaTakvimi
      */
     private function temettuler(User $user, array $aralik, bool $acik): Collection
     {
-        $planlar = TemettuPlani::erisilebilir($user)->with(['hesap', 'varlik.fiyat'])->whereBetween('tarih', $aralik)
+        // Genel toplama dahil olmayan hesabın (ör. okul adına) temettüsü hanenin parası değildir, takvime girmez
+        $planlar = TemettuPlani::erisilebilir($user)->whereHas('hesap', fn ($q) => $q->toplamaDahil())
+            ->with(['hesap', 'varlik.fiyat'])->whereBetween('tarih', $aralik)
             ->when($acik, fn ($q) => $q->where('durum', TemettuPlani::BEKLIYOR))->get();
         $yatan = Islem::whereIn('id', $planlar->pluck('islem_id')->filter())->pluck('miktar', 'id');
 

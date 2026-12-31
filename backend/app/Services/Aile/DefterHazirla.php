@@ -57,7 +57,8 @@ class DefterHazirla
         }
         $gruplar[] = $this->tasarrufGrubu($haneId, $donem, $ozet, $yazan);
 
-        $hesapIdleri = Hesap::whereIn('user_id', array_keys($adlar))->pluck('id')->all();
+        // Genel toplama dahil olmayan hesap (ör. okul adına) Defter'e girmez
+        $hesapIdleri = Hesap::whereIn('user_id', array_keys($adlar))->toplamaDahil()->pluck('id')->all();
 
         return [
             'donem' => $donem,

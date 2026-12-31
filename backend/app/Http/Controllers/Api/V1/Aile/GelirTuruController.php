@@ -8,12 +8,13 @@ use App\Models\GelirKaynagi;
 use App\Models\GelirTuru;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Hanenin gelir türleri: ekle, adını değiştir, sil. Gelir ya da kaynakta kullanılan tür silinmez.
+ * Hanenin gelir türleri: ekle, adını değiştir, sırala, sil. Gelir ya da kaynakta kullanılan tür silinmez.
  */
 class GelirTuruController extends Controller
 {
@@ -43,6 +44,24 @@ class GelirTuruController extends Controller
         $tur->update(['ad' => $this->ad($request, $tur)]);
 
         return response()->json(['tur' => $tur->ozet(), 'message' => 'Gelir türü kaydedildi.']);
+    }
+
+    /** Türlerin sırası (bütün gelir formlarında aynı): hanenin bütün türleri istenen sırayla; listede olmayan sona, eski sırasıyla */
+    public function sirala(Request $request): JsonResponse
+    {
+        $veri = $request->validate(['ids' => ['required', 'array', 'max:200'], 'ids.*' => ['integer', 'distinct']]);
+        $idler = array_map('intval', $veri['ids']);
+        $turler = GelirTuru::hanenin($request->user())->orderBy('sira')->orderBy('ad')->get()->keyBy('id');
+        if (array_diff($idler, $turler->keys()->all()) !== []) {
+            throw ValidationException::withMessages(['ids' => 'Gelir türü bulunamadı.']);
+        }
+        DB::transaction(function () use ($turler, $idler): void {
+            foreach ([...$idler, ...array_diff($turler->keys()->all(), $idler)] as $yer => $id) {
+                $turler[$id]->update(['sira' => $yer + 1]);
+            }
+        });
+
+        return response()->json(['message' => 'Sıra kaydedildi.']);
     }
 
     public function destroy(GelirTuru $tur): JsonResponse

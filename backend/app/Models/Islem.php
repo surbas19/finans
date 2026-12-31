@@ -129,7 +129,8 @@ class Islem extends Model
         if ($varlik === null || $varlik->tur->sabitFiyatli()) {
             return null;
         }
-        $hane = User::whereKey(Hesap::whereKey($this->hesap_id)->value('user_id'))->value('hane_id');
+        // Genel toplama dahil olmayan hesap Defter'de yoktur, değişikliği de yazılmaz
+        $hane = User::whereKey(Hesap::whereKey($this->hesap_id)->toplamaDahil()->value('user_id'))->value('hane_id');
         if ($hane === null) {
             return null;
         }

@@ -116,6 +116,32 @@ class GelirTest extends TestCase
         $this->assertSame('Ek ders (lise)', GelirTuru::find($ekDers)->ad);
     }
 
+    public function test_gelir_turleri_istenen_siraya_dizilir(): void
+    {
+        $this->actingAs($this->ben);
+        $adlar = fn (): array => array_column($this->getJson('/api/v1/aile/gelir-turleri')->assertOk()->json('turler'), 'ad');
+        $once = $adlar();
+        $son = $this->postJson('/api/v1/aile/gelir-turleri', ['ad' => 'Okul ek dersi'])->assertCreated()->json('tur.id');
+        $this->assertSame('Okul ek dersi', array_slice($adlar(), -1)[0]);
+
+        // Listede verilmeyen türler eski sıralarıyla ardından gelir
+        $this->putJson('/api/v1/aile/gelir-turleri/sirala', ['ids' => [$son, $this->tur['Diğer']]])->assertOk();
+        $this->assertSame(['Okul ek dersi', 'Diğer', ...array_diff($once, ['Diğer'])], $adlar());
+        // Yeni tür yine sona eklenir
+        $this->postJson('/api/v1/aile/gelir-turleri', ['ad' => 'Burs'])->assertCreated();
+        $this->assertSame('Burs', array_slice($adlar(), -1)[0]);
+
+        $this->putJson('/api/v1/aile/gelir-turleri/sirala', ['ids' => []])->assertJsonValidationErrors('ids');
+        $this->putJson('/api/v1/aile/gelir-turleri/sirala', ['ids' => [$son, $son]])->assertJsonValidationErrors('ids.0');
+
+        // Başka hane bu türleri sıralayamaz; kendi sırası da etkilenmez
+        $yabanci = User::factory()->create();
+        $this->actingAs($yabanci)->putJson('/api/v1/aile/gelir-turleri/sirala', ['ids' => [$son]])->assertJsonValidationErrors('ids');
+        $this->assertSame('Maaş', $adlar()[0]);
+        $this->actingAs($this->ben);
+        $this->assertSame('Okul ek dersi', $adlar()[0]);
+    }
+
     public function test_dogrulama_kurallari(): void
     {
         $this->actingAs($this->ben);

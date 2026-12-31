@@ -40,7 +40,8 @@ class NakitKaynaklari
     }
 
     /**
-     * Formlar için: ev bakiyesi ve kullanıcının erişebildiği hesapların nakitleri.
+     * Formlar için: ev bakiyesi ve kullanıcının erişebildiği hesapların nakitleri. Genel toplama dahil olmayan hesap
+     * (`toplama_dahil` = false) Banka seçiminde önerilmez; arayüz onu yalnız kayıtta zaten seçiliyse gösterir.
      *
      * @return array<string, mixed>
      */
@@ -52,7 +53,7 @@ class NakitKaynaklari
                 'hesap' => ($h = $this->evHesabi((int) $user->hane_id)) ? ['id' => $h->id, 'ad' => $h->ad] : null,
             ],
             'hesaplar' => Hesap::erisilebilir($user)->orderBy('sira')->orderBy('id')->get()
-                ->map(fn (Hesap $h): array => ['id' => $h->id, 'ad' => $h->ad, 'nakit' => round($this->hesapNakit($h), 2)])->values(),
+                ->map(fn (Hesap $h): array => ['id' => $h->id, 'ad' => $h->ad, 'nakit' => round($this->hesapNakit($h), 2), 'toplama_dahil' => $h->toplama_dahil ?? true])->values(),
         ];
     }
 

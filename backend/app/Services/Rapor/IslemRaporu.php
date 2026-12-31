@@ -61,6 +61,9 @@ class IslemRaporu
     /** @var array<int, string> */
     private array $hesaplar = [];
 
+    /** @var list<int> Genel toplama dahil olmayan hesaplar: işlemleri raporda durur, yanında yazar */
+    private array $disHesaplar = [];
+
     public function __construct(private ButceRaporu $butce, private TemettuPaylari $paylar) {}
 
     /**
@@ -73,7 +76,9 @@ class IslemRaporu
         $this->kullanicilar = User::whereIn('id', $user->haneKullaniciIdleri())->pluck('ad', 'id')->all();
         $this->uyeler = HaneUyesi::hanenin($user)->pluck('ad', 'id')->all();
         $this->kategoriler = HarcamaKategorisi::hanenin($user)->pluck('ad', 'id')->all();
-        $this->hesaplar = Hesap::erisilebilir($user)->pluck('ad', 'id')->all();
+        $hesaplar = Hesap::erisilebilir($user)->get(['id', 'ad', 'toplama_dahil']);
+        $this->hesaplar = $hesaplar->pluck('ad', 'id')->all();
+        $this->disHesaplar = $hesaplar->where('toplama_dahil', false)->pluck('id')->all();
 
         $giderler = $this->aralik(DuzenliGider::hanenin($user), 'tarih')->get();
         $kart = $this->kartHareketleri($user);
@@ -306,7 +311,7 @@ class IslemRaporu
         $tasarruf = Tasarruf::hanenin($user)->whereNotNull('islem_id')->pluck('id', 'islem_id')->all();
         [$temettu, $diger] = $liste->partition(fn (Islem $i): bool => $i->tur === IslemTuru::Temettu);
         $paylar = $this->paylar->bul($temettu);
-        $not = fn (Islem $i): ?string => $this->birlestir($i->not, ($i->dahil ?? true) ? null : 'genel toplama dahil değil');
+        $not = fn (Islem $i): ?string => $this->birlestir($i->not, ($i->dahil ?? true) && ! in_array($i->hesap_id, $this->disHesaplar, true) ? null : 'genel toplama dahil değil');
 
         return [
             $this->bolum('portfoy', 'Portföy işlemleri',

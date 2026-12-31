@@ -54,7 +54,9 @@ class ZekatHesabi
             $kural = $ayar->turKurali($tur);
             $hesapAd = (string) ($hesapAdlari[$p['hesap_id']] ?? '');
             $neden = null;
-            if (! ($p['dahil'] ?? true)) {
+            if (! ($p['hesap_dahil'] ?? true)) {
+                $neden = 'Hesap genel toplama dahil değil';
+            } elseif (! ($p['dahil'] ?? true)) {
                 $neden = 'Yatırım toplamına dahil değil';
             } elseif (! ($bayrak[$p['hesap_id']] ?? true)) {
                 $neden = 'Hesap zekât hesabına dahil değil';
