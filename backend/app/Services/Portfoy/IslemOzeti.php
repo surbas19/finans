@@ -87,7 +87,7 @@ class IslemOzeti
     private function gerceklesen(Islem $satis): array
     {
         $islemler = Islem::where('hesap_id', $satis->hesap_id)->where('varlik_id', $satis->varlik_id)
-            ->where(fn ($q) => $q->where('dahil', true)->orWhere('id', $satis->id))
+            ->where(fn ($q) => $q->sayilan()->orWhere('id', $satis->id))
             ->get();
         $pozisyon = new Pozisyon($satis->hesap_id, $satis->varlik_id);
         foreach (PortfoyHesabi::sirala($islemler) as $islem) {

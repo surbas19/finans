@@ -41,7 +41,7 @@ class TemettuPlaniController extends Controller
 
         return response()->json([
             'bekleyenler' => $bekleyen,
-            'yatanlar' => $yatan->map(fn (Islem $i): array => [...$i->ozet(), ...$paylar[$i->id], 'varlik' => $i->varlik->ozet(), 'hesap_ad' => $i->hesap->ad]),
+            'yatanlar' => $yatan->map(fn (Islem $i): array => [...$i->ozet(), ...$paylar[$i->id], 'varlik' => $i->varlik->ozet(), 'hesap_ad' => $i->hesap->ad, 'hesap_dahil' => $i->hesap->toplama_dahil]),
             // Bu yıl yatan net toplam (genel toplama dahil edilmeyen işlem ve hesap sayılmaz)
             'yatan_bu_yil' => Kurus::tl($buYil),
             'toplam_net' => round((float) $bekleyen->whereNotIn('hesap_id', $disHesap)->sum('net'), 2),

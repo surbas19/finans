@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { AxiosError } from 'axios'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
 import Select from 'primevue/select'
@@ -9,12 +10,13 @@ import UygulamaPenceresi from '@/components/UygulamaPenceresi.vue'
 import VarlikLogosu from '@/components/hesap/VarlikLogosu.vue'
 import { finansApi, kayitEtiketi, type HesapOzeti, type Islem } from '@/api/finans'
 import { useFormGonder } from '@/composables/useFormGonder'
-import { tarih, tl } from '@/utils/bicim'
+import { miktar, tarih, tl } from '@/utils/bicim'
 import { hesapSecenekAdi } from '@/utils/hesapSecimi'
 
 /**
  * Girilmiş işlemi olduğu gibi başka hesaba taşır (yanlış hesaba girilen kayıt). Bağlı kayıtlar birlikte gider; iki
- * hesapta da satış kuralı sunucuda denetlenir (`IslemTasima`). Varlığın kendisini taşımak için `PozisyonAktarDialog`.
+ * hesapta da satış kuralı sunucuda denetlenir (`IslemTasima`). Alışın bir kısmı sonradan çıktıysa (güne verme, satış…)
+ * kayıt aynen taşınamaz; elde duran miktarı aktarma önerilir. Varlığın kendisini taşımak için `PozisyonAktarDialog`.
  */
 const props = defineProps<{ islem: Islem | null }>()
 const gorunur = defineModel<boolean>('visible', { default: false })
@@ -24,6 +26,8 @@ const { hatalar, gonderiliyor, gonder } = useFormGonder()
 const hesaplar = ref<HesapOzeti[] | null>(null)
 const hedefId = ref<number | null>(null)
 const yuklemeHatasi = ref(false)
+/** Kayıt aynen taşınamıyor: elde duran, aktarılabilir miktar (0 = hiç kalmamış, null = böyle bir durum yok) */
+const kalan = ref<number | null>(null)
 
 const hedefler = computed(() =>
   (hesaplar.value ?? [])
@@ -33,6 +37,11 @@ const hedefler = computed(() =>
 const kaynakAdi = computed(
   () =>
     props.islem?.hesap_ad ?? hesaplar.value?.find((h) => h.id === props.islem?.hesap_id)?.ad ?? '',
+)
+
+const hedefAdi = computed(() => hesaplar.value?.find((h) => h.id === hedefId.value)?.ad ?? '')
+const kalanMetni = computed(() =>
+  kalan.value ? `${miktar(kalan.value)} ${props.islem?.varlik?.birim ?? ''}`.trim() : '',
 )
 
 /** Bu kayıt taşınınca başka ne değişir */
@@ -52,6 +61,7 @@ watch(gorunur, async (acik) => {
   if (!acik || !props.islem) return
   hatalar.value = {}
   hedefId.value = null
+  kalan.value = null
   yuklemeHatasi.value = false
   try {
     hesaplar.value = (await finansApi.hesaplar()).hesaplar
@@ -61,10 +71,25 @@ watch(gorunur, async (acik) => {
   }
 })
 
+// Başka hesap seçilince önceki reddin mesajı ve önerisi kalkar
+watch(hedefId, () => {
+  hatalar.value = {}
+  kalan.value = null
+})
+
 async function tasi(): Promise<void> {
   const i = props.islem
   if (!i || hedefId.value === null) return
-  const sonuc = await gonder(() => finansApi.islemTasi(i.id, hedefId.value!), 'İşlem taşındı')
+  const kalani = !!kalan.value
+  const sonuc = await gonder(
+    () =>
+      finansApi.islemTasi(i.id, hedefId.value!, kalani).catch((e: unknown) => {
+        const veri = e instanceof AxiosError ? (e.response?.data as { kalan?: number | null }) : {}
+        kalan.value = veri && 'kalan' in veri ? (veri.kalan ?? 0) : null
+        throw e
+      }),
+    kalani ? `${kalanMetni.value} aktarıldı` : 'İşlem taşındı',
+  )
   if (sonuc) {
     gorunur.value = false
     emit('tasindi')
@@ -97,7 +122,12 @@ async function tasi(): Promise<void> {
       <Message v-else-if="hesaplar && hedefler.length === 0" severity="warn">
         Taşımak için başka bir hesap gerekir (Hesaplar → Hesap ekle).
       </Message>
-      <FormAlani etiket="Hangi hesaba" for="tasi-hedef" :hata="hatalar.hedef_hesap_id" zorunlu>
+      <FormAlani
+        etiket="Hangi hesaba"
+        for="tasi-hedef"
+        :hata="hatalar.hedef_hesap_id ?? hatalar.miktar"
+        zorunlu
+      >
         <Select
           id="tasi-hedef"
           v-model="hedefId"
@@ -108,15 +138,22 @@ async function tasi(): Promise<void> {
           data-test="tasi-hedef"
         />
       </FormAlani>
-      <p class="text-xs text-surface-500" data-test="tasi-aciklama">{{ aciklama }}</p>
+      <Message v-if="kalan" severity="info" data-test="tasi-kalan">
+        Hesapta duran <b>{{ kalanMetni }}</b> bugünün tarihiyle “{{ hedefAdi }}” hesabına
+        aktarılabilir; maliyeti birlikte gider, buradaki kayıtlar durur.
+      </Message>
+      <Message v-else-if="kalan === 0" severity="warn" data-test="tasi-kalan-yok">
+        Bu varlıktan “{{ kaynakAdi }}” hesabında kalan yok; aktarılacak miktar bulunmuyor.
+      </Message>
+      <p v-else class="text-xs text-surface-500" data-test="tasi-aciklama">{{ aciklama }}</p>
       <div class="flex justify-end gap-2">
         <Button label="Vazgeç" severity="secondary" text @click="gorunur = false" />
         <Button
           type="submit"
-          label="Taşı"
+          :label="kalan ? `${kalanMetni} aktar` : 'Taşı'"
           icon="pi pi-arrow-right-arrow-left"
           :loading="gonderiliyor"
-          :disabled="hedefId === null"
+          :disabled="hedefId === null || kalan === 0"
           data-test="tasi-kaydet"
         />
       </div>

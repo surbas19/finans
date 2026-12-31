@@ -6,6 +6,7 @@ use App\Enums\IslemTuru;
 use App\Models\DefterDegisikligi;
 use App\Models\Hesap;
 use App\Models\Islem;
+use App\Models\PozisyonAyari;
 use App\Models\TemettuPlani;
 use App\Models\User;
 use App\Models\Varlik;
@@ -90,15 +91,67 @@ class HesapToplamDisiTest extends TestCase
         $this->assertEqualsWithDelta(10000, $son($this->okul->id), 0.01);
         $this->assertEqualsWithDelta(30000, $son(null), 0.01);
 
-        // Sonradan eklenen varlık da hariçtir; satır düzeyindeki hariç tutma hesabın kendi toplamında geçerli kalır
+        // Sonradan eklenen varlık da hariçtir; satır düzeyindeki "Hariç" işareti burada geçersizdir, hesap tam sayılır
         $this->islem($this->okul, $this->hisse, 10, 90);
         $this->putJson("/api/v1/hesaplar/{$this->okul->id}/pozisyonlar/{$this->nakit->id}", ['dahil' => false])->assertOk();
         $ozet = $this->getJson('/api/v1/ozet')->assertJsonPath('toplam.deger', 30000);
-        $this->assertSame(7000.0, (float) collect($ozet->json('hesaplar'))->firstWhere('ad', 'Okul')['deger']);
+        $this->assertSame(11000.0, (float) collect($ozet->json('hesaplar'))->firstWhere('ad', 'Okul')['deger']);
 
         // Geri açılınca yalnız satır düzeyinde hariç olan (nakit) dışarıda kalır
         $this->disariAl(true)->assertOk();
         $this->getJson('/api/v1/ozet')->assertJsonPath('toplam.deger', 37000);
+    }
+
+    /** "Hariç" işaretli varlık / işlem toplam dışı hesaba geçince o hesabın kendi toplamında görünür */
+    public function test_haric_isaretli_varlik_ve_islem_toplam_disi_hesapta_sayilir(): void
+    {
+        $this->disariAl()->assertOk();
+        $deger = fn (): array => [
+            (float) $this->getJson("/api/v1/hesaplar/{$this->okul->id}")->assertOk()->json('hesap.deger'),
+            (float) collect($this->getJson('/api/v1/hesaplar')->assertOk()->json('hesaplar'))->firstWhere('ad', 'Okul')['deger'],
+            (float) collect(app(PortfoyHesabi::class)->gecmis($this->ben, $this->okul->id, now()->subDays(3), now()))->last()['deger'],
+        ];
+        $this->assertSame([10000.0, 10000.0, 10000.0], $deger());
+        $tasi = fn (Islem $i) => $this->postJson("/api/v1/islemler/{$i->id}/tasi", ['hedef_hesap_id' => $this->okul->id])->assertOk();
+
+        // Satırı hariç: işlem taşınır, işaret taşınmaz
+        $hisse = $this->islem($this->evde, $this->hisse, 10, 90);
+        $this->putJson("/api/v1/hesaplar/{$this->evde->id}/pozisyonlar/{$this->hisse->id}", ['dahil' => false])->assertOk();
+        $tasi($hisse);
+        $this->assertSame([11000.0, 11000.0, 11000.0], $deger());
+
+        // İşlemi hariç
+        $altin = $this->islem($this->evde, $this->gram, 1, 2000, ek: ['dahil' => false]);
+        $tasi($altin);
+        $this->assertTrue($altin->fresh()->dahil);
+        $this->assertSame([14000.0, 14000.0, 14000.0], $deger());
+
+        // Satırı hariç varlık "Aktar" ile gelince de
+        $fon = $this->varlik('FON', 'fon', 10);
+        $this->islem($this->evde, $fon, 100, 8);
+        $this->putJson("/api/v1/hesaplar/{$this->evde->id}/pozisyonlar/{$fon->id}", ['dahil' => false])->assertOk();
+        $this->postJson("/api/v1/hesaplar/{$this->evde->id}/pozisyonlar/{$fon->id}/aktar", ['hedef_hesap_id' => $this->okul->id, 'miktar' => 100, 'tarih' => '2026-12-15'])->assertCreated();
+        $this->assertSame([15000.0, 15000.0, 15000.0], $deger());
+
+        // Bu düzeltmeden önce işaretiyle taşınmış kayıtlar da sayılır
+        Islem::whereKey($altin->id)->update(['dahil' => false]);
+        PozisyonAyari::create(['hesap_id' => $this->okul->id, 'varlik_id' => $fon->id, 'dahil' => false]);
+        $this->assertSame([15000.0, 15000.0, 15000.0], $deger());
+        $this->getJson('/api/v1/ozet')->assertJsonPath('toplam.deger', 30000);
+    }
+
+    /** Toplam dışı işaretli alıştan kalan aktarılınca kaynaktaki çıkış da toplam dışıdır: kendi altınınızdan düşmez */
+    public function test_haric_alistan_kalan_aktarilinca_kaynak_toplami_degismez(): void
+    {
+        $this->disariAl()->assertOk();
+        $okulAltini = $this->islem($this->evde, $this->gram, 5, 2000, ek: ['dahil' => false]);
+        $this->islem($this->evde, $this->gram, 12, 3000, IslemTuru::Satis, '2026-12-10', ['dahil' => false, 'bag_turu' => 'gun']);
+        $this->getJson('/api/v1/ozet')->assertJsonPath('toplam.deger', 30000);
+
+        $this->postJson("/api/v1/islemler/{$okulAltini->id}/tasi", ['hedef_hesap_id' => $this->okul->id])->assertUnprocessable()->assertJsonPath('kalan', 3);
+        $this->postJson("/api/v1/islemler/{$okulAltini->id}/tasi", ['hedef_hesap_id' => $this->okul->id, 'kalani' => true])->assertOk();
+        $this->getJson('/api/v1/ozet')->assertJsonPath('toplam.deger', 30000);
+        $this->getJson("/api/v1/hesaplar/{$this->okul->id}")->assertJsonPath('hesap.deger', 19000);
     }
 
     public function test_zekat_hesabi_saymaz_ve_nedenini_soyler(): void

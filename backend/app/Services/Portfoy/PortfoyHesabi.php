@@ -33,7 +33,8 @@ class PortfoyHesabi
     }
 
     /**
-     * Genel toplama ve zekâta dahil OLMAYAN yatırım satırları ("hesap_id-varlik_id" anahtarlı).
+     * Genel toplama ve zekâta dahil OLMAYAN yatırım satırları ("hesap_id-varlik_id" anahtarlı). Hesabın tamamı genel
+     * toplam dışıysa satır ayarı geçersizdir: hesabın kendi toplamında bütün satırları sayılır.
      *
      * @param  iterable<int>  $hesapIdleri
      * @return array<string, true>
@@ -41,7 +42,8 @@ class PortfoyHesabi
     private function haricCiftler(iterable $hesapIdleri): array
     {
         $haric = [];
-        PozisyonAyari::whereIn('hesap_id', collect($hesapIdleri)->all())->where('dahil', false)->get(['hesap_id', 'varlik_id'])
+        PozisyonAyari::whereIn('hesap_id', collect($hesapIdleri)->all())->where('dahil', false)
+            ->whereIn('hesap_id', Hesap::toplamaDahil()->select('id'))->get(['hesap_id', 'varlik_id'])
             ->each(function (PozisyonAyari $a) use (&$haric): void {
                 $haric[$a->hesap_id.'-'.$a->varlik_id] = true;
             });
@@ -65,7 +67,7 @@ class PortfoyHesabi
         $disHesap = $hesapId === null ? $toplamDisi : [];
         // Hesaptaki bütün işlemler: hanede eşin girdiği işlem de sayılır
         $islemler = self::sirala(
-            Islem::whereIn('hesap_id', $hesaplar->modelKeys())->where('dahil', true)
+            Islem::whereIn('hesap_id', $hesaplar->modelKeys())->sayilan()
                 ->with('varlik.fiyat')
                 ->get()
         );
@@ -96,7 +98,7 @@ class PortfoyHesabi
         // Genel toplam, hesap toplamı, dağılım ve varlık toplamı yalnızca dahil olan satırlardan; hariç satır listede kalır
         $dahilSatirlar = $satirlar->where('dahil', true)->values();
         $acikDahil = $acik->where('dahil', true)->values();
-        // Hesabın kendi toplamı: yalnız satır düzeyindeki hariç tutma geçerlidir (genel toplam dışı hesap da kendi değerini gösterir)
+        // Hesabın kendi toplamı: satır düzeyinde hariç tutulanlar düşer; genel toplam dışı hesap bütün satırlarıyla sayılır
         $kendi = fn (Collection $liste, Hesap $h): Collection => $liste->where('hesap_id', $h->id)
             ->reject(fn (array $s): bool => isset($haric[$s['hesap_id'].'-'.$s['varlik']['id']]));
 
@@ -136,7 +138,7 @@ class PortfoyHesabi
         $haric = $this->haricCiftler($hesapIdleri);
         // Genel toplama dahil olmayan satırların işlemleri seriye alınmaz (grafik toplamla tutarlı)
         $islemler = self::sirala(
-            Islem::whereIn('hesap_id', $hesapIdleri)->where('dahil', true)->with('varlik.fiyat')->get()
+            Islem::whereIn('hesap_id', $hesapIdleri)->sayilan()->with('varlik.fiyat')->get()
                 ->reject(fn (Islem $i): bool => isset($haric[$i->hesap_id.'-'.$i->varlik_id]))
         );
         if ($islemler->isEmpty()) {
@@ -315,6 +317,28 @@ class PortfoyHesabi
         foreach (self::sirala($islemler) as $islem) {
             $pozisyon->uygula($islem);
         }
+    }
+
+    /**
+     * Bir hesap + varlığın verilen günün sonundaki durumu (o güne kadarki bütün işlemler).
+     *
+     * @param  Collection<int, Islem>  $islemler
+     */
+    public function gunSonu(Collection $islemler, int $hesapId, int $varlikId, CarbonInterface $tarih): Pozisyon
+    {
+        $pozisyon = new Pozisyon($hesapId, $varlikId);
+        foreach (self::sirala($islemler) as $islem) {
+            if ($islem->tarih->toDateString() > $tarih->toDateString()) {
+                break;
+            }
+            try {
+                $pozisyon->uygula($islem);
+            } catch (YetersizMiktar) {
+                // kayıtlar girişte doğrulanır
+            }
+        }
+
+        return $pozisyon;
     }
 
     /**

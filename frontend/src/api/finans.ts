@@ -238,6 +238,8 @@ export interface Islem {
   no: string
   /** Genel toplama / zekâta dahil mi (false: soluk, toplamlara girmez) */
   dahil: boolean
+  /** Hesabı genel toplama dahil mi (false: ayar hesaptadır, işlemdeki işaret geçersiz) */
+  hesap_dahil?: boolean
   /** Kaydın uygulamaya girildiği zaman (otomatik, değişmez); alım-satım tarihi `tarih`tir */
   islem_zamani: string | null
   varlik?: Varlik
@@ -396,11 +398,15 @@ export const finansApi = {
   hesapSirala: (ids: number[]) => http.put('/hesaplar/sira', { ids }),
   islemOzeti: (id: number) =>
     http.get<IslemOzetiYaniti>(`/islemler/${id}/ozet`).then((r) => r.data),
-  /** Kaydı olduğu gibi başka hesaba taşır (bağlı kayıtlarla) */
-  islemTasi: (id: number, hedefHesapId: number) =>
+  /**
+   * Kaydı olduğu gibi başka hesaba taşır (bağlı kayıtlarla). `kalani`: bir kısmı hesaptan çıkmış alıştan elde duran
+   * miktar bugünün tarihiyle aktarılır (miktarı reddin yanıtındaki `kalan` söyler)
+   */
+  islemTasi: (id: number, hedefHesapId: number, kalani = false) =>
     http
       .post<{ islem: Islem; tasinan: number; message: string }>(`/islemler/${id}/tasi`, {
         hedef_hesap_id: hedefHesapId,
+        ...(kalani ? { kalani: true } : {}),
       })
       .then((r) => r.data),
   islemDahil: (id: number, dahil: boolean) =>

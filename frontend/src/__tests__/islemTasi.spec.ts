@@ -29,14 +29,14 @@ interface AktarGovdesi {
   not: string | null
 }
 const hesaplar = vi.fn<() => Promise<{ hesaplar: HesapOzeti[] }>>()
-const islemTasi = vi.fn<(id: number, hedef: number) => Promise<unknown>>()
+const islemTasi = vi.fn<(id: number, hedef: number, kalani?: boolean) => Promise<unknown>>()
 const islemOzeti = vi.fn<(id: number) => Promise<IslemOzetiYaniti>>()
 const pozisyonAktar = vi.fn<(h: number, v: number, veri: AktarGovdesi) => Promise<unknown>>()
 vi.mock('@/api/finans', async (asil) => ({
   ...(await asil<typeof import('@/api/finans')>()),
   finansApi: {
     hesaplar: () => hesaplar(),
-    islemTasi: (id: number, hedef: number) => islemTasi(id, hedef),
+    islemTasi: (id: number, hedef: number, kalani?: boolean) => islemTasi(id, hedef, kalani),
     islemOzeti: (id: number) => islemOzeti(id),
     pozisyonAktar: (h: number, v: number, veri: AktarGovdesi) => pozisyonAktar(h, v, veri),
   },
@@ -109,10 +109,10 @@ const poz = (
   ...alan,
 })
 
-const red = (alan: string, mesaj: string) =>
+const red = (alan: string, mesaj: string, ek: object = {}) =>
   new AxiosError('422', '422', undefined, undefined, {
     status: 422,
-    data: { message: mesaj, errors: { [alan]: [mesaj] } },
+    data: { message: mesaj, errors: { [alan]: [mesaj] }, ...ek },
   } as AxiosResponse)
 
 const secim = (w: VueWrapper, test: string) =>
@@ -163,7 +163,7 @@ describe('İşlemi başka hesaba taşı', () => {
     await w.get('form').trigger('submit')
     await flushPromises()
 
-    expect(islemTasi).toHaveBeenCalledExactlyOnceWith(40, 3)
+    expect(islemTasi).toHaveBeenCalledExactlyOnceWith(40, 3, false)
     expect(w.emitted('tasindi')).toHaveLength(1)
     expect(w.emitted('update:visible')).toEqual([[false]])
   })
@@ -190,6 +190,41 @@ describe('İşlemi başka hesaba taşı', () => {
     expect(w.text()).toContain(mesaj)
     expect(w.emitted('tasindi')).toBeUndefined()
     expect(w.emitted('update:visible')).toBeUndefined()
+  })
+
+  it('bir kısmı çıkmış alışta elde duran miktarı aktarmayı önerir; hesap değişince öneri kalkar', async () => {
+    const mesaj = '"Yatırım" hesabındaki 10.12.2026 tarihli güne verme bu kayda dayanıyor.'
+    islemTasi.mockRejectedValueOnce(red('hedef_hesap_id', mesaj, { kalan: 7.5 }))
+    const w = await tasiAc(islem())
+    await sec(w, 'tasi-hedef', 3)
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    expect(w.text()).toContain(mesaj)
+    expect(w.get('[data-test="tasi-kalan"]').text()).toMatch(/7,5 gr.*“Okul”/s)
+    expect(w.get('[data-test="tasi-kaydet"]').text()).toBe('7,5 gr aktar')
+
+    await sec(w, 'tasi-hedef', 2)
+    expect(w.find('[data-test="tasi-kalan"]').exists()).toBe(false)
+    expect(w.text()).not.toContain(mesaj)
+    expect(w.get('[data-test="tasi-kaydet"]').text()).toBe('Taşı')
+
+    islemTasi.mockRejectedValueOnce(red('hedef_hesap_id', mesaj, { kalan: 7.5 }))
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    expect(islemTasi).toHaveBeenLastCalledWith(40, 2, true)
+    expect(w.emitted('tasindi')).toHaveLength(1)
+  })
+
+  it('elde hiç kalmadıysa söyler ve taşımayı kapatır', async () => {
+    islemTasi.mockRejectedValue(red('hedef_hesap_id', 'Taşınamaz.', { kalan: null }))
+    const w = await tasiAc(islem())
+    await sec(w, 'tasi-hedef', 2)
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    expect(w.get('[data-test="tasi-kalan-yok"]').text()).toContain('“Yatırım” hesabında kalan yok')
+    expect(w.get('[data-test="tasi-kaydet"]').attributes('disabled')).toBeDefined()
   })
 
   it('hesaplar yüklenemezse yazar, taşıma kapalı', async () => {
@@ -268,13 +303,33 @@ describe('Taşıma düğmeleri', () => {
     await sec(w, 'tasi-hedef', 2)
     await w.get('[data-test="islem-tasi"]').trigger('submit')
     await flushPromises()
-    expect(islemTasi).toHaveBeenCalledExactlyOnceWith(40, 2)
+    expect(islemTasi).toHaveBeenCalledExactlyOnceWith(40, 2, false)
     expect(w.emitted('silindi')).toHaveLength(1)
     expect(w.find('[data-test="islem-tasi"]').exists()).toBe(false)
 
     w.getComponent(IslemOzetiDialog).vm.$emit('tasi', i)
     await flushPromises()
     expect(w.find('[data-test="islem-tasi"]').exists()).toBe(true)
+  })
+})
+
+describe('Genel toplam dışı hesabın işlemleri', () => {
+  it('işlemdeki "Hariç" işareti geçersizdir: soluk değil, etiketi ve düğmesi yok', () => {
+    const w = mount(IslemListesi, {
+      props: {
+        islemler: [
+          islem({ dahil: false, hesap_dahil: false }),
+          islem({ id: 41, dahil: false, hesap_dahil: true }),
+        ],
+      },
+      global: genel,
+    })
+    const [okul, ev] = w.findAll('li')
+    expect(okul!.attributes('data-dahil')).toBe('evet')
+    expect(okul!.find('[data-test="haric-etiketi"]').exists()).toBe(false)
+    expect(okul!.find('[data-test="islem-dahil"]').exists()).toBe(false)
+    expect(ev!.attributes('data-dahil')).toBe('hayir')
+    expect(ev!.find('[data-test="islem-dahil"]').exists()).toBe(true)
   })
 })
 

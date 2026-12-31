@@ -55,7 +55,7 @@ class HesapController extends Controller
             'hesap' => $portfoy['hesaplar'][0],
             'pozisyonlar' => $portfoy['pozisyonlar'],
             'dagilim' => $portfoy['dagilim'],
-            'islemler' => $islemler->map(fn (Islem $i): array => [...$i->ozet(), ...$pay[$i->id] ?? [], 'varlik' => $i->varlik->ozet()]),
+            'islemler' => $islemler->map(fn (Islem $i): array => [...$i->ozet(), ...$pay[$i->id] ?? [], 'varlik' => $i->varlik->ozet(), 'hesap_dahil' => $hesap->toplama_dahil]),
         ]);
     }
 

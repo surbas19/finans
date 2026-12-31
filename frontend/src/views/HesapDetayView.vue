@@ -530,6 +530,7 @@ const temettuSayfasi = () => router.push({ name: 'temettu' })
             <IslemListesi
               v-else
               :islemler="islemler"
+              aranabilir
               @duzenle="islemDuzenle"
               @silindi="islemDegisti"
             />

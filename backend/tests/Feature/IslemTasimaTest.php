@@ -94,7 +94,8 @@ class IslemTasimaTest extends TestCase
 
         // Kaynakta satış elde olandan fazla kalır
         $this->tasi($alis, $this->banka)->assertJsonValidationErrors('hedef_hesap_id')
-            ->assertJsonPath('errors.hedef_hesap_id.0', 'Bu işlem taşınırsa "Ev" hesabındaki 01.11.2026 tarihli satış elde olandan fazla kalır. Önce o kaydı taşıyın.');
+            ->assertJsonPath('errors.hedef_hesap_id.0', '"Ev" hesabındaki 01.11.2026 tarihli satış bu kayda dayanıyor; kayıt aynen taşınamaz.')
+            ->assertJsonPath('kalan', 6);
         // Hedefte satılacak hisse yok
         $this->tasi($satis, $this->banka)->assertJsonPath('errors.hedef_hesap_id.0', '"Banka" hesabında o tarihte yeterli miktar yok (elde olan: 0).');
         $this->assertSame([6.0, 0.0], [$this->adet($this->ev), $this->adet($this->banka)]);
@@ -103,6 +104,50 @@ class IslemTasimaTest extends TestCase
         $this->tasi($satis, $this->banka)->assertOk();
         $this->assertSame([10.0, 0.0], [$this->adet($this->ev), $this->adet($this->banka)]);
         $this->tasi($alis, $this->ev)->assertJsonPath('errors.hedef_hesap_id.0', 'İşlem zaten bu hesapta.');
+    }
+
+    /** Evdeki altından güne verilmiş: alış aynen taşınamaz, elde duran miktar aktarılır (tasarruf kaydı ve güne verme durur) */
+    public function test_bir_kismi_cikmis_alistan_kalan_aktarilir(): void
+    {
+        $this->okul->update(['toplama_dahil' => false]);
+        $t = $this->postJson('/api/v1/aile/tasarruflar', ['hesap_id' => $this->ev->id, 'varlik_id' => $this->hisse->id, 'miktar' => 5, 'birim_fiyat' => 80, 'tarih' => '2026-11-01'])->assertCreated()->json('tasarruf.id');
+        $alis = Islem::where('tur', 'alis')->firstOrFail();
+        $verme = $this->islem($this->ev, 2, 100, IslemTuru::Satis, '2026-12-10');
+        $verme->update(['bag_turu' => 'gun']);
+
+        $this->tasi($alis, $this->okul)->assertUnprocessable()->assertJsonPath('kalan', 3)
+            ->assertJsonPath('errors.hedef_hesap_id.0', '"Ev" hesabındaki 10.12.2026 tarihli güne verme bu kayda dayanıyor; kayıt aynen taşınamaz.');
+        $this->assertSame([3.0, 0.0], [$this->adet($this->ev), $this->adet($this->okul)]);
+
+        $kalani = fn (Hesap $h): TestResponse => $this->postJson("/api/v1/islemler/{$alis->id}/tasi", ['hedef_hesap_id' => $h->id, 'kalani' => true]);
+        $kalani($this->okul)->assertOk()->assertJsonPath('message', '3 adet "Okul" hesabına aktarıldı.');
+        $this->assertSame([0.0, 3.0], [$this->adet($this->ev), $this->adet($this->okul)]);
+        $giris = Islem::where('hesap_id', $this->okul->id)->firstOrFail();
+        $this->assertSame([80.0, '2026-12-15', 'aktarim'], [$giris->birim_fiyat, $giris->tarih->toDateString(), $giris->bag_turu]);
+        $this->assertDatabaseHas('tasarruflar', ['id' => $t, 'hesap_id' => $this->ev->id, 'islem_id' => $alis->id]);
+
+        // Elde bir şey kalmadı
+        $this->tasi($alis, $this->banka)->assertUnprocessable()->assertJsonPath('kalan', null);
+        $kalani($this->banka)->assertJsonValidationErrors('hedef_hesap_id');
+
+        // Başka hane kalanı da aktaramaz
+        $yabanci = User::factory()->create();
+        app(HaneYonetimi::class)->hazirla($yabanci);
+        $yabanciHesap = Hesap::factory()->create(['user_id' => $yabanci->id]);
+        $kalani($yabanciHesap)->assertJsonValidationErrors('hedef_hesap_id');
+        $this->actingAs($yabanci);
+        $kalani($yabanciHesap)->assertForbidden();
+    }
+
+    public function test_temettusu_olan_hissede_elde_olan_aktarilir(): void
+    {
+        $alis = $this->islem($this->ev, 10);
+        $this->postJson('/api/v1/islemler', ['hesap_id' => $this->ev->id, 'varlik_id' => $this->hisse->id, 'tur' => 'temettu', 'miktar' => 90, 'komisyon' => 10, 'tarih' => '2026-12-01'])->assertCreated();
+
+        $this->tasi($alis, $this->banka)->assertUnprocessable()->assertJsonPath('kalan', 10)
+            ->assertJsonPath('errors.hedef_hesap_id.0', '"Ev" hesabındaki 01.12.2026 tarihli temettü bu kayda dayanıyor; kayıt aynen taşınamaz.');
+        $this->postJson("/api/v1/islemler/{$alis->id}/tasi", ['hedef_hesap_id' => $this->banka->id, 'kalani' => true])->assertOk();
+        $this->assertSame([0.0, 10.0], [$this->adet($this->ev), $this->adet($this->banka)]);
     }
 
     public function test_temettu_nakdiyle_ve_planiyla_birlikte_tasinir(): void

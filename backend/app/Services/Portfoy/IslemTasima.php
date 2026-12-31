@@ -24,7 +24,8 @@ use Illuminate\Validation\ValidationException;
  * - bireysel emeklilik: tutar kayıtları birbirinin yerine geçtiğinden hesaptakilerin hepsi;
  * - aktarım: hedefteki alış(lar), yani aktarımın hedefi değişir (çıktığı hesap değişmez);
  * - nakit harcama ve güne verilen: Bütçe'deki gider / tasarruf kaydının hesabı da; tasarruf alışında da.
- * Eski ve yeni hesapta satış kuralı (elde olandan fazla satış yok) yeniden denetlenir.
+ * Eski ve yeni hesapta satış kuralı (elde olandan fazla satış yok) yeniden denetlenir. Eski hesaptaki bir çıkış ya da
+ * temettü bu alışa dayanıyorsa kayıt aynen taşınamaz (`KaynaktaDayanakVar`); elde kalan miktar aktarılabilir (`kalan`).
  */
 class IslemTasima
 {
@@ -89,23 +90,42 @@ class IslemTasima
                 default => "\"{$hedef->ad}\" hesabında o tarihte yeterli miktar yok (elde olan: ".Bicim::sayi(max(0, $e->eldeki)).').',
             });
             $this->denetle(Islem::where('hesap_id', $kaynak->id)->where('varlik_id', $varlikId)->whereNotIn('id', $idler)->get(),
-                fn (YetersizMiktar $e): string => "Bu işlem taşınırsa \"{$kaynak->ad}\" hesabındaki ".self::kayit($e).' Önce o kaydı taşıyın.');
+                fn (YetersizMiktar $e): string => "\"{$kaynak->ad}\" hesabındaki {$e->islem->tarih->format('d.m.Y')} tarihli ".self::kayitAdi($e->islem).' bu kayda dayanıyor; kayıt aynen taşınamaz.',
+                KaynaktaDayanakVar::class);
         }
 
         DB::transaction(function () use ($grup, $idler, $kaynak, $hedef, $cikis, $yeniVarliklar): void {
             foreach ($grup as $i) {
-                $i->update(['hesap_id' => $hedef->id]);
+                // Hedef hesap zaten genel toplam dışıysa kaynaktaki "Hariç" işareti kalkar
+                $i->update(['hesap_id' => $hedef->id, 'dahil' => $i->dahil || ! $hedef->toplama_dahil]);
             }
             $this->bagliKayitlar($idler, $hedef);
             if ($cikis) {
                 $this->aktarimNotu($cikis, $kaynak, $hedef);
             }
             // Kaynakta genel toplamdan çıkarılmış satır, hedefte ilk kez açılıyorsa orada da çıkarılmış sayılır (aktarımla aynı)
-            PozisyonAyari::where('hesap_id', $kaynak->id)->whereIn('varlik_id', $yeniVarliklar)->where('dahil', false)->pluck('varlik_id')
+            PozisyonAyari::where('hesap_id', $kaynak->id)->whereIn('varlik_id', $hedef->toplama_dahil ? $yeniVarliklar : [])->where('dahil', false)->pluck('varlik_id')
                 ->each(fn (int $v) => PozisyonAyari::firstOrCreate(['hesap_id' => $hedef->id, 'varlik_id' => $v], ['dahil' => false]));
         });
 
         return count($idler);
+    }
+
+    /**
+     * Aynen taşınamayan alıştan bugün hâlâ hesapta duran miktar: `PozisyonAktarimi` ile aktarılabilir. Alış / elde olan
+     * dışındaki kayıtta ve elde bir şey kalmadıysa null.
+     */
+    public function kalan(Islem $islem): ?float
+    {
+        if (! in_array($islem->tur, [IslemTuru::Alis, IslemTuru::Mevcut], true) || $islem->bag_turu === 'temettu') {
+            return null;
+        }
+        $eldeki = $this->portfoy->gunSonu(
+            Islem::where('hesap_id', $islem->hesap_id)->where('varlik_id', $islem->varlik_id)->get(), $islem->hesap_id, $islem->varlik_id, now(),
+        )->miktar();
+        $kalan = round(min($islem->miktar, $eldeki), 8);
+
+        return $kalan > Pozisyon::EPS ? $kalan : null;
     }
 
     /** İşlem bir aktarımın hedef alışıysa kaynaktaki satış */
@@ -143,14 +163,25 @@ class IslemTasima
     /**
      * @param  Collection<int, Islem>  $islemler
      * @param  callable(YetersizMiktar): string  $mesaj
+     * @param  class-string<ValidationException>  $hata
      */
-    private function denetle(Collection $islemler, callable $mesaj): void
+    private function denetle(Collection $islemler, callable $mesaj, string $hata = ValidationException::class): void
     {
         try {
             $this->portfoy->dogrula($islemler);
         } catch (YetersizMiktar $e) {
-            throw ValidationException::withMessages(['hedef_hesap_id' => $mesaj($e)]);
+            throw $hata::withMessages(['hedef_hesap_id' => $mesaj($e)]);
         }
+    }
+
+    private static function kayitAdi(Islem $islem): string
+    {
+        return match (true) {
+            $islem->bag_turu === 'gun' => 'güne verme',
+            $islem->bag_turu === 'harcama' => 'nakit harcaması',
+            $islem->aktarim_kodu !== null && $islem->tur === IslemTuru::Satis => 'aktarım',
+            default => mb_strtolower($islem->tur->etiket()),
+        };
     }
 
     private static function kayit(YetersizMiktar $e): string

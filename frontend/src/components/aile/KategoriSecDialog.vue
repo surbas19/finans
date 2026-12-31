@@ -9,6 +9,7 @@ import { hataMesaji } from '@/api/http'
 import { useKategoriAta } from '@/composables/useKategoriAta'
 import { useAileStore } from '@/stores/aile'
 import { tl } from '@/utils/bicim'
+import { sade } from '@/utils/arama'
 import { kartRengi, sonrakiKartRengi } from '@/utils/kartRengi'
 
 /**
@@ -32,16 +33,6 @@ const bilgi = ref<KategoriOnerisi | null>(null)
 const aramaKutusu = ref<{ $el: HTMLInputElement } | null>(null)
 
 const secili = computed(() => props.islem?.kategori_id ?? null)
-
-/** Arama için: küçük harf, Türkçe harfler işaretsiz (saglik → Sağlık) */
-const sade = (m: string): string =>
-  m
-    .toLocaleLowerCase('tr-TR')
-    .replace(
-      /[çğıöşüâîû]/g,
-      (h) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' })[h] ?? h,
-    )
-    .trim()
 
 /** Kullanım sırasıyla; fatura kategorisi (otomatik atanır) en sonda; aramaya göre süzülür */
 const kategoriler = computed(() => {

@@ -16,6 +16,7 @@
 - [ ] TCMB döviz yedeği
 
 ## Son tamamlananlar
+- (2026-12-31) Toplam dışı hesaba geçen "Hariç" işaretli varlık / işlem o hesabın kendi toplamında görünür; bir kısmı güne verilmiş ya da satılmış alışta elde duran miktar aktarılabilir; portföy işlemlerinde arama (varlık, not, hesap, tür, tarih, tutar). Testler: arka uç 385, ön yüz 334.
 - (2026-12-31) Genel toplama dahil olmayan hesap, işlem taşıma ve gelir türü sırası ([planlar/hesap-toplam-disi.md](planlar/hesap-toplam-disi.md)): hesap formunda "Genel toplama dahil et" (kapalı hesap kendi sayfasında tam görünür, toplam varlık, grafik, zekât, temettü toplamı ve Defter saymaz); her işlem "Başka hesaba taşı" ile başka hesaba geçer (temettü nakdiyle, harcama ve tasarruf Bütçe kaydıyla), bireysel emeklilik de aktarılır, Portföy özetindeki toplu listede de Aktar; Bütçe ayarlarında gelir türleri sürükleyerek ya da oklarla sıralanır. Testler: arka uç 381, ön yüz 328.
 - (2026-12-28) Raporlar ([planlar/raporlar.md](planlar/raporlar.md); 5 tasarımdan 2 "Bölüm bölüm"): Kayıtlar → Raporlar; ay, yıl ya da bütün kayıtlar için her modülün bütün işlemleri PDF ya da MD dosyası olarak; toplamlar işlem tarihine göre.
 - (2026-12-28) Altın / döviz gününe evdeki altından verme ([planlar/gune-evden-verme.md](planlar/gune-evden-verme.md)): gün formunda "Yeni aldım / Evdeki altından"; seçilen hesaptan çıkar, gün yapılmış sayılır, bütçeden para çıkmaz, kayıt silinince geri döner. Ayrıca "hareketi azalt" ayarında açılır liste açılınca sayfanın tepeye kayması giderildi. Testler: arka uç 356, ön yüz 288.

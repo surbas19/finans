@@ -297,7 +297,13 @@ async function elleKaydet(): Promise<void> {
 
       <section v-if="islemler.length > 0" class="kart p-4 sm:p-5">
         <h2 class="bolum-etiketi mb-1">İşlemlerim</h2>
-        <IslemListesi :islemler="islemler" hesap-goster @duzenle="islemDuzenle" @silindi="yukle" />
+        <IslemListesi
+          :islemler="islemler"
+          hesap-goster
+          aranabilir
+          @duzenle="islemDuzenle"
+          @silindi="yukle"
+        />
       </section>
     </template>
 

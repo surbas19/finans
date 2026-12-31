@@ -26,11 +26,12 @@ class PozisyonAktarimi
     public function __construct(private PortfoyHesabi $portfoy, private IslemTasima $tasima) {}
 
     /**
+     * @param  bool  $haric  Aktarılan miktar toplam dışı ("Hariç") bir işlemden: kaynaktaki çıkış da toplam dışı yazılır
      * @return array{kod: ?string, kaynak_miktar: float, bilinen: float, bilinmeyen: float}
      *
      * @throws ValidationException
      */
-    public function aktar(User $user, Hesap $kaynak, Hesap $hedef, Varlik $varlik, float $miktar, CarbonInterface $tarih, ?string $not): array
+    public function aktar(User $user, Hesap $kaynak, Hesap $hedef, Varlik $varlik, float $miktar, CarbonInterface $tarih, ?string $not, bool $haric = false): array
     {
         if ($kaynak->id === $hedef->id) {
             throw ValidationException::withMessages(['hedef_hesap_id' => 'Kaynak ve hedef hesap aynı olamaz.']);
@@ -44,18 +45,7 @@ class PozisyonAktarimi
             throw ValidationException::withMessages(['miktar' => 'Bu varlık aktarılamaz.']);
         }
 
-        // Aktarım gününün sonundaki pozisyon (o güne kadarki bütün işlemler)
-        $p = new Pozisyon($kaynak->id, $varlik->id);
-        foreach (PortfoyHesabi::sirala($islemler) as $islem) {
-            if ($islem->tarih->toDateString() > $tarih->toDateString()) {
-                break;
-            }
-            try {
-                $p->uygula($islem);
-            } catch (YetersizMiktar) {
-                // kayıtlar girişte doğrulanır
-            }
-        }
+        $p = $this->portfoy->gunSonu($islemler, $kaynak->id, $varlik->id, $tarih);
         $eldeki = $p->miktar();
         if ($miktar > $eldeki + Pozisyon::EPS) {
             throw ValidationException::withMessages(['miktar' => 'Bu tarihte hesapta yeterli miktar yok (elde olan: '.rtrim(rtrim(number_format($eldeki, 8, ',', '.'), '0'), ',').').']);
@@ -72,7 +62,9 @@ class PozisyonAktarimi
         $ortak = ['user_id' => $user->id, 'varlik_id' => $varlik->id, 'komisyon' => 0, 'tarih' => $tarih->toDateString(), 'not' => $notMetni, 'aktarim_kodu' => $kod, 'bag_turu' => 'aktarim'];
 
         // Kaynakta satış sonrası da hesap tutarlı mı (sonraki tarihli satışlar elde olandan fazla kalmasın)
-        $cikis = new Islem([...$ortak, 'hesap_id' => $kaynak->id, 'tur' => IslemTuru::Satis, 'miktar' => $miktar, 'birim_fiyat' => $ortalama !== null ? round($ortalama, 8) : null]);
+        $cikis = new Islem([...$ortak, 'hesap_id' => $kaynak->id, 'tur' => IslemTuru::Satis, 'miktar' => $miktar, 'birim_fiyat' => $ortalama !== null ? round($ortalama, 8) : null, 'dahil' => ! $haric]);
+        // Hedef hesap zaten genel toplam dışıysa kaynaktaki "Hariç" işareti oraya taşınmaz
+        $ortak['dahil'] = ! $haric || ! $hedef->toplama_dahil;
         try {
             $this->portfoy->dogrula($islemler->push($cikis));
         } catch (YetersizMiktar $e) {
@@ -88,8 +80,7 @@ class PozisyonAktarimi
                 Islem::create([...$ortak, 'hesap_id' => $hedef->id, 'tur' => IslemTuru::Mevcut, 'miktar' => $bilinmeyen, 'birim_fiyat' => null]);
             }
             // Kaynakta genel toplamdan çıkarılmışsa hedefte de çıkarılmış sayılır (hedefte ayar yoksa)
-            $haric = PozisyonAyari::where('hesap_id', $kaynak->id)->where('varlik_id', $varlik->id)->where('dahil', false)->exists();
-            if ($haric) {
+            if ($hedef->toplama_dahil && PozisyonAyari::where('hesap_id', $kaynak->id)->where('varlik_id', $varlik->id)->where('dahil', false)->exists()) {
                 PozisyonAyari::firstOrCreate(['hesap_id' => $hedef->id, 'varlik_id' => $varlik->id], ['dahil' => false]);
             }
         });

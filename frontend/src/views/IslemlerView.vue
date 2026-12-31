@@ -12,7 +12,7 @@ import { finansApi, type HesapOzeti, type Islem } from '@/api/finans'
 import { useSonIstek } from '@/composables/useSonIstek'
 
 /**
- * Bütün işlemler (en yeni üstte), hesaba göre süzülebilir.
+ * Bütün işlemler (en yeni üstte), hesaba göre süzülür; varlık, not, hesap, tür, tarih ve tutarda aranır.
  */
 const islemler = ref<Islem[] | null>(null)
 const hesaplar = ref<HesapOzeti[]>([])
@@ -91,7 +91,13 @@ function duzenle(i: Islem): void {
       data-test="islem-yukleme-hatasi"
     >
       <p>İşlemler yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
-      <Button label="Tekrar dene" icon="pi pi-refresh" severity="secondary" outlined @click="yukle" />
+      <Button
+        label="Tekrar dene"
+        icon="pi pi-refresh"
+        severity="secondary"
+        outlined
+        @click="yukle"
+      />
     </div>
     <div v-else-if="islemler === null" class="flex flex-col gap-2">
       <Skeleton v-for="n in 6" :key="n" height="3rem" />
@@ -107,7 +113,13 @@ function duzenle(i: Islem): void {
       />
     </BosDurum>
     <section v-else class="kart px-3 sm:px-5">
-      <IslemListesi :islemler="islemler" hesap-goster @duzenle="duzenle" @silindi="yukle" />
+      <IslemListesi
+        :islemler="islemler"
+        hesap-goster
+        aranabilir
+        @duzenle="duzenle"
+        @silindi="yukle"
+      />
     </section>
 
     <IslemFormu

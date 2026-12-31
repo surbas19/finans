@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import Button from 'primevue/button'
+import IconField from 'primevue/iconfield'
+import InputIcon from 'primevue/inputicon'
+import InputText from 'primevue/inputtext'
 import Tag from 'primevue/tag'
 import { finansApi, kayitEtiketi, tasinabilir, type Islem } from '@/api/finans'
 import { hataMesaji } from '@/api/http'
@@ -10,6 +13,7 @@ import IslemTasiDialog from '@/components/IslemTasiDialog.vue'
 import VarlikAdi from '@/components/VarlikAdi.vue'
 import VarlikLogosu from '@/components/hesap/VarlikLogosu.vue'
 import { useIslemSil } from '@/composables/useIslemSil'
+import { islemAra } from '@/utils/arama'
 import { fiyat, miktar, tarih, tarihSaat, tl, yuzde } from '@/utils/bicim'
 import { useToast } from 'primevue/usetoast'
 
@@ -22,6 +26,8 @@ const props = defineProps<{
   islemler: Islem[]
   /** Satırda hesap adı gösterilsin (tüm işlemler sayfası) */
   hesapGoster?: boolean
+  /** Listenin üstünde arama kutusu (varlık, not, hesap, tür, tarih, tutar) */
+  aranabilir?: boolean
 }>()
 const emit = defineEmits<{
   duzenle: [islem: Islem]
@@ -29,8 +35,10 @@ const emit = defineEmits<{
 }>()
 
 /** İşlemler en yeni üstte (verilen zekât ödemeleri artık Yönetim → Zekât'ta) */
+const aranan = ref('')
+const bulunan = computed(() => islemAra(props.islemler, aranan.value))
 const satirlar = computed(() =>
-  props.islemler
+  bulunan.value
     .map((islem) => ({ tur: 'islem' as const, anahtar: `i${islem.id}`, tarih: islem.tarih, islem }))
     .sort((a, b) => b.tarih.localeCompare(a.tarih)),
 )
@@ -62,6 +70,10 @@ const TARIH_ETIKETI = {
   temettu: 'Ödeme',
   bedelsiz: 'Bedelsiz',
 } as const
+
+/** Hesabı genel toplam dışındaysa işlemdeki işaret geçersizdir: soluk gösterilmez, düğmesi yoktur */
+const isaretlenir = (i: Islem): boolean => i.hesap_dahil !== false
+const haric = (i: Islem): boolean => i.dahil === false && isaretlenir(i)
 
 /** İşlemi genel toplama / zekâta dahil eder ya da çıkarır (aktarım çiftinde eşi de değişir); sonra liste yenilenir */
 async function dahilDegistir(i: Islem): Promise<void> {
@@ -137,12 +149,35 @@ function ayrintiMetni(i: Islem, tarihli: boolean): string {
 
 <template>
   <div>
+    <div v-if="aranabilir" class="py-3">
+      <IconField>
+        <InputIcon class="pi pi-search" />
+        <InputText
+          v-model="aranan"
+          type="search"
+          placeholder="Ara: varlık, not, hesap, tarih, tutar"
+          aria-label="İşlem ara"
+          class="w-full"
+          data-test="portfoy-islem-ara"
+        />
+      </IconField>
+      <p
+        class="px-1 text-xs text-surface-500"
+        :class="{ 'mt-2': aranan.trim() }"
+        aria-live="polite"
+        data-test="arama-sonucu"
+      >
+        <template v-if="aranan.trim()">{{
+          bulunan.length ? `${bulunan.length} işlem bulundu` : 'Aramaya uyan işlem yok.'
+        }}</template>
+      </p>
+    </div>
     <ul class="divide-y divide-surface-100">
       <li
         v-for="s in satirlar"
         :key="s.anahtar"
-        :class="s.tur === 'islem' && s.islem.dahil === false ? 'opacity-55' : ''"
-        :data-dahil="s.tur === 'islem' ? (s.islem.dahil === false ? 'hayir' : 'evet') : undefined"
+        :class="s.tur === 'islem' && haric(s.islem) ? 'opacity-55' : ''"
+        :data-dahil="s.tur === 'islem' ? (haric(s.islem) ? 'hayir' : 'evet') : undefined"
       >
         <template v-if="s.tur === 'islem'">
           <!-- Telefon -->
@@ -163,7 +198,7 @@ function ayrintiMetni(i: Islem, tarihli: boolean): string {
                     class="shrink-0"
                   />
                   <Tag
-                    v-if="s.islem.dahil === false"
+                    v-if="haric(s.islem)"
                     value="Hariç"
                     severity="secondary"
                     class="shrink-0"
@@ -213,15 +248,14 @@ function ayrintiMetni(i: Islem, tarihli: boolean): string {
               </span>
             </button>
             <button
+              v-if="isaretlenir(s.islem)"
               type="button"
               class="ml-1 flex w-9 shrink-0 flex-col items-center gap-0.5 rounded-xl py-1.5 text-surface-500 hover:bg-surface-100"
-              :aria-label="s.islem.dahil === false ? 'Genel toplama ekle' : 'Genel toplamdan çıkar'"
+              :aria-label="haric(s.islem) ? 'Genel toplama ekle' : 'Genel toplamdan çıkar'"
               data-test="islem-dahil"
               @click="dahilDegistir(s.islem)"
             >
-              <i
-                :class="s.islem.dahil === false ? 'pi pi-eye-slash' : 'pi pi-eye text-primary-600'"
-              />
+              <i :class="haric(s.islem) ? 'pi pi-eye-slash' : 'pi pi-eye text-primary-600'" />
             </button>
           </div>
 
@@ -245,7 +279,7 @@ function ayrintiMetni(i: Islem, tarihli: boolean): string {
                   class="shrink-0"
                 />
                 <Tag
-                  v-if="s.islem.dahil === false"
+                  v-if="haric(s.islem)"
                   value="Hariç"
                   severity="secondary"
                   class="shrink-0"
@@ -289,14 +323,13 @@ function ayrintiMetni(i: Islem, tarihli: boolean): string {
             </div>
             <div class="flex shrink-0">
               <Button
-                :icon="s.islem.dahil === false ? 'pi pi-eye-slash' : 'pi pi-eye'"
+                v-if="isaretlenir(s.islem)"
+                :icon="haric(s.islem) ? 'pi pi-eye-slash' : 'pi pi-eye'"
                 text
                 rounded
                 size="small"
                 severity="secondary"
-                :aria-label="
-                  s.islem.dahil === false ? 'Genel toplama ekle' : 'Genel toplamdan çıkar'
-                "
+                :aria-label="haric(s.islem) ? 'Genel toplama ekle' : 'Genel toplamdan çıkar'"
                 data-test="islem-dahil"
                 @click="dahilDegistir(s.islem)"
               />

@@ -11,7 +11,9 @@ use App\Models\Tasarruf;
 use App\Models\Varlik;
 use App\Services\Portfoy\IslemOzeti;
 use App\Services\Portfoy\IslemTasima;
+use App\Services\Portfoy\KaynaktaDayanakVar;
 use App\Services\Portfoy\PortfoyHesabi;
+use App\Services\Portfoy\PozisyonAktarimi;
 use App\Services\Portfoy\TemettuKaydi;
 use App\Services\Portfoy\TemettuPaylari;
 use App\Services\Portfoy\YetersizMiktar;
@@ -42,7 +44,7 @@ class IslemController extends Controller
             ->when($veri['hesap_id'] ?? null, fn ($q, $id) => $q->where('hesap_id', $id))
             ->when($veri['varlik_id'] ?? null, fn ($q, $id) => $q->where('varlik_id', $id))
             ->with(['varlik', 'hesap'])
-            ->orderByDesc('tarih')->orderByDesc('id')->limit(1000)->get();
+            ->orderByDesc('tarih')->orderByDesc('id')->limit(5000)->get();
         $pay = $paylar->bul($islemler);
 
         return response()->json([
@@ -51,6 +53,7 @@ class IslemController extends Controller
                 ...$pay[$i->id] ?? [],
                 'varlik' => $i->varlik->ozet(),
                 'hesap_ad' => $i->hesap->ad,
+                'hesap_dahil' => $i->hesap->toplama_dahil,
             ]),
         ]);
     }
@@ -159,15 +162,32 @@ class IslemController extends Controller
 
     /**
      * İşlemi olduğu gibi hanedeki başka hesaba taşır (`IslemTasima`: temettü nakdiyle, bağlı Bütçe kaydıyla birlikte).
+     * Alışın bir kısmı hesaptan sonradan çıktıysa kayıt taşınamaz; yanıttaki `kalan` elde duran miktardır ve `kalani`
+     * = true ile bugünün tarihiyle aktarılır (`PozisyonAktarimi`).
      */
-    public function tasi(Request $request, Islem $islem, IslemTasima $tasima): JsonResponse
+    public function tasi(Request $request, Islem $islem, IslemTasima $tasima, PozisyonAktarimi $aktarim): JsonResponse
     {
         Gate::authorize('update', $islem);
         $veri = $request->validate([
             'hedef_hesap_id' => ['required', 'integer', Rule::exists('hesaplar', 'id')->whereIn('user_id', $request->user()->haneKullaniciIdleri())],
+            'kalani' => ['sometimes', 'boolean'],
         ], [], ['hedef_hesap_id' => 'hedef hesap']);
         $hedef = Hesap::findOrFail((int) $veri['hedef_hesap_id']);
-        $sayi = $tasima->tasi($islem, $hedef);
+        if ($request->boolean('kalani')) {
+            $kalan = $tasima->kalan($islem) ?? throw ValidationException::withMessages(['hedef_hesap_id' => 'Bu alıştan hesapta kalan yok.']);
+            $aktarim->aktar($request->user(), $islem->hesap, $hedef, $islem->varlik, $kalan, now(), null, haric: ! $islem->dahil);
+
+            return response()->json([
+                'islem' => $islem->fresh()->ozet(),
+                'tasinan' => 0,
+                'message' => Bicim::sayi($kalan)." {$islem->varlik->birim} \"{$hedef->ad}\" hesabına aktarıldı.",
+            ]);
+        }
+        try {
+            $sayi = $tasima->tasi($islem, $hedef);
+        } catch (KaynaktaDayanakVar $e) {
+            return response()->json(['message' => $e->getMessage(), 'errors' => $e->errors(), 'kalan' => $tasima->kalan($islem)], 422);
+        }
 
         return response()->json([
             'islem' => $islem->fresh()->ozet(),

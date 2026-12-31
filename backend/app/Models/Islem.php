@@ -6,6 +6,7 @@ use App\Enums\IslemTuru;
 use App\Models\Concerns\Arsivlenir;
 use App\Models\Concerns\DefterIzler;
 use Database\Factories\IslemFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -59,6 +60,18 @@ class Islem extends Model
             'tarih' => 'date',
             'dahil' => 'boolean',
         ];
+    }
+
+    /**
+     * Portföy hesabına giren işlemler: "Hariç" işaretlenmemiş olanlar. Genel toplama dahil olmayan hesapta işaret
+     * geçersizdir (hesap zaten toplam dışıdır, kendi toplamında bütün işlemleri sayılır).
+     *
+     * @param  Builder<Islem>  $sorgu
+     */
+    public function scopeSayilan(Builder $sorgu): void
+    {
+        $sorgu->where(fn (Builder $q) => $q->where('islemler.dahil', true)
+            ->orWhereIn('islemler.hesap_id', Hesap::where('toplama_dahil', false)->select('id')));
     }
 
     /**
