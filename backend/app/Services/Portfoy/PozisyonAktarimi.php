@@ -18,14 +18,15 @@ use Illuminate\Validation\ValidationException;
  * Yatırımı bir hesaptan öbürüne taşır. Yeni işlem türü yoktur: kaynakta SATIŞ, hedefte ALIŞ yazılır; ikisi de
  * pozisyonun ağırlıklı ortalama maliyetiyle işlenir, bu yüzden gerçekleşen kâr / zarar ve toplam değişmez, maliyet
  * hedefe taşınır. Maliyeti bilinmeyen kısım hedefe de "elde olan, fiyatsız" olarak gider (sıfır maliyet sayılmaz).
- * Eşleşik kayıtlar aynı `aktarim_kodu`nu taşır.
+ * Eşleşik kayıtlar aynı `aktarim_kodu`nu taşır. Bireysel emeklilikte satış / alış yoktur: tamamı, tutar kayıtlarıyla
+ * birlikte taşınır (`IslemTasima`).
  */
 class PozisyonAktarimi
 {
-    public function __construct(private PortfoyHesabi $portfoy) {}
+    public function __construct(private PortfoyHesabi $portfoy, private IslemTasima $tasima) {}
 
     /**
-     * @return array{kod: string, kaynak_miktar: float, bilinen: float, bilinmeyen: float}
+     * @return array{kod: ?string, kaynak_miktar: float, bilinen: float, bilinmeyen: float}
      *
      * @throws ValidationException
      */
@@ -35,7 +36,7 @@ class PozisyonAktarimi
             throw ValidationException::withMessages(['hedef_hesap_id' => 'Kaynak ve hedef hesap aynı olamaz.']);
         }
         if ($varlik->tur === VarlikTuru::Bes) {
-            throw ValidationException::withMessages(['miktar' => 'Bireysel emeklilik başka hesaba aktarılamaz.']);
+            return $this->besAktar($kaynak, $hedef, $varlik, $miktar);
         }
 
         $islemler = Islem::where('hesap_id', $kaynak->id)->where('varlik_id', $varlik->id)->get();
@@ -94,5 +95,23 @@ class PozisyonAktarimi
         });
 
         return ['kod' => $kod, 'kaynak_miktar' => $miktar, 'bilinen' => $bilinen, 'bilinmeyen' => $bilinmeyen];
+    }
+
+    /**
+     * @return array{kod: null, kaynak_miktar: float, bilinen: float, bilinmeyen: float}
+     */
+    private function besAktar(Hesap $kaynak, Hesap $hedef, Varlik $varlik, float $miktar): array
+    {
+        $son = PortfoyHesabi::sirala(Islem::where('hesap_id', $kaynak->id)->where('varlik_id', $varlik->id)->get())->last();
+        if (! $son) {
+            throw ValidationException::withMessages(['miktar' => 'Bu hesapta bu varlığa ait kayıt yok.']);
+        }
+        if (abs($miktar - $son->miktar) > 0.005) {
+            throw ValidationException::withMessages(['miktar' => 'Bireysel emeklilik bölünmez; tamamı aktarılır.']);
+        }
+        $this->tasima->tasi($son, $hedef);
+        $bilinen = $son->birim_fiyat !== null ? $son->miktar : 0.0;
+
+        return ['kod' => null, 'kaynak_miktar' => $son->miktar, 'bilinen' => $bilinen, 'bilinmeyen' => $son->miktar - $bilinen];
     }
 }

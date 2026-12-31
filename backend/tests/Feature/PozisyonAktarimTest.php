@@ -121,6 +121,7 @@ class PozisyonAktarimTest extends TestCase
         $this->islem($this->kaynak, IslemTuru::Satis, 2, 3000, '2026-11-12');
         $this->aktar(1, ['tarih' => '2026-11-10'])->assertStatus(422)->assertJsonValidationErrors('miktar');
 
+        // Kaydı olmayan varlık aktarılmaz (bireysel emekliliğin aktarımı: IslemTasimaTest)
         $bes = $this->varlik('BES1', 'bes', null);
         $this->postJson("/api/v1/hesaplar/{$this->kaynak->id}/pozisyonlar/{$bes->id}/aktar", ['hedef_hesap_id' => $this->hedef->id, 'miktar' => 1, 'tarih' => '2026-11-10'])
             ->assertStatus(422)->assertJsonValidationErrors('miktar');

@@ -7,8 +7,10 @@ use App\Enums\VarlikTuru;
 use App\Http\Controllers\Controller;
 use App\Models\Hesap;
 use App\Models\Islem;
+use App\Models\Tasarruf;
 use App\Models\Varlik;
 use App\Services\Portfoy\IslemOzeti;
+use App\Services\Portfoy\IslemTasima;
 use App\Services\Portfoy\PortfoyHesabi;
 use App\Services\Portfoy\TemettuKaydi;
 use App\Services\Portfoy\TemettuPaylari;
@@ -149,8 +151,29 @@ class IslemController extends Controller
         $islem->fill($veri);
         $this->miktarYeterliMi($islem, $eski);
         $islem->save();
+        // Tasarruftan gelen alışın hesabı değiştiyse Bütçe'deki kayıt da aynı hesabı gösterir
+        Tasarruf::where('islem_id', $islem->id)->update(['hesap_id' => $islem->hesap_id]);
 
         return response()->json(['islem' => $islem->ozet(), 'message' => 'İşlem güncellendi.']);
+    }
+
+    /**
+     * İşlemi olduğu gibi hanedeki başka hesaba taşır (`IslemTasima`: temettü nakdiyle, bağlı Bütçe kaydıyla birlikte).
+     */
+    public function tasi(Request $request, Islem $islem, IslemTasima $tasima): JsonResponse
+    {
+        Gate::authorize('update', $islem);
+        $veri = $request->validate([
+            'hedef_hesap_id' => ['required', 'integer', Rule::exists('hesaplar', 'id')->whereIn('user_id', $request->user()->haneKullaniciIdleri())],
+        ], [], ['hedef_hesap_id' => 'hedef hesap']);
+        $hedef = Hesap::findOrFail((int) $veri['hedef_hesap_id']);
+        $sayi = $tasima->tasi($islem, $hedef);
+
+        return response()->json([
+            'islem' => $islem->fresh()->ozet(),
+            'tasinan' => $sayi,
+            'message' => "İşlem \"{$hedef->ad}\" hesabına taşındı.".($sayi > 1 ? " Bağlı {$sayi} kayıt birlikte gitti." : ''),
+        ]);
     }
 
     /**
