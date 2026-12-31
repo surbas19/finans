@@ -23,4 +23,4 @@ Ek istek (2026-12-31): "herhangi bir işlem veya varlık hesaplar arasında tran
 - [x] Arka uç + testler
 - [x] Ön yüz + testler
 - [x] Ekran denetimi, bütün testler, CLAUDE.md, ILERLEME
-- [ ] Yayın (kullanıcı istedi), sonra bilgisayarı kapat
+- [x] Yayın: canlıda `63817da` (2026-12-31, 1 migration)

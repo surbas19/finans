@@ -3,14 +3,7 @@
 > Kural: CLAUDE.md → "Kaldığın yeri kaydet". Oturum başında `git pull`'dan sonra burayı oku; dolu bir iş varsa oradan devam et.
 
 ## Yayın bekleyenler
-Yayın bekleyen yok. Canlı sürüm: `fa25b90` (2026-12-28, Raporlar); önceki sürüm etiketi `canli-2026-12-19` (`c88b41a`), geri dönüş için.
-
-## Genel toplama dahil olmayan hesap + gelir türü sırası ([planlar/hesap-toplam-disi.md](planlar/hesap-toplam-disi.md))
-Kullanıcı onayladı (2026-12-31); "sonra yayınla", "iş bitince bilgisayarı kapat" dedi.
-
-Ek istek: "Herhangi bir işlem veya varlık hesaplar arasında transfer edilebilsin" (işlemi taşı + bireysel emeklilik aktarma + toplu listede aktar).
-
-**Durum:** kod, testler (arka uç 381, ön yüz 328), ekran denetimi ve belgeler bitti. **Sıradaki adım:** yayın (`bash backend/deploy/yayinla.sh`, 1 migration), sonra bilgisayarı kapat.
+Yayın bekleyen yok. Canlı sürüm: `63817da` (2026-12-31, genel toplama dahil olmayan hesap, işlem taşıma, gelir türü sırası); önceki sürüm etiketi `canli-2026-12-19` (`c88b41a`), geri dönüş için.
 
 ## Ekstre profilleri ([planlar/ekstre-profilleri.md](planlar/ekstre-profilleri.md))
 İstek: Garanti BBVA ve Yapı Kredi ekstreleri 0 satır okuyor (tarih ay adıyla, CP1254 karakterler, banka etiketleri). Plan: normalizasyon → banka tanıma → banka profilleri → mutabakat → teşhis; ayrıca fatura dönemi = kesim ayı, asgari = borç × kart oranı (varsayılan %40).
