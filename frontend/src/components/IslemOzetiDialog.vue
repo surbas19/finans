@@ -205,7 +205,7 @@ function silmeyiSor(): void {
 </script>
 
 <template>
-  <UygulamaPenceresi v-model:visible="gorunur" :genislik="26" class="islem-penceresi">
+  <UygulamaPenceresi v-model:visible="gorunur" :genislik="26" ust class="islem-penceresi">
     <template #header>
       <div v-if="islem" class="flex min-w-0 flex-1 items-center gap-3" data-test="ozet-baslik">
         <VarlikLogosu v-if="islem.varlik" :varlik="islem.varlik" :boyut="44" />

@@ -5,11 +5,11 @@ import { useDarEkran } from '@/composables/useDarEkran'
 /**
  * Uygulamanın penceresi (PrimeVue Dialog sarmalı). Masaüstünde ortada, `genislik` rem genişliğinde; telefonda alttan
  * açılan tam genişlik sayfa: üst köşeler yuvarlak, üstte tutamak, alt çentik payı, boşluğa dokununca kapanır
- * (biçim: assets/hareket.css → `.pencere`).
+ * (biçim: assets/hareket.css → `.pencere`). `ust`: telefonda alttan değil, ekranın üstüne hizalı açılır.
  *
  *   <UygulamaPenceresi v-model:visible="acik" baslik="Hesap ekle" :genislik="30">…</UygulamaPenceresi>
  */
-withDefaults(defineProps<{ baslik?: string; genislik?: number }>(), {
+withDefaults(defineProps<{ baslik?: string; genislik?: number; ust?: boolean }>(), {
   baslik: undefined,
   genislik: 28,
 })
@@ -22,7 +22,7 @@ const dar = useDarEkran()
     v-model:visible="gorunur"
     modal
     :header="baslik"
-    :position="dar ? 'bottom' : 'center'"
+    :position="dar ? (ust ? 'top' : 'bottom') : 'center'"
     :dismissable-mask="dar"
     :draggable="false"
     class="pencere"

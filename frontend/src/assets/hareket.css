@@ -52,6 +52,16 @@
     transform: translateY(100%);
   }
 }
+@keyframes hareket-ustten-giris {
+  from {
+    transform: translateY(-100%);
+  }
+}
+@keyframes hareket-ustten-cikis {
+  to {
+    transform: translateY(-100%);
+  }
+}
 @keyframes hareket-alttan-cikis {
   to {
     transform: translateY(100%);
@@ -388,6 +398,24 @@
     }
     .p-dialog-bottom .pencere.p-dialog-leave-active {
       animation: hareket-alttan-cikis var(--hareket-normal) var(--egri-giris) forwards;
+    }
+
+    /* `ust`: ekranın üstüne hizalı; alt köşeler yuvarlak, tutamak altta, üst çentik payı, yukarıdan kayar */
+    .p-dialog-top .pencere {
+      border-radius: 0 0 1.5rem 1.5rem;
+      border-width: 0 0 1px;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: 0;
+    }
+    .p-dialog-top .pencere::before {
+      order: 1;
+      margin: 0 auto 0.5rem;
+    }
+    .p-dialog-top .pencere.p-dialog-enter-active {
+      animation: hareket-ustten-giris var(--hareket-yavas) var(--egri-cikis);
+    }
+    .p-dialog-top .pencere.p-dialog-leave-active {
+      animation: hareket-ustten-cikis var(--hareket-normal) var(--egri-giris) forwards;
     }
   }
 }

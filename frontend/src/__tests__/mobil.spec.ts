@@ -44,11 +44,11 @@ describe('useDarEkran', () => {
 })
 
 describe('UygulamaPenceresi', () => {
-  async function penceresiniKur(dar: boolean) {
+  async function penceresiniKur(dar: boolean, ust = false) {
     matchMediaKur(dar)
     const { default: UygulamaPenceresi } = await import('@/components/UygulamaPenceresi.vue')
     return mount(UygulamaPenceresi, {
-      props: { visible: false, baslik: 'Deneme', genislik: 30 },
+      props: { visible: false, baslik: 'Deneme', genislik: 30, ust },
       global: { plugins: [PrimeVue] },
     }).findComponent(Dialog)
   }
@@ -58,6 +58,14 @@ describe('UygulamaPenceresi', () => {
     expect(dialog.props('position')).toBe('bottom')
     expect(dialog.props('dismissableMask')).toBe(true)
     expect(dialog.vm.$attrs.style).toEqual({ width: '100%' })
+  })
+
+  it('`ust`: telefonda ekranın üstüne hizalı', async () => {
+    expect((await penceresiniKur(true, true)).props('position')).toBe('top')
+  })
+
+  it('`ust`: masaüstünde yine ortada', async () => {
+    expect((await penceresiniKur(false, true)).props('position')).toBe('center')
   })
 
   it('masaüstünde ortada, verilen genişlikte', async () => {
