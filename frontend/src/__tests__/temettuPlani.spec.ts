@@ -112,7 +112,7 @@ describe('Temettü sayfası', () => {
     const satir = yatanlar.get('[data-test="islem-karti"]').text()
     expect(satir).toContain('ASELS')
     expect(satir).toContain('1.020')
-    expect(satir).toContain('1.500 pay · pay başına ₺0,80')
+    expect(satir.replace(/\s+/g, ' ')).toMatch(/1\.500 lot ?× ?₺0,80/)
     expect(satir).toContain('Yatırım')
     expect(yatanlar.get('[data-test="temettu-bu-yil"]').text()).toContain('1.020')
     w.unmount()

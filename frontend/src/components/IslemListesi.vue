@@ -4,7 +4,6 @@ import Button from 'primevue/button'
 import IconField from 'primevue/iconfield'
 import InputIcon from 'primevue/inputicon'
 import InputText from 'primevue/inputtext'
-import Tag from 'primevue/tag'
 import { finansApi, kayitEtiketi, tasinabilir, type Islem } from '@/api/finans'
 import { hataMesaji } from '@/api/http'
 import IslemNo from '@/components/IslemNo.vue'
@@ -14,13 +13,14 @@ import VarlikAdi from '@/components/VarlikAdi.vue'
 import VarlikLogosu from '@/components/hesap/VarlikLogosu.vue'
 import { useIslemSil } from '@/composables/useIslemSil'
 import { islemAra } from '@/utils/arama'
-import { fiyat, miktar, tarih, tarihSaat, tl, yuzde } from '@/utils/bicim'
+import { birimAdi, fiyat, kisaTarih, miktar, tarih, tl, yuzde } from '@/utils/bicim'
 import { useToast } from 'primevue/usetoast'
 
 /**
- * İşlem geçmişi: tarih, tür, varlık, miktar × fiyat, tutar.
- * Satıra dokununca işlem özeti açılır (`IslemOzetiDialog`: o gün → bugün farkı, not; düzenleme oradaki ✎ ile).
- * Masaüstünde tarih sütunu ve satır sonunda düzenle / sil düğmeleri de durur.
+ * İşlem geçmişi, "Denklem satırı" (kullanıcı seçimi 2026-12-31): üstte varlık ve tutar; ortada büyük "120 lot × ₺214,30"
+ * (adet mavi, birim fiyat mor); altta tür, tarih, hesap, işlem no. Tür rengi logonun köşesindeki rozette de görünür.
+ * Satıra dokununca işlem özeti açılır (`IslemOzetiDialog`: fark, not, komisyon, kayıt zamanı, dahil / hariç, düzenle).
+ * Masaüstünde satır sonunda dahil / taşı / düzenle / sil düğmeleri de durur.
  */
 const props = defineProps<{
   islemler: Islem[]
@@ -39,8 +39,8 @@ const aranan = ref('')
 const bulunan = computed(() => islemAra(props.islemler, aranan.value))
 const satirlar = computed(() =>
   bulunan.value
-    .map((islem) => ({ tur: 'islem' as const, anahtar: `i${islem.id}`, tarih: islem.tarih, islem }))
-    .sort((a, b) => b.tarih.localeCompare(a.tarih)),
+    .map((islem) => ({ islem, denklem: denklem(islem), gorunum: gorunum(islem) }))
+    .sort((a, b) => b.islem.tarih.localeCompare(a.islem.tarih)),
 )
 
 const { sil } = useIslemSil()
@@ -61,16 +61,6 @@ function tasiAc(i: Islem): void {
 }
 const toast = useToast()
 
-/** Alım-satım tarihinin etiketi (kaydın girildiği "İşlem" zamanından ayrı) */
-const TARIH_ETIKETI = {
-  alis: 'Alım',
-  satis: 'Satım',
-  mevcut: 'Elde olan',
-  deger: 'Güncel tutar',
-  temettu: 'Ödeme',
-  bedelsiz: 'Bedelsiz',
-} as const
-
 /** Hesabı genel toplam dışındaysa işlemdeki işaret geçersizdir: soluk gösterilmez, düğmesi yoktur */
 const isaretlenir = (i: Islem): boolean => i.hesap_dahil !== false
 const haric = (i: Islem): boolean => i.dahil === false && isaretlenir(i)
@@ -86,14 +76,28 @@ async function dahilDegistir(i: Islem): Promise<void> {
   }
 }
 
-const TUR_RENGI = {
-  alis: 'success',
-  satis: 'danger',
-  mevcut: 'secondary',
-  deger: 'info',
-  temettu: 'warn',
-  bedelsiz: 'contrast',
-} as const
+/** Türün rozeti ve yazı rengi: yeşil giren, kırmızı çıkan */
+const TUR_GORUNUMU: Record<Islem['tur'], { ikon: string; rozet: string; yazi: string }> = {
+  alis: {
+    ikon: 'pi pi-arrow-down-left',
+    rozet: 'bg-emerald-100 text-emerald-800',
+    yazi: 'text-emerald-800',
+  },
+  satis: { ikon: 'pi pi-arrow-up-right', rozet: 'bg-red-100 text-red-800', yazi: 'text-red-800' },
+  mevcut: { ikon: 'pi pi-box', rozet: 'bg-surface-200 text-surface-700', yazi: 'text-surface-700' },
+  deger: { ikon: 'pi pi-refresh', rozet: 'bg-sky-100 text-sky-800', yazi: 'text-sky-800' },
+  temettu: {
+    ikon: 'pi pi-percentage',
+    rozet: 'bg-amber-100 text-amber-800',
+    yazi: 'text-amber-800',
+  },
+  bedelsiz: { ikon: 'pi pi-plus', rozet: 'bg-indigo-100 text-indigo-800', yazi: 'text-indigo-800' },
+}
+/** Güne verilen altın satış değildir: kehribar */
+const gorunum = (i: Islem) =>
+  i.bag_turu === 'gun'
+    ? { ...TUR_GORUNUMU.temettu, ikon: 'pi pi-arrow-up-right' }
+    : TUR_GORUNUMU[i.tur]
 
 /**
  * Eşleşik kaydın rozeti: aktarım çifti ya da temettünün hesaba eklenen nakdi. Hisse satırındaki temettü
@@ -105,45 +109,53 @@ function bagRozeti(i: Islem): string | null {
   return i.bag_turu === 'temettu' ? 'Temettü' : 'Aktarım'
 }
 
-/** Sağdaki tutar: bedelsizde oran, ötekilerde TL */
-function tutarMetni(i: Islem): string {
-  return i.tur === 'bedelsiz' ? yuzde(i.oran_yuzde) : tl(i.tutar)
+/** Satırın denklemi: adet × birim fiyat ve yanındaki açıklama; nakitte yok (tutar yeterli) */
+interface Denklem {
+  adet?: string
+  birim?: string
+  fiyat?: string
+  ek?: string
 }
-
-/** Miktar × fiyat; nakitte yok (tutar yeterli), bireysel emeklilikte kâr yüzdesi, temettüde brüt / stopaj */
-function ayrinti(i: Islem): string | null {
+function denklem(i: Islem): Denklem | null {
   const tur = i.varlik?.tur
   if (i.tur === 'temettu') {
-    return i.stopaj ? `brüt ${tl(i.brut)} · stopaj ${tl(i.stopaj)}` : 'net temettü'
+    const stopaj = i.stopaj ? `stopaj ${tl(i.stopaj)}` : ''
+    // Lot bilinmiyorsa çarpım yazılmaz
+    return i.lot && i.hisse_basi != null
+      ? {
+          adet: miktar(i.lot),
+          birim: 'lot',
+          fiyat: fiyat(i.hisse_basi),
+          ek: stopaj ? `− ${stopaj}` : 'net',
+        }
+      : { ek: stopaj ? `brüt ${tl(i.brut)} − ${stopaj}` : 'net temettü' }
   }
-  if (i.tur === 'bedelsiz') return 'bedelsiz sermaye artırımı · maliyet aynı'
+  if (i.tur === 'bedelsiz')
+    return { adet: yuzde(i.oran_yuzde), birim: 'lot artışı', ek: 'maliyet aynı' }
   if (tur === 'nakit') return null
-  if (tur === 'bes') return i.kar_yuzde != null ? `${yuzde(i.kar_yuzde)} kâr` : 'kâr yüzdesi yok'
-  const birim = `${miktar(i.miktar)} ${i.varlik?.birim ?? ''}`.trim()
+  if (tur === 'bes')
+    return { ek: i.kar_yuzde != null ? `${yuzde(i.kar_yuzde)} kâr` : 'kâr yüzdesi yok' }
 
-  return i.birim_fiyat !== null
-    ? `${birim} × ${fiyat(i.birim_fiyat)}`
-    : `${birim} · fiyat bilinmiyor`
+  return {
+    adet: miktar(i.miktar),
+    birim: birimAdi(i.varlik?.birim),
+    ...(i.birim_fiyat !== null ? { fiyat: fiyat(i.birim_fiyat) } : { ek: 'fiyat bilinmiyor' }),
+  }
 }
 
-/** Temettü: "500 pay · pay başına ₺9,44" (stopaj girilmediyse net); adet bilinmiyorsa yok */
-function payMetni(i: Islem): string | null {
-  if (i.tur !== 'temettu' || !i.lot) return null
-
-  return `${miktar(i.lot)} pay · pay başına ${fiyat(i.hisse_basi)}${i.stopaj ? '' : ' net'}`
-}
-
-/** Satırın alt yazısı: (telefonda tarih) · ayrıntı · komisyon · hesap */
-function ayrintiMetni(i: Islem, tarihli: boolean): string {
+/** Ekran okuyucu: tarih, tür, varlık, denklem ve tutar */
+function okunus(i: Islem, d: Denklem | null): string {
   return [
-    tarihli ? tarih(i.tarih) : null,
-    ayrinti(i),
-    // Temettüde komisyon alanı stopajdır (ayrıntıda yazılı)
-    i.komisyon > 0 && i.tur !== 'temettu' ? `komisyon ${tl(i.komisyon)}` : null,
-    props.hesapGoster && i.hesap_ad ? i.hesap_ad : null,
+    tarih(i.tarih),
+    kayitEtiketi(i),
+    i.varlik ? `${i.varlik.kod} ${i.varlik.ad}` : null,
+    d?.adet ? `${d.adet} ${d.birim}` : null,
+    d?.fiyat ? `birim fiyat ${d.fiyat}` : null,
+    d?.ek,
+    i.tur === 'bedelsiz' ? null : `tutar ${tl(i.tutar)}`,
   ]
     .filter(Boolean)
-    .join(' · ')
+    .join(', ')
 }
 </script>
 
@@ -174,199 +186,135 @@ function ayrintiMetni(i: Islem, tarihli: boolean): string {
     </div>
     <ul class="divide-y divide-surface-100">
       <li
-        v-for="s in satirlar"
-        :key="s.anahtar"
-        :class="s.tur === 'islem' && haric(s.islem) ? 'opacity-55' : ''"
-        :data-dahil="s.tur === 'islem' ? (haric(s.islem) ? 'hayir' : 'evet') : undefined"
+        v-for="{ islem: i, denklem: d, gorunum: g } in satirlar"
+        :key="i.id"
+        class="flex items-center gap-2"
+        :class="{ 'opacity-55': haric(i) }"
+        :data-dahil="haric(i) ? 'hayir' : 'evet'"
       >
-        <template v-if="s.tur === 'islem'">
-          <!-- Telefon -->
-          <div class="flex items-center sm:hidden">
-            <button
-              type="button"
-              class="flex min-h-14 min-w-0 flex-1 items-center gap-3 py-3 text-left transition-colors active:bg-surface-50"
-              :aria-label="`${tarih(s.islem.tarih)} ${kayitEtiketi(s.islem)} ${s.islem.varlik ? `${s.islem.varlik.kod} ${s.islem.varlik.ad}` : ''}: özet`"
-              data-test="islem-karti"
-              @click="ozetAc(s.islem)"
+        <button
+          type="button"
+          class="flex min-h-14 min-w-0 flex-1 items-start gap-3 rounded-xl py-3 text-left transition-colors hover:bg-surface-50 active:bg-surface-50"
+          :aria-label="`${okunus(i, d)}: özet`"
+          data-test="islem-karti"
+          @click="ozetAc(i)"
+        >
+          <span v-if="i.varlik" class="relative mt-0.5 shrink-0">
+            <VarlikLogosu :varlik="i.varlik" :boyut="40" />
+            <span
+              class="absolute -right-1 -bottom-1 flex size-5 items-center justify-center rounded-full border-2 border-surface-0"
+              :class="g.rozet"
+              data-test="tur-rozeti"
+              aria-hidden="true"
             >
-              <VarlikLogosu v-if="s.islem.varlik" :varlik="s.islem.varlik" :boyut="36" />
-              <span class="min-w-0 flex-1">
-                <span class="flex items-center gap-2">
-                  <Tag
-                    :value="kayitEtiketi(s.islem)"
-                    :severity="s.islem.bag_turu === 'gun' ? 'warn' : TUR_RENGI[s.islem.tur]"
-                    class="shrink-0"
-                  />
-                  <Tag
-                    v-if="haric(s.islem)"
-                    value="Hariç"
-                    severity="secondary"
-                    class="shrink-0"
-                    data-test="haric-etiketi"
-                  />
-                  <Tag
-                    v-if="bagRozeti(s.islem)"
-                    :value="bagRozeti(s.islem) ?? undefined"
-                    severity="info"
-                    class="shrink-0"
-                    data-test="aktarim-rozeti"
-                  />
-                  <VarlikAdi
-                    v-if="s.islem.varlik"
-                    :kod="s.islem.varlik.kod"
-                    :ad="s.islem.varlik.ad"
-                  />
-                </span>
-                <span
-                  v-if="payMetni(s.islem)"
-                  class="mt-1 block text-xs font-medium text-surface-700 tabular-nums"
-                  data-test="temettu-pay"
-                  >{{ payMetni(s.islem) }}</span
-                >
-                <span class="mt-1 line-clamp-2 text-xs text-surface-500 tabular-nums">
-                  {{ ayrintiMetni(s.islem, false) }}
-                </span>
-                <span v-if="s.islem.not" class="mt-0.5 block truncate text-xs text-surface-400">{{
-                  s.islem.not
-                }}</span>
-                <span class="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-surface-400">
-                  <IslemNo :no="s.islem.no" />
-                  <span
-                    >{{ s.islem.bag_turu === 'gun' ? 'Verildi' : TARIH_ETIKETI[s.islem.tur] }}:
-                    {{ tarih(s.islem.tarih) }}</span
-                  >
-                  <span v-if="s.islem.islem_zamani" data-test="islem-zamani"
-                    >İşlem: {{ tarihSaat(s.islem.islem_zamani) }}</span
-                  >
-                </span>
-              </span>
-              <span class="flex shrink-0 items-center gap-1.5">
-                <span class="font-semibold whitespace-nowrap text-surface-900 tabular-nums">
-                  {{ tutarMetni(s.islem) }}
-                </span>
-                <i class="pi pi-angle-right text-sm text-surface-400" />
-              </span>
-            </button>
-            <button
-              v-if="isaretlenir(s.islem)"
-              type="button"
-              class="ml-1 flex w-9 shrink-0 flex-col items-center gap-0.5 rounded-xl py-1.5 text-surface-500 hover:bg-surface-100"
-              :aria-label="haric(s.islem) ? 'Genel toplama ekle' : 'Genel toplamdan çıkar'"
-              data-test="islem-dahil"
-              @click="dahilDegistir(s.islem)"
+              <i :class="g.ikon" style="font-size: 0.5625rem" />
+            </span>
+          </span>
+          <span class="min-w-0 flex-1">
+            <span class="flex items-baseline gap-2">
+              <VarlikAdi v-if="i.varlik" :kod="i.varlik.kod" :ad="i.varlik.ad" class="flex-1" />
+              <!-- Bedelsizde para yok; oran denklemde -->
+              <span
+                v-if="i.tur !== 'bedelsiz'"
+                class="ml-auto shrink-0 font-extrabold whitespace-nowrap text-surface-900 tabular-nums"
+                data-test="islem-tutari"
+                >{{ tl(i.tutar) }}</span
+              >
+            </span>
+            <span
+              v-if="d"
+              class="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 text-[1.0625rem] leading-normal font-extrabold tracking-tight tabular-nums"
+              data-test="islem-denklemi"
             >
-              <i :class="haric(s.islem) ? 'pi pi-eye-slash' : 'pi pi-eye text-primary-600'" />
-            </button>
-          </div>
-
-          <!-- Masaüstü -->
-          <div class="hidden items-center gap-3 py-3 sm:flex">
-            <div class="w-20 shrink-0 text-xs text-surface-500 tabular-nums">
-              {{ tarih(s.islem.tarih) }}
-            </div>
-            <VarlikLogosu v-if="s.islem.varlik" :varlik="s.islem.varlik" :boyut="36" />
-            <button
-              type="button"
-              class="min-w-0 flex-1 rounded-xl text-left transition-colors hover:bg-surface-50"
-              :aria-label="`${tarih(s.islem.tarih)} ${kayitEtiketi(s.islem)} ${s.islem.varlik?.kod ?? ''}: özet`"
-              data-test="islem-satiri"
-              @click="ozetAc(s.islem)"
+              <span v-if="d.adet" class="text-sky-700"
+                >{{ d.adet }}
+                <span class="text-[0.8125rem] font-semibold tracking-normal">{{
+                  d.birim
+                }}</span></span
+              >
+              <template v-if="d.fiyat">
+                <span class="text-[0.9375rem] font-semibold text-surface-500">×</span>
+                <span class="text-violet-700">{{ d.fiyat }}</span>
+              </template>
+              <span
+                v-if="d.ek"
+                class="text-[0.8125rem] font-semibold tracking-normal text-surface-500"
+                >{{ d.ek }}</span
+              >
+            </span>
+            <span
+              class="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-surface-500"
             >
-              <span class="flex items-center gap-2">
-                <Tag
-                  :value="kayitEtiketi(s.islem)"
-                  :severity="s.islem.bag_turu === 'gun' ? 'warn' : TUR_RENGI[s.islem.tur]"
-                  class="shrink-0"
-                />
-                <Tag
-                  v-if="haric(s.islem)"
-                  value="Hariç"
-                  severity="secondary"
-                  class="shrink-0"
-                  data-test="haric-etiketi"
-                />
-                <Tag
-                  v-if="bagRozeti(s.islem)"
-                  :value="bagRozeti(s.islem) ?? undefined"
-                  severity="info"
-                  class="shrink-0"
-                  data-test="aktarim-rozeti"
-                />
-                <VarlikAdi
-                  v-if="s.islem.varlik"
-                  :kod="s.islem.varlik.kod"
-                  :ad="s.islem.varlik.ad"
-                />
-              </span>
-              <span class="mt-0.5 block truncate text-xs text-surface-500">
-                <span v-if="payMetni(s.islem)" class="font-medium text-surface-700"
-                  >{{ payMetni(s.islem) }} ·
-                </span>
-                {{ ayrintiMetni(s.islem, false) }}
-              </span>
-              <span v-if="s.islem.not" class="mt-0.5 block truncate text-xs text-surface-400">
-                {{ s.islem.not }}
-              </span>
-              <span class="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-surface-400">
-                <IslemNo :no="s.islem.no" />
-                <span
-                  >{{ s.islem.bag_turu === 'gun' ? 'Verildi' : TARIH_ETIKETI[s.islem.tur] }}:
-                  {{ tarih(s.islem.tarih) }}</span
-                >
-                <span v-if="s.islem.islem_zamani" data-test="islem-zamani"
-                  >İşlem: {{ tarihSaat(s.islem.islem_zamani) }}</span
-                >
-              </span>
-            </button>
-            <div class="shrink-0 text-right font-semibold text-surface-900 tabular-nums">
-              {{ tutarMetni(s.islem) }}
-            </div>
-            <div class="flex shrink-0">
-              <Button
-                v-if="isaretlenir(s.islem)"
-                :icon="haric(s.islem) ? 'pi pi-eye-slash' : 'pi pi-eye'"
-                text
-                rounded
-                size="small"
-                severity="secondary"
-                :aria-label="haric(s.islem) ? 'Genel toplama ekle' : 'Genel toplamdan çıkar'"
-                data-test="islem-dahil"
-                @click="dahilDegistir(s.islem)"
-              />
-              <Button
-                v-if="tasinabilir(s.islem)"
-                icon="pi pi-arrow-right-arrow-left"
-                text
-                rounded
-                size="small"
-                severity="secondary"
-                aria-label="Başka hesaba taşı"
-                title="Başka hesaba taşı"
-                data-test="islem-tasi-dugmesi"
-                @click="tasiAc(s.islem)"
-              />
-              <Button
-                v-if="!s.islem.aktarim_kodu && s.islem.bag_turu !== 'gun'"
-                icon="pi pi-pencil"
-                text
-                rounded
-                size="small"
-                aria-label="Düzenle"
-                @click="emit('duzenle', s.islem)"
-              />
-              <Button
-                v-if="s.islem.bag_turu !== 'gun'"
-                icon="pi pi-trash"
-                text
-                rounded
-                size="small"
-                severity="danger"
-                aria-label="Sil"
-                @click="sil(s.islem, () => emit('silindi'))"
-              />
-            </div>
-          </div>
-        </template>
+              <span class="font-bold" :class="g.yazi">{{ kayitEtiketi(i) }}</span>
+              <span data-test="islem-tarihi">{{ kisaTarih(i.tarih) }}</span>
+              <span v-if="hesapGoster && i.hesap_ad">{{ i.hesap_ad }}</span>
+              <IslemNo :no="i.no" />
+              <span
+                v-if="bagRozeti(i)"
+                class="rounded-full bg-indigo-100 px-2 py-0.5 font-bold text-indigo-800"
+                data-test="aktarim-rozeti"
+                >{{ bagRozeti(i) }}</span
+              >
+              <span
+                v-if="haric(i)"
+                class="rounded-full bg-surface-200 px-2 py-0.5 font-bold text-surface-700"
+                data-test="haric-etiketi"
+                >Hariç</span
+              >
+            </span>
+            <!-- Not özettedir; aramada neden bulunduğu görünsün diye burada da yazılır -->
+            <span
+              v-if="i.not && aranan.trim()"
+              class="mt-0.5 block truncate text-xs text-surface-500"
+              data-test="islem-notu"
+              >{{ i.not }}</span
+            >
+          </span>
+        </button>
+        <div class="hidden shrink-0 sm:flex">
+          <Button
+            v-if="isaretlenir(i)"
+            :icon="haric(i) ? 'pi pi-eye-slash' : 'pi pi-eye'"
+            text
+            rounded
+            size="small"
+            severity="secondary"
+            :aria-label="haric(i) ? 'Genel toplama ekle' : 'Genel toplamdan çıkar'"
+            data-test="islem-dahil"
+            @click="dahilDegistir(i)"
+          />
+          <Button
+            v-if="tasinabilir(i)"
+            icon="pi pi-arrow-right-arrow-left"
+            text
+            rounded
+            size="small"
+            severity="secondary"
+            aria-label="Başka hesaba taşı"
+            title="Başka hesaba taşı"
+            data-test="islem-tasi-dugmesi"
+            @click="tasiAc(i)"
+          />
+          <Button
+            v-if="!i.aktarim_kodu && i.bag_turu !== 'gun'"
+            icon="pi pi-pencil"
+            text
+            rounded
+            size="small"
+            aria-label="Düzenle"
+            @click="emit('duzenle', i)"
+          />
+          <Button
+            v-if="i.bag_turu !== 'gun'"
+            icon="pi pi-trash"
+            text
+            rounded
+            size="small"
+            severity="danger"
+            aria-label="Sil"
+            @click="sil(i, () => emit('silindi'))"
+          />
+        </div>
       </li>
     </ul>
     <IslemOzetiDialog
@@ -375,6 +323,7 @@ function ayrintiMetni(i: Islem, tarihli: boolean): string {
       @duzenle="emit('duzenle', $event)"
       @silindi="emit('silindi')"
       @tasi="tasiAc"
+      @dahil="dahilDegistir"
     />
     <IslemTasiDialog v-model:visible="tasiAcik" :islem="tasiIslem" @tasindi="emit('silindi')" />
   </div>

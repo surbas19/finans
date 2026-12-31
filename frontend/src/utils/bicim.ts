@@ -90,6 +90,23 @@ export function eksenTarihi(deger: string | null | undefined, uzunAralik = false
   )
 }
 
+/** Liste satırı: bu yılın günü "30 Ara", başka yılda "30 Ara 2025" */
+export function kisaTarih(deger: string | null | undefined, simdi: Date = new Date()): string {
+  if (!deger) return '—'
+  const d = new Date(deger.length === 10 ? `${deger}T00:00:00` : deger)
+
+  return d.toLocaleDateString('tr-TR', {
+    day: 'numeric',
+    month: 'short',
+    ...(d.getFullYear() === simdi.getFullYear() ? {} : { year: 'numeric' }),
+  })
+}
+
+/** Miktarın birimi: katalogdaki "pay" işlem satırında ve özetinde "lot" yazılır (kullanıcı kararı 2026-12-31) */
+export function birimAdi(birim: string | null | undefined): string {
+  return birim === 'pay' ? 'lot' : (birim ?? '')
+}
+
 /** ISO → "13.11.2026 14:05" */
 export function tarihSaat(deger: string | null | undefined): string {
   if (!deger) return '—'

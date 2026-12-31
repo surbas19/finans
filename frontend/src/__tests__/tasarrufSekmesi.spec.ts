@@ -271,7 +271,7 @@ describe('İşlem listesi: dahil düğmesi, işlem no ve tarihler', () => {
     }
   }
 
-  it('numara kırmızı, alım tarihi ve işlem zamanı ayrı; hariç satır soluk ve "Hariç" etiketli', async () => {
+  it('numara kırmızı, tür ve tarih; hariç satır soluk ve "Hariç" etiketli', async () => {
     const { default: IslemListesi } = await import('@/components/IslemListesi.vue')
     const w = mount(IslemListesi, {
       props: { islemler: [islem(7), islem(8, { dahil: false, tur: 'satis' })] },
@@ -286,9 +286,8 @@ describe('İşlem listesi: dahil düğmesi, işlem no ve tarihler', () => {
     const no = satirlar[0]!.find('[data-test="islem-no"]')
     expect(no.text()).toBe('İ-7')
     expect(no.classes()).toContain('text-red-600')
-    expect(satirlar[0]!.text()).toContain('Alım: 05.10.2026')
-    expect(satirlar[1]!.text()).toContain('Satım: 05.10.2026')
-    expect(satirlar[0]!.find('[data-test="islem-zamani"]').text()).toContain('15.11.2026')
+    expect(satirlar[0]!.text()).toMatch(/Alış\s*5 Eki/)
+    expect(satirlar[1]!.text()).toMatch(/Satış\s*5 Eki/)
     expect(satirlar[0]!.findAll('[data-test="islem-dahil"]').length).toBeGreaterThan(0)
     w.unmount()
   })

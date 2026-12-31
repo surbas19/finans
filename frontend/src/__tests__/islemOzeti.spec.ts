@@ -151,7 +151,7 @@ describe('İşlem özeti (o gün → bugün)', () => {
     expect(w.find('[data-test="ozet-sil"]').exists()).toBe(true)
   })
 
-  it('temettüde fark yok; pay sayısı, pay başına, brüt, stopaj, net ve not', async () => {
+  it('temettüde fark yok; lot sayısı, lot başına, brüt, stopaj, net ve not', async () => {
     const i = islem({
       tur: 'temettu',
       tutar: 450,
@@ -169,8 +169,8 @@ describe('İşlem özeti (o gün → bugün)', () => {
     const satirlar = w.findAll('[data-test="ozet-temettu"] dt').map((d) => d.text())
     const degerler = w.findAll('[data-test="ozet-temettu"] dd').map((d) => d.text())
     expect(satirlar).toEqual([
-      'Pay sayısı',
-      'Pay başına temettü (brüt)',
+      'Lot sayısı',
+      'Lot başına temettü (brüt)',
       'Brüt',
       'Stopaj',
       'Yatan (net)',

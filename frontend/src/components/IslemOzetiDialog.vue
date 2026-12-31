@@ -16,7 +16,17 @@ import OzetNotu from '@/components/OzetNotu.vue'
 import UygulamaPenceresi from '@/components/UygulamaPenceresi.vue'
 import VarlikLogosu from '@/components/hesap/VarlikLogosu.vue'
 import { useIslemSil } from '@/composables/useIslemSil'
-import { fiyat, isaretliTl, miktar, neZaman, tarih, tarihSaat, tl, yuzde } from '@/utils/bicim'
+import {
+  birimAdi,
+  fiyat,
+  isaretliTl,
+  miktar,
+  neZaman,
+  tarih,
+  tarihSaat,
+  tl,
+  yuzde,
+} from '@/utils/bicim'
 
 /**
  * İşlem özeti kartı ("O gün → bugün", kullanıcı seçimi 2026-12-19, plan docs/planlar/islem-ozeti.md): işlem listesinde
@@ -26,7 +36,12 @@ import { fiyat, isaretliTl, miktar, neZaman, tarih, tarihSaat, tl, yuzde } from 
  * Hesap sunucuda (`IslemOzeti`), burada yalnız gösterilir.
  */
 const props = defineProps<{ islem: Islem | null }>()
-const emit = defineEmits<{ duzenle: [islem: Islem]; silindi: []; tasi: [islem: Islem] }>()
+const emit = defineEmits<{
+  duzenle: [islem: Islem]
+  silindi: []
+  tasi: [islem: Islem]
+  dahil: [islem: Islem]
+}>()
 const gorunur = defineModel<boolean>('visible', { default: false })
 
 const ozet = ref<IslemOzetiYaniti | null>(null)
@@ -55,10 +70,10 @@ const satis = computed(() => islem.value?.tur === 'satis')
 
 /** "75 lot" */
 const miktarMetni = computed(() =>
-  islem.value ? `${miktar(islem.value.miktar)} ${islem.value.varlik?.birim ?? ''}`.trim() : '',
+  islem.value ? `${miktar(islem.value.miktar)} ${birimAdi(islem.value.varlik?.birim)}`.trim() : '',
 )
 
-/** Temettü: pay sayısı, pay başına, brüt, stopaj ve net (adet bilinmiyorsa pay satırları yok) */
+/** Temettü: lot sayısı, lot başına, brüt, stopaj ve net (adet bilinmiyorsa lot satırları yok) */
 const temettuSatirlari = computed<{ ad: string; deger: string }[]>(() => {
   const i = islem.value
   if (i?.tur !== 'temettu') return []
@@ -66,9 +81,9 @@ const temettuSatirlari = computed<{ ad: string; deger: string }[]>(() => {
   return [
     ...(i.lot
       ? [
-          { ad: 'Pay sayısı', deger: miktar(i.lot) },
+          { ad: 'Lot sayısı', deger: miktar(i.lot) },
           {
-            ad: `Pay başına temettü${i.stopaj ? ' (brüt)' : ' (net)'}`,
+            ad: `Lot başına temettü${i.stopaj ? ' (brüt)' : ' (net)'}`,
             deger: fiyat(i.hisse_basi),
           },
         ]
@@ -111,6 +126,14 @@ function tasi(): void {
   if (!props.islem) return
   gorunur.value = false
   emit('tasi', props.islem)
+}
+
+/** Genel toplama dahil / hariç; hesabı toplam dışındaysa ayar hesaptadır, düğme yoktur */
+const isaretlenir = computed(() => !!props.islem && props.islem.hesap_dahil !== false)
+function dahilDegistir(): void {
+  if (!props.islem) return
+  gorunur.value = false
+  emit('dahil', props.islem)
 }
 
 function silmeyiSor(): void {
@@ -265,7 +288,22 @@ function silmeyiSor(): void {
         @click="tasi"
       />
 
+      <Button
+        v-if="isaretlenir"
+        :label="islem?.dahil === false ? 'Genel toplama ekle' : 'Genel toplamdan çıkar'"
+        :icon="islem?.dahil === false ? 'pi pi-eye' : 'pi pi-eye-slash'"
+        severity="secondary"
+        outlined
+        class="w-full"
+        data-test="ozet-dahil"
+        @click="dahilDegistir"
+      />
+
       <p v-if="ozet" class="text-xs text-surface-500">
+        <!-- Satışta komisyon gerçekleşen K/Z kartında, temettüde stopaj satırında yazar -->
+        <template v-if="(islem?.komisyon ?? 0) > 0 && !satis && islem?.tur !== 'temettu'"
+          >Komisyon {{ tl(islem?.komisyon) }} ·
+        </template>
         <template v-if="ozet.fiyat_zamani">Fiyat {{ neZaman(ozet.fiyat_zamani) }}</template>
         <template v-if="ozet.fiyat_zamani && islem?.islem_zamani"> · </template>
         <template v-if="islem?.islem_zamani">kayıt {{ tarihSaat(islem.islem_zamani) }}</template>
